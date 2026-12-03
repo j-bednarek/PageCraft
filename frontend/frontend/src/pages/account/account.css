@@ -625,3 +625,49 @@
     grid-column: 1 / -1;
   }
 }
+
+.acc-pill-danger {
+  color: rgb(var(--acc-danger));
+  background: rgba(var(--acc-danger), 0.08);
+  border-color: rgba(var(--acc-danger), 0.3);
+}
+
+.acc-extras {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.acc-extras > div:first-child {
+  flex: 1 1 16rem;
+}
+
+.acc-extras h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.acc-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.acc-stepper strong {
+  min-width: 2ch;
+  text-align: center;
+  font-size: 1.25rem;
+}
+
+.acc-scheduled {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.acc-scheduled span {
+  flex: 1 1 20rem;
+}

@@ -46,7 +46,7 @@ export default function PagesTab({ usage }) {
 
     const published = pages ? pages.filter((p) => p.status).length : usage.published;
     const drafts = pages ? pages.filter((p) => !p.status).length : usage.drafts;
-
+const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
     return (
         <div className="acc-stack">
             <div className="acc-section-head acc-section-head-row">
@@ -68,7 +68,12 @@ export default function PagesTab({ usage }) {
             </div>
 
             {error && <div className="acc-message acc-message-error">{error}</div>}
-
+                        {expiring.length > 0 && (
+                <div className="acc-message acc-message-error">
+                    You have more drafts than your plan allows. {expiring.length === 1 ? 'One draft' : `${expiring.length} drafts`} will
+                    be deleted on the date shown. Delete other drafts or <Link to="/account?tab=plan">change your plan</Link> to keep them.
+                </div>
+            )}
             {!error && pages === null && <div className="acc-loading">Loading pages…</div>}
 
             {pages && pages.length === 0 && (
@@ -95,15 +100,21 @@ export default function PagesTab({ usage }) {
                                     ? <img src={page.templates.thumbnail_url} alt="" />
                                     : <i className="fa-regular fa-file"></i>}
                             </div>
-                            <div className="acc-list-main">
+                 <div className="acc-list-main">
                                 <strong>{page.title}</strong>
                                 <span className="acc-subtle acc-mono">
                                     {page.slug ? `pagecraft.pl/${page.slug}` : 'No address yet'}
                                 </span>
                             </div>
-                            <span className={page.status ? 'acc-pill acc-pill-live' : 'acc-pill'}>
-                                {page.status ? 'Published' : 'Draft'}
-                            </span>
+                            {page.pending_deletion_at ? (
+                                <span className="acc-pill acc-pill-danger">
+                                    Deleted on {formatDate(page.pending_deletion_at)}
+                                </span>
+                            ) : (
+                                <span className={page.status ? 'acc-pill acc-pill-live' : 'acc-pill'}>
+                                    {page.status ? 'Published' : 'Draft'}
+                                </span>
+                            )}
                             <span className="acc-subtle acc-list-date">
                                 Updated {formatDate(page.updated_at)}
                             </span>
