@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
@@ -20,7 +20,7 @@ export default function Account() {
     const [searchParams, setSearchParams] = useSearchParams();
     const requestedTab = searchParams.get('tab');
     const activeTab = TABS.some((t) => t.key === requestedTab) ? requestedTab : 'pages';
-
+    const [reloadKey, setReloadKey] = useState(0);
     const [account, setAccount] = useState(null);
     const [error, setError] = useState('');
 
@@ -35,8 +35,8 @@ export default function Account() {
             .then((response) => { if (!ignore) setAccount(response.data); })
             .catch((err) => { if (!ignore) setError(getErrorMessage(err)); });
         return () => { ignore = true; };
-    }, []);
-
+    }, [reloadKey]);
+    const reloadAccount = useCallback(() => setReloadKey((key) => key + 1), []);
     const handleUserUpdated = (user) => {
         setAccount((prev) => ({ ...prev, user }));
         login({ id: user.id, name: user.name, email: user.email });
@@ -102,10 +102,12 @@ export default function Account() {
                     <section className="account-panel" role="tabpanel">
                         {activeTab === 'pages' && <PagesTab usage={account.usage} />}
                         {activeTab === 'plan' && (
-                            <PlanTab
+                           <PlanTab
                                 currentPlan={plan}
                                 subscription={account.subscription}
                                 usage={account.usage}
+                                extras={account.extras}
+                                onChange={reloadAccount}
                             />
                         )}
                         {activeTab === 'settings' && (

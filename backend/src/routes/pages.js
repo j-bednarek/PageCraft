@@ -2,7 +2,7 @@ const express = require('express');
 const { prisma } = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 
-
+const { enforcePlanLimits } = require('../utils/limits');
 const { parseId } = require('../utils/ids');
 const router = express.Router();
 const { removePrefix, pagePrefix } = require('../storage');
@@ -199,6 +199,7 @@ router.delete('/:id', async (req, res) => {
         });
         removePrefix(pagePrefix(req.session.userId, id))
     .catch((err) => console.error('Błąd usuwania plików strony:', err));
+    await enforcePlanLimits(req.session.userId);
         res.json({ message: 'Strona została usunięta.' });
     } catch (error) {
         if (error.code === 'P2025') {
@@ -232,9 +233,9 @@ router.post('/:id/publish', publishLimiter, async (req, res) => {
             }
 
             if (!page.status) {
-                const { plan } = await getCurrentPlan(userId);
+                const { limit } = await getCurrentPlan(userId, tx);
                 const publishedCount = await tx.pages.count({ where: { user_id: userId, status: true } });
-                if (plan.max_active_pages !== null && publishedCount >= plan.max_active_pages) {
+                if (publishedCount >= limit) {
                     return {
                         status: 403,
                         body: { error: 'Twój plan nie pozwala opublikować kolejnej strony.', code: 'PLAN_LIMIT' }
@@ -280,7 +281,14 @@ router.post('/:id/unpublish', async (req, res) => {
         if (!id) {
             return res.status(404).json(PAGE_NOT_FOUND);
         }
-
+        const drafts = await prisma.pages.count({
+            where: { user_id: req.session.userId, status: false }
+        });
+        if (drafts >= DRAFT_LIMIT) {
+            return res.status(403).json({
+                error: `Masz już ${DRAFT_LIMIT} szkiców. Usuń któryś, zanim wyłączysz tę stronę.`
+            });
+        }
         const page = await prisma.pages.update({
             where: { id: id, user_id: req.session.userId },
             data: { status: false, published_content: Prisma.DbNull, published_html: null, published_at: null },

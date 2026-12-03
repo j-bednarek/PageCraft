@@ -4,7 +4,8 @@ const { prisma } = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const { accountLimiter } = require('../middleware/limiters');
 const { removePrefix, userPrefix } = require('../storage');
-const { DRAFT_LIMIT, publicPlan, getCurrentPlan } = require('../utils/plans');
+const { DRAFT_LIMIT, publicPlan, getCurrentPlan, EXTRA_PAGE_PRICE_CENTS, MAX_EXTRA_PAGES } = require('../utils/plans');
+const { cancelSubscriptions } = require('../billing');
 const {
     EMAIL_REGEX,
     BCRYPT_ROUNDS,
@@ -29,7 +30,7 @@ router.get('/', async (req, res) => {
             return res.status(401).json({ error: 'Nie zalogowano.' });
         }
 
-        const { plan, subscription } = await getCurrentPlan(userId);
+            const { plan, limit, subscription } = await getCurrentPlan(userId);
 
         const [published, total] = await Promise.all([
             prisma.pages.count({ where: { user_id: userId, status: true } }),
@@ -40,11 +41,15 @@ router.get('/', async (req, res) => {
             user: accountUser(user),
             plan: publicPlan(plan),
             subscription,
-            usage: {
+           usage: {
                 published,
-                publishedLimit: plan.max_active_pages,
+                publishedLimit: limit,
                 drafts: total - published,
                 draftLimit: DRAFT_LIMIT
+            },
+            extras: {
+                pagePriceCents: EXTRA_PAGE_PRICE_CENTS,
+                maxPages: MAX_EXTRA_PAGES
             }
         });
     } catch (error) {
@@ -157,7 +162,12 @@ router.delete('/', accountLimiter, async (req, res) => {
         if (!user) {
             return res.status(401).json({ error: 'Nieprawidłowe hasło.' });
         }
-
+        try {
+            await cancelSubscriptions(user.id);
+        } catch (error) {
+            console.error('Błąd anulowania subskrypcji:', error);
+            return res.status(502).json({ error: 'Nie udało się anulować subskrypcji. Spróbuj ponownie za chwilę.' });
+        }
         await prisma.$transaction([
             prisma.pages.deleteMany({ where: { user_id: user.id } }),
             prisma.subscriptions.deleteMany({ where: { user_id: user.id } }),

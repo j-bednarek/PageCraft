@@ -78,6 +78,14 @@ const publishLimiter = limiter({
     message: { error: 'Zbyt wiele publikacji. Spróbuj ponownie za godzinę.' },
     keyGenerator: byUser
 });
+
+const billingLimiter = limiter({
+    windowMs: ONE_HOUR,
+    limit: 30,
+    message: { error: 'Zbyt wiele operacji na płatnościach. Spróbuj ponownie za godzinę.' },
+    keyGenerator: byUser
+});
+
 module.exports = {
     loginIpLimiter,
     loginEmailLimiter,
@@ -86,5 +94,6 @@ module.exports = {
     createPageLimiter,
     uploadLimiter,
     slugCheckLimiter,
-    publishLimiter
+    publishLimiter,
+    billingLimiter
 };

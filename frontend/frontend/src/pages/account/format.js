@@ -8,9 +8,9 @@ export function formatDate(value) {
 }
 
 export function formatPrice(cents) {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('pl-PL', {
         style: 'currency',
-        currency: 'USD',
+        currency: 'PLN',
         maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
     }).format(cents / 100);
 }
