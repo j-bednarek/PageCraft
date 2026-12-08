@@ -6,6 +6,8 @@ import StyledTextField from './StyledTextField';
 import ImageField from './ImageField';
 import LinksField from './LinksField';
 import ListField from './ListField';
+import PresetField from './PresetField';
+import ChoiceField from './ChoiceField';
 
 export default {
     text: TextField,
@@ -18,4 +20,6 @@ export default {
     image: ImageField,
     links: LinksField,
     list: ListField,
+    presets: PresetField,
+    choice: ChoiceField,
 };

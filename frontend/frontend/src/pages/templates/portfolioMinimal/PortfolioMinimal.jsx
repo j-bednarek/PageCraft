@@ -1,5 +1,6 @@
 import styles from './portfolioMinimal.module.css';
 import { fontStack } from '../../../assets/shared/fonts';
+import { themeAttributes } from '../themeOptions';
 
 function initials(name = '') {
     return name
@@ -17,13 +18,7 @@ export default function PortfolioMinimal({ content }) {
     return (
         <div
             className={styles.page}
-            style={{
-                '--accent': theme.primaryColor,
-                '--bg': theme.backgroundColor,
-                '--ink': theme.textColor,
-                '--font': fontStack(theme.font),
-                '--display': fontStack(theme.headingFont),
-            }}
+            {...themeAttributes(theme)}
         >
             <header className={styles.topbar}>
                 <span className={styles.brand}>{name}</span>
@@ -53,17 +48,17 @@ export default function PortfolioMinimal({ content }) {
                     {hero.intro && <p className={styles.intro}>{hero.intro}</p>}
                     <div className={styles.actions}>
                         {hero.buttonText && hero.buttonUrl && (
-                            <a className={styles.buttonPrimary} href={hero.buttonUrl} target="_blank" rel="noreferrer">
+                            <a className={styles.buttonPrimary} data-ui="button" href={hero.buttonUrl} target="_blank" rel="noreferrer">
                                 {hero.buttonText}
                             </a>
                         )}
-                        <a className={styles.buttonGhost} href="#contact">
+                        <a className={styles.buttonGhost} data-ui="button" href="#contact">
                             {contact.heading}
                         </a>
                     </div>
                 </div>
 
-                <div className={styles.photoCard}>
+                <div className={styles.photoCard} data-ui="card">
                     {hero.image ? (
                         <img className={styles.photo} src={hero.image} alt={name} />
                     ) : (
@@ -101,7 +96,7 @@ export default function PortfolioMinimal({ content }) {
                     <ul className={styles.socials}>
                         {socials.map((link, index) => (
                             <li key={index}>
-                                <a href={link.url} target="_blank" rel="noreferrer">
+                                <a href={link.url} target="_blank" rel="noreferrer" data-ui="button">
                                     {link.name}
                                     <span aria-hidden="true">↗</span>
                                 </a>

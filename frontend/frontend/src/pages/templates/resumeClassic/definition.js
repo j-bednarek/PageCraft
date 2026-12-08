@@ -9,6 +9,13 @@ export default {
     component: ResumeClassic,
     css: cssText,
 
+    presets: [
+        { name: 'Classic blue', theme: { primaryColor: '#1f4e79', backgroundColor: '#ffffff', textColor: '#1d2733', font: 'Inter', headingFont: 'Space Grotesk', radius: 'soft' } },
+        { name: 'Bottle green', theme: { primaryColor: '#1f5f4a', backgroundColor: '#fbfbf8', textColor: '#1c2621', font: 'Manrope', headingFont: 'Fraunces', radius: 'soft' } },
+        { name: 'Burgundy', theme: { primaryColor: '#7a2234', backgroundColor: '#ffffff', textColor: '#231a1c', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
+        { name: 'Night mode', theme: { primaryColor: '#7cc4ff', backgroundColor: '#12161c', textColor: '#e8edf2', font: 'Onest', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
+    ],
+
     defaultContent: {
         theme: {
             primaryColor: '#1f4e79',

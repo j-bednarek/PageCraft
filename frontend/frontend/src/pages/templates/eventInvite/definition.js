@@ -9,6 +9,13 @@ export default {
     component: EventInvite,
     css: cssText,
 
+    presets: [
+        { name: 'Forest', theme: { primaryColor: '#2f5d50', backgroundColor: '#f7f5f0', textColor: '#1e2a26', font: 'Onest', headingFont: 'Instrument Serif', radius: 'soft' } },
+        { name: 'Blush', theme: { primaryColor: '#a5536d', backgroundColor: '#fbf4f3', textColor: '#3a2328', font: 'Manrope', headingFont: 'Cormorant Garamond', radius: 'round' } },
+        { name: 'Navy and gold', theme: { primaryColor: '#c9a24a', backgroundColor: '#13203a', textColor: '#f3eee2', font: 'Onest', headingFont: 'DM Serif Display', radius: 'soft' } },
+        { name: 'Lavender', theme: { primaryColor: '#6d5a9e', backgroundColor: '#f6f3fa', textColor: '#251f33', font: 'Outfit', headingFont: 'Fraunces', radius: 'round' } },
+    ],
+
     defaultContent: {
         theme: {
             primaryColor: '#2f5d50',

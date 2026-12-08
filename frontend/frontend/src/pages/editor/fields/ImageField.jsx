@@ -79,7 +79,7 @@ return (
         <span className="ed-label">{label}</span>
         <div className="ed-image">
             <div className="ed-image-preview">
-                {url ? <img src={url} alt="" /> : <i className="fa-regular fa-image" aria-hidden="true"></i>}
+                {url ? <img src={url} alt="" loading="lazy" decoding="async" /> : <i className="fa-regular fa-image" aria-hidden="true"></i>}
             </div>
             <div className="ed-image-body">
     <input

@@ -6,6 +6,8 @@ import PreviewFrame from './PreviewFrame';
 import PageEdit from './PageEdit';
 import { GOOGLE_FONTS_URL } from '../../assets/shared/fonts';
 import PublishModal from './PublishModal';
+import ThemeToggle from '../../theme/ThemeToggle';
+import '../landing/landing.css';
 import './editor.css';
 
 const DEVICES = [
@@ -84,6 +86,7 @@ export default function Editor({ page, template }) {
                 </div>
 
                 <div className="ed-topbar-right">
+                    <ThemeToggle className="ed-theme" />
                     <button
                         type="button"
                         className="ed-button-secondary"

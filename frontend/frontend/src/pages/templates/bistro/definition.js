@@ -9,6 +9,13 @@ export default {
     component: Bistro,
     css: cssText,
 
+    presets: [
+        { name: 'Brick', theme: { primaryColor: '#9c3d2e', backgroundColor: '#fbf7f2', textColor: '#2b211c', font: 'Outfit', headingFont: 'Playfair Display', radius: 'soft' } },
+        { name: 'Olive grove', theme: { primaryColor: '#5b6b2f', backgroundColor: '#f6f3e8', textColor: '#23261b', font: 'Manrope', headingFont: 'Fraunces', radius: 'round' } },
+        { name: 'Evening', theme: { primaryColor: '#e0a458', backgroundColor: '#1c1714', textColor: '#f3e9dc', font: 'Outfit', headingFont: 'DM Serif Display', radius: 'soft' } },
+        { name: 'Blue tile', theme: { primaryColor: '#1f4e8c', backgroundColor: '#f7f7f2', textColor: '#1b2330', font: 'Inter', headingFont: 'Cormorant Garamond', radius: 'sharp' } },
+    ],
+
     defaultContent: {
         theme: {
             primaryColor: '#9c3d2e',

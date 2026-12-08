@@ -1,0 +1,57 @@
+@keyframes pc-reveal {
+    from {
+        opacity: 0;
+        translate: 0 var(--pc-shift, 28px);
+        scale: var(--pc-scale, 1);
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        [data-motion='subtle'] section > *,
+        [data-motion='lively'] section > *,
+        [data-motion='lively'] [data-ui='card'] {
+            animation: pc-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 5% cover 28%;
+        }
+
+        [data-motion='lively'] {
+            --pc-shift: 64px;
+            --pc-scale: 0.94;
+        }
+    }
+}
+
+[data-hover] [data-ui] {
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-hover='lift'] [data-ui='button']:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+[data-hover='lift'] [data-ui='card']:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+[data-hover='glow'] [data-ui='button']:hover {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 24%, transparent), 0 12px 32px -10px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+[data-hover='glow'] [data-ui='card']:hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 20px 48px -18px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-hover] [data-ui]:hover {
+        transform: none;
+    }
+}

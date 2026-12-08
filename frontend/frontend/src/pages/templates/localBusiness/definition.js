@@ -9,6 +9,13 @@ export default {
     component: LocalBusiness,
     css: cssText,
 
+    presets: [
+        { name: 'Fresh mint', theme: { primaryColor: '#1f6f5c', backgroundColor: '#ffffff', textColor: '#18222d', font: 'Inter', headingFont: 'Outfit', radius: 'soft' } },
+        { name: 'Powder rose', theme: { primaryColor: '#b4566f', backgroundColor: '#fdf7f6', textColor: '#2a1d22', font: 'Manrope', headingFont: 'Fraunces', radius: 'round' } },
+        { name: 'Graphite gold', theme: { primaryColor: '#e2b64a', backgroundColor: '#17191c', textColor: '#eef0f2', font: 'Inter', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
+        { name: 'Harbour', theme: { primaryColor: '#0f6c8c', backgroundColor: '#f4f8f9', textColor: '#14232b', font: 'Onest', headingFont: 'Space Grotesk', radius: 'sharp' } },
+    ],
+
     defaultContent: {
         theme: {
             primaryColor: '#1f6f5c',

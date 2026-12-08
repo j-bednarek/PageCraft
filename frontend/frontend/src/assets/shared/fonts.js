@@ -6,6 +6,11 @@ export const FONTS = [
     { name: 'Space Grotesk', stack: "'Space Grotesk', system-ui, sans-serif", query: 'Space+Grotesk:wght@400;500;700' },
     { name: 'Playfair Display', stack: "'Playfair Display', Georgia, serif", query: 'Playfair+Display:wght@400;600;700' },
     { name: 'DM Mono', stack: "'DM Mono', ui-monospace, monospace", query: 'DM+Mono:wght@400;500' },
+    { name: 'Manrope', stack: "'Manrope', system-ui, sans-serif", query: 'Manrope:wght@400;500;600;700' },
+    { name: 'Bricolage Grotesque', stack: "'Bricolage Grotesque', system-ui, sans-serif", query: 'Bricolage+Grotesque:wght@400;500;600;700' },
+    { name: 'Fraunces', stack: "'Fraunces', Georgia, serif", query: 'Fraunces:wght@400;500;600;700' },
+    { name: 'DM Serif Display', stack: "'DM Serif Display', Georgia, serif", query: 'DM+Serif+Display' },
+    { name: 'Cormorant Garamond', stack: "'Cormorant Garamond', Georgia, serif", query: 'Cormorant+Garamond:wght@400;500;600;700' },
 ];
 
 export const GOOGLE_FONTS_URL =
