@@ -1,0 +1,286 @@
+.lp-process {
+    --progress: 0;
+    position: relative;
+    height: calc(var(--steps) * 38vh + 100vh);
+    background: var(--lp-band);
+}
+
+.lp-process-sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+    padding-top: 40px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.lp-process-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.6fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: 48px;
+    max-width: 1400px;
+}
+
+.lp-process-copy .lp-heading {
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+}
+
+.lp-process-copy .lp-lead {
+    font-size: 16px;
+}
+
+.lp-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 28px;
+}
+
+.lp-steps::before,
+.lp-steps::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 16px;
+    width: 2px;
+    border-radius: 2px;
+}
+
+.lp-steps::before {
+    bottom: 16px;
+    background: var(--lp-line);
+}
+
+.lp-steps::after {
+    height: calc((100% - 32px) * var(--progress));
+    background: var(--lp-accent);
+}
+
+.lp-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.lp-step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--lp-bg);
+    box-shadow: inset 0 0 0 1px var(--lp-line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--lp-muted);
+    transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lp-steps .is-done .lp-step-number {
+    box-shadow: inset 0 0 0 1.5px var(--lp-fg);
+    color: var(--lp-fg);
+}
+
+.lp-steps .is-active .lp-step-number {
+    background: var(--lp-accent);
+    box-shadow: none;
+    color: var(--lp-on-accent);
+}
+
+.lp-step-body {
+    display: flex;
+    flex-direction: column;
+    padding-top: 5px;
+}
+
+.lp-step-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--lp-muted);
+    transition: color 0.3s ease;
+}
+
+.lp-steps .is-active .lp-step-title,
+.lp-step:hover .lp-step-title {
+    color: var(--lp-fg);
+}
+
+.lp-step-text {
+    display: grid;
+    grid-template-rows: 0fr;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--lp-muted);
+    transition: grid-template-rows 0.4s ease;
+}
+
+.lp-step-text > span {
+    overflow: hidden;
+}
+
+.lp-steps .is-active .lp-step-text {
+    grid-template-rows: 1fr;
+}
+
+.lp-steps .is-active .lp-step-text > span {
+    min-height: 3.1em;
+    padding: 4px 0 6px;
+}
+
+.lp-window {
+    position: relative;
+    justify-self: end;
+    width: 100%;
+    max-width: calc((100svh - 150px) * 1.6);
+    border-radius: 16px;
+    background: var(--lp-bg);
+    box-shadow: 0 1px 2px rgba(var(--lp-shadow-rgb), 0.06), 0 40px 100px rgba(var(--lp-shadow-rgb), 0.16);
+    overflow: hidden;
+}
+
+.lp-window-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--lp-line);
+}
+
+.lp-window-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.lp-window-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--lp-line);
+}
+
+.lp-window-url {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--lp-surface);
+    font-size: 13px;
+    color: var(--lp-muted);
+    transform: translateX(-26px);
+}
+
+.lp-window-body {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: var(--lp-surface);
+}
+
+.lp-window-progress {
+    height: 3px;
+    background: var(--lp-line);
+}
+
+.lp-window-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--lp-accent);
+    transform: scaleX(var(--progress));
+    transform-origin: left;
+}
+
+.lp-screen {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.025);
+    transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+}
+
+.lp-screen.is-active {
+    opacity: 1;
+    transform: none;
+}
+
+.lp-screen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    user-select: none;
+}
+
+@media (max-width: 1000px) {
+    .lp-process {
+        height: calc(var(--steps) * 32vh + 100vh);
+    }
+
+    .lp-process-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .lp-process-copy .lp-lead,
+    .lp-step-text {
+        display: none;
+    }
+
+    .lp-steps {
+        flex-direction: row;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+
+    .lp-steps::before,
+    .lp-steps::after {
+        display: none;
+    }
+
+    .lp-step-body {
+        display: none;
+    }
+
+    .lp-steps li {
+        position: relative;
+    }
+
+    .lp-steps .is-active .lp-step-body {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        display: flex;
+        white-space: nowrap;
+    }
+
+    .lp-steps li:nth-child(n + 4).is-active .lp-step-body {
+        left: auto;
+        right: 0;
+    }
+
+    .lp-window {
+        justify-self: stretch;
+        max-width: none;
+        margin-top: 36px;
+    }
+}

@@ -1,11 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="graphite">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://kit.fontawesome.com/329a8fa17a.js" crossorigin="anonymous"></script>
-    <title>frontend</title>
+    <meta name="description" content="PageCraft lets small businesses build and publish a one-page website from a ready template." />
+    <meta name="theme-color" content="#f8f9fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#212529" media="(prefers-color-scheme: dark)" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var saved = localStorage.getItem('pagecraft-theme');
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.dataset.palette = dark ? 'graphite-night' : 'graphite';
+        } catch (error) {
+          root.dataset.palette = 'graphite';
+        }
+      })();
+    </script>
+    <title>PageCraft – one-page websites for small businesses</title>
   </head>
   <body>
     <div id="root"></div>
