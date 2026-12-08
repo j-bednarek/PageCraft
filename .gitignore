@@ -17,3 +17,10 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+
+Claude outputs/
+.claude/
+.agents/
+.windsurf/
+skills-lock.json
+.~lock.*
