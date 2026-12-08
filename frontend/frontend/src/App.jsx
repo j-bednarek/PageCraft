@@ -1,41 +1,74 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
-import MainPage from './pages/mainPage/components/MainPage'
 import AppLayout from './assets/components/AppLayout'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './assets/components/ProtectedRoute'
-import Account from './pages/account/Account'
-import EditorPage from './pages/editor/EditorPage'
-import TemplateGallery from './pages/templateGallery/TemplateGallery'
+import Landing from './pages/landing/Landing'
+import PageLoader from './assets/components/PageLoader'
 import './App.css'
 
+const loadAccount = () => import('./pages/account/Account')
+const loadEditor = () => import('./pages/editor/EditorPage')
+const loadTemplates = () => import('./pages/templateGallery/TemplateGallery')
+
+const Account = lazy(loadAccount)
+const EditorPage = lazy(loadEditor)
+const TemplateGallery = lazy(loadTemplates)
+
+function prefetchPages() {
+  loadTemplates()
+  loadAccount()
+  loadEditor()
+}
+
+const PaletteSwitcher = import.meta.env.DEV ? lazy(() => import('./dev/PaletteSwitcher')) : null
+
 function App() {
+  useEffect(() => {
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetchPages, { timeout: 4000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = setTimeout(prefetchPages, 2000)
+    return () => clearTimeout(timer)
+  }, [])
+
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<MainPage />} />
-            <Route path="/templates" element={<TemplateGallery />} />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/landing" element={<Navigate to="/" replace />} />
+
+            <Route element={<AppLayout />}>
+              <Route path="/templates" element={<TemplateGallery />} />
+              <Route
+                path="/account"
+                element={
+                  <ProtectedRoute>
+                    <Account />
+                  </ProtectedRoute>
+                }
+              />
+            </Route>
+
             <Route
-              path="/account"
+              path="/editor/:id"
               element={
                 <ProtectedRoute>
-                  <Account />
+                  <EditorPage />
                 </ProtectedRoute>
               }
             />
-          </Route>
-
-          <Route
-            path="/editor/:id"
-            element={
-              <ProtectedRoute>
-                <EditorPage />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
+          </Routes>
+        </Suspense>
+        {PaletteSwitcher && (
+          <Suspense fallback={null}>
+            <PaletteSwitcher />
+          </Suspense>
+        )}
       </BrowserRouter>
     </AuthProvider>
   )
