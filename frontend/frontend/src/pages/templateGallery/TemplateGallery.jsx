@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
 import { getTemplate } from '../templates/registry';
+import '../landing/landing.css';
 import './templateGallery.css';
 import { createPortal } from 'react-dom';
 import PreviewFrame from '../editor/PreviewFrame';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import AuthModal from '../../assets/components/AuthModal';
+import AuthPanel from '../landing/components/AuthPanel';
+import FadeImage from '../../assets/components/FadeImage';
+import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 const CATEGORY_LABELS = {
     all: 'All',
     portfolio: 'Portfolio',
@@ -31,12 +34,40 @@ function TemplateThumb({ template }) {
     }
 
     return (
-        <div className="tg-thumb">
-            <img src={template.thumbnail_url} alt="" loading="lazy" />
+        <div className="tg-thumb sk-host">
+            <FadeImage src={template.thumbnail_url} alt="" width="1280" height="800" />
         </div>
     );
 }
 
+
+function GallerySkeleton() {
+    return (
+        <LoadingStatus label="Loading templates">
+            <div className="tg-filters" aria-hidden="true">
+                {[56, 92, 88, 108, 76, 82].map((width, index) => (
+                    <Skeleton key={index} width={width} height={38} round index={index} />
+                ))}
+            </div>
+            <div className="tg-grid">
+                {[0, 1, 2, 3, 4, 5].map((card) => (
+                    <div className="tg-card" key={card} aria-hidden="true">
+                        <div className="tg-card-preview">
+                            <Skeleton className="tg-thumb" index={card} />
+                        </div>
+                        <div className="tg-card-body">
+                            <div className="tg-sk-text">
+                                <Skeleton width={150} height={24} index={card} />
+                                <Skeleton width={90} line index={card} />
+                            </div>
+                            <Skeleton width={126} height={42} round index={card} />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </LoadingStatus>
+    );
+}
 
 function PreviewModal({ template, onClose, onUse, isCreating }) {
     const Template = template.definition.component;
@@ -57,7 +88,7 @@ function PreviewModal({ template, onClose, onUse, isCreating }) {
     }, [onClose]);
 
     return createPortal(
-        <div className="tg-overlay" onClick={onClose}>
+        <div className="tg-overlay lp-shell" onClick={onClose}>
             <div
                 className="tg-modal"
                 role="dialog"
@@ -71,7 +102,7 @@ function PreviewModal({ template, onClose, onUse, isCreating }) {
                         <span className="tg-category">{categoryLabel(template.category)}</span>
                     </div>
                     <div className="tg-modal-actions">
-                        <button type="button" className="cta-button tg-btn" onClick={onUse} disabled={isCreating}>
+                        <button type="button" className="tg-btn" onClick={onUse} disabled={isCreating}>
                             {isCreating ? 'Creating…' : 'Use template'}
                         </button>
                         <button type="button" className="tg-close" aria-label="Close preview" onClick={onClose}>
@@ -138,7 +169,7 @@ function chooseTemplate(templateKey) {
     if (!user) {
         setPreviewed(null);
         setPendingKey(templateKey);
-        setAuthMode('login');
+        setAuthMode('register');
         return;
     }
     createPage(templateKey);
@@ -152,14 +183,14 @@ function handleAuthSuccess() {
 }
 
     return (
-        <div className="tg-page">
+        <div className="tg-page lp-shell">
             <header className="tg-head">
                 <h1>Pick a template</h1>
                 <p>Every template can be changed later: texts, photos, colors and fonts.</p>
             </header>
 
             {error && <div className="tg-error">{error}</div>}
-            {!error && templates === null && <p className="tg-loading">Loading templates…</p>}
+            {!error && templates === null && <GallerySkeleton />}
 
            {categories.length > 0 && (
             <div className="tg-filters" role="group" aria-label="Filter by category">
@@ -212,10 +243,10 @@ function handleAuthSuccess() {
     />
 )}
 {authMode && (
-    <AuthModal
+    <AuthPanel
         mode={authMode}
+        onModeChange={setAuthMode}
         onClose={() => setAuthMode(null)}
-        onSwitch={setAuthMode}
         onSuccess={handleAuthSuccess}
     />
 )}

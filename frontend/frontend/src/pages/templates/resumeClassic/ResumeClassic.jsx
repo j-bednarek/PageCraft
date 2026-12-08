@@ -1,5 +1,5 @@
 import styles from './resumeClassic.module.css';
-import { fontStack } from '../../../assets/shared/fonts';
+import { themeAttributes } from '../themeOptions';
 
 function initials(name = '') {
     return name
@@ -24,13 +24,7 @@ export default function ResumeClassic({ content }) {
     return (
         <div
             className={styles.page}
-            style={{
-                '--accent': theme.primaryColor,
-                '--bg': theme.backgroundColor,
-                '--ink': theme.textColor,
-                '--font': fontStack(theme.font),
-                '--display': fontStack(theme.headingFont),
-            }}
+            {...themeAttributes(theme)}
         >
             <div className={styles.sheet}>
                 <header className={styles.header}>

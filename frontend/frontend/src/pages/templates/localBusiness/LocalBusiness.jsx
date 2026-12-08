@@ -1,5 +1,5 @@
 import styles from './localBusiness.module.css';
-import { fontStack } from '../../../assets/shared/fonts';
+import { themeAttributes } from '../themeOptions';
 
 function initials(name = '') {
     return name
@@ -20,13 +20,7 @@ export default function LocalBusiness({ content }) {
     return (
         <div
             className={styles.page}
-            style={{
-                '--accent': theme.primaryColor,
-                '--bg': theme.backgroundColor,
-                '--ink': theme.textColor,
-                '--font': fontStack(theme.font),
-                '--display': fontStack(theme.headingFont),
-            }}
+            {...themeAttributes(theme)}
         >
             <header className={styles.topbar}>
                 <span className={styles.brand}>{hero.name}</span>
@@ -49,11 +43,11 @@ export default function LocalBusiness({ content }) {
                     {hero.intro && <p className={styles.intro}>{hero.intro}</p>}
                     <div className={styles.actions}>
                         {contact.phone && hero.buttonText && (
-                            <a className={styles.buttonPrimary} href={telHref(contact.phone)}>
+                            <a className={styles.buttonPrimary} data-ui="button" href={telHref(contact.phone)}>
                                 {hero.buttonText}
                             </a>
                         )}
-                        <a className={styles.buttonGhost} href="#uslugi">
+                        <a className={styles.buttonGhost} data-ui="button" href="#uslugi">
                             {services.heading}
                         </a>
                     </div>
@@ -73,7 +67,7 @@ export default function LocalBusiness({ content }) {
                 <h2 className={styles.sectionTitle}>{services.heading}</h2>
                 <ul className={styles.services}>
                     {services.items.map((item, index) => (
-                        <li className={styles.service} key={index}>
+                        <li className={styles.service} data-ui="card" key={index}>
                             <div>
                                 <h3 className={styles.serviceName}>{item.name}</h3>
                                 {item.description && <p className={styles.serviceText}>{item.description}</p>}
@@ -89,7 +83,7 @@ export default function LocalBusiness({ content }) {
                     <h2 className={styles.sectionTitle}>{about.heading}</h2>
                     <p className={styles.aboutText}>{about.text}</p>
                 </div>
-                <div className={styles.hoursCard}>
+                <div className={styles.hoursCard} data-ui="card">
                     <h2 className={styles.cardTitle}>{hours.heading}</h2>
                     <ul className={styles.hours}>
                         {hours.items.map((item, index) => (
@@ -127,12 +121,12 @@ export default function LocalBusiness({ content }) {
                     </ul>
                     <div className={styles.actions}>
                         {contact.mapUrl && (
-                            <a className={styles.buttonLight} href={contact.mapUrl} target="_blank" rel="noreferrer">
+                            <a className={styles.buttonLight} data-ui="button" href={contact.mapUrl} target="_blank" rel="noreferrer">
                                 Pokaż na mapie
                             </a>
                         )}
                         {socials.map((link, index) => (
-                            <a className={styles.social} key={index} href={link.url} target="_blank" rel="noreferrer">
+                            <a className={styles.social} data-ui="button" key={index} href={link.url} target="_blank" rel="noreferrer">
                                 {link.name}
                             </a>
                         ))}

@@ -1,0 +1,68 @@
+.fg {
+    position: relative;
+    width: 100%;
+}
+
+.fg-stage {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform-origin: top center;
+    touch-action: pan-y;
+}
+
+.fg-card {
+    position: absolute;
+    top: var(--fg-lift);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 7px;
+    background: var(--lp-bg, #ffffff);
+    box-shadow: 0 1px 2px rgba(var(--lp-shadow-rgb), 0.08), 0 10px 30px rgba(var(--lp-shadow-rgb), 0.1), inset 0 0 0 1px rgba(var(--lp-fg-rgb), 0.06);
+    color: var(--lp-fg, #16212f);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+}
+
+.fg-card.is-hovered {
+    box-shadow: 0 2px 4px rgba(var(--lp-shadow-rgb), 0.08), 0 24px 50px rgba(var(--lp-shadow-rgb), 0.18), inset 0 0 0 1px rgba(var(--lp-fg-rgb), 0.06);
+}
+
+.fg-card:focus-visible {
+    outline: 2px solid var(--lp-fg, #16212f);
+    outline-offset: 3px;
+}
+
+.fg-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1191 / 756;
+    height: auto;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 11px;
+    pointer-events: none;
+    user-select: none;
+}
+
+.fg-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: auto;
+    padding: 0 5px 5px;
+}
+
+.fg-meta strong {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.fg-meta span {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--lp-muted, #586272);
+}

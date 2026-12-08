@@ -1,5 +1,5 @@
 import styles from './eventInvite.module.css';
-import { fontStack } from '../../../assets/shared/fonts';
+import { themeAttributes } from '../themeOptions';
 
 function telHref(phone = '') {
     return `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -12,13 +12,7 @@ export default function EventInvite({ content }) {
     return (
         <div
             className={styles.page}
-            style={{
-                '--accent': theme.primaryColor,
-                '--bg': theme.backgroundColor,
-                '--ink': theme.textColor,
-                '--font': fontStack(theme.font),
-                '--display': fontStack(theme.headingFont),
-            }}
+            {...themeAttributes(theme)}
         >
             <section className={styles.hero}>
                 {hero.eyebrow && <p className={styles.eyebrow}>{hero.eyebrow}</p>}
@@ -49,7 +43,7 @@ export default function EventInvite({ content }) {
                 <h2 className={styles.sectionTitle}>{schedule.heading}</h2>
                 <ol className={styles.timeline}>
                     {schedule.items.map((item, index) => (
-                        <li className={styles.step} key={index}>
+                        <li className={styles.step} data-ui="card" key={index}>
                             <span className={styles.time}>{item.time}</span>
                             <div className={styles.stepBody}>
                                 <h3 className={styles.stepTitle}>{item.title}</h3>
@@ -67,7 +61,7 @@ export default function EventInvite({ content }) {
                     {location.address && <p className={styles.address}>{location.address}</p>}
                     {location.note && <p className={styles.note}>{location.note}</p>}
                     {location.mapUrl && (
-                        <a className={styles.buttonGhost} href={location.mapUrl} target="_blank" rel="noreferrer">
+                        <a className={styles.buttonGhost} data-ui="button" href={location.mapUrl} target="_blank" rel="noreferrer">
                             Otwórz mapę
                         </a>
                     )}
@@ -79,7 +73,7 @@ export default function EventInvite({ content }) {
                 {rsvp.text && <p className={styles.rsvpText}>{rsvp.text}</p>}
                 <div className={styles.rsvpActions}>
                     {rsvp.email && rsvp.buttonText && (
-                        <a className={styles.button} href={`mailto:${rsvp.email}?subject=${mailSubject}`}>
+                        <a className={styles.button} data-ui="button" href={`mailto:${rsvp.email}?subject=${mailSubject}`}>
                             {rsvp.buttonText}
                         </a>
                     )}

@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
+import PlanCard from '../landing/components/PlanCard';
+import { plans as landingPlans } from '../landing/data';
 import { formatDate, formatPrice, planLabel } from './format';
+import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 
 const RETURN_NOTICES = {
     success: 'Payment received. Your plan is active.',
     cancel: 'Payment was cancelled. Nothing was charged.',
     portal: 'Billing details updated.',
 };
+
+const planDetails = Object.fromEntries(landingPlans.map((plan) => [plan.name.toLowerCase(), plan]));
 
 function pagesLabel(count) {
     return `${count} published ${count === 1 ? 'page' : 'pages'}`;
@@ -21,7 +26,9 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
     const [invoiceUrl, setInvoiceUrl] = useState(null);
     const [busy, setBusy] = useState(false);
     const [extraDraft, setExtraDraft] = useState(null);
+    const [pendingPlan, setPendingPlan] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
+    const feedbackRef = useRef(null);
 
     const returnedFrom = searchParams.get('checkout') ?? (searchParams.get('portal') ? 'portal' : null);
     const currentExtra = subscription?.extra_pages ?? 0;
@@ -51,6 +58,12 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
         return () => { ignore = true; };
     }, [returnedFrom, setSearchParams, onChange]);
 
+    useEffect(() => {
+        if (error || notice) {
+            feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, [error, notice]);
+
     async function run(action) {
         setBusy(true);
         setError('');
@@ -63,6 +76,7 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
             setInvoiceUrl(err.response?.data?.invoiceUrl ?? null);
         } finally {
             setBusy(false);
+            setPendingPlan(null);
         }
     }
 
@@ -103,9 +117,10 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
     });
 
     const handleChoose = (plan) => {
+        setPendingPlan(plan.name);
         if (!subscription) {
             startCheckout(plan);
-        } else if (plan.price_cents === 0) {
+        } else if (plan.price_cents === 0 || isEnding) {
             openPortal();
         } else {
             updateSubscription(plan.name, currentExtra, plan.max_active_pages + currentExtra);
@@ -178,49 +193,56 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
                     Your last payment failed. Update your payment method in Manage billing to keep your pages online.
                 </div>
             )}
-            {error && (
-                <div className="acc-message acc-message-error">
-                    {error}
-                    {invoiceUrl && <> <a href={invoiceUrl} target="_blank" rel="noreferrer">Confirm payment</a></>}
-                </div>
+            <div ref={feedbackRef} className="acc-feedback">
+                {error && (
+                    <div className="acc-message acc-message-error">
+                        {error}
+                        {invoiceUrl && <> <a href={invoiceUrl} target="_blank" rel="noreferrer">Confirm payment</a></>}
+                    </div>
+                )}
+                {notice && <div className="acc-message acc-message-success">{notice}</div>}
+            </div>
+
+            {!plans && !error && (
+                <LoadingStatus label="Loading plans" className="lp-plans acc-plans">
+                    {[0, 1, 2].map((card) => (
+                        <Skeleton key={card} height={440} className="acc-sk-plan" index={card} />
+                    ))}
+                </LoadingStatus>
             )}
-            {notice && <div className="acc-message acc-message-success">{notice}</div>}
 
             {plans && plans.length > 0 && (
-                <div className="acc-plan-grid">
-                    {plans.map((plan) => {
+                <div className="lp-plans acc-plans is-visible">
+                    {plans.map((plan, index) => {
+                        const details = planDetails[plan.name];
                         const isCurrent = plan.name === currentPlan.name;
                         const isUpgrade = plan.price_cents > currentPlan.price_cents;
                         let label = isUpgrade ? 'Upgrade' : 'Downgrade';
                         if (isCurrent) label = 'Current plan';
                         else if (subscription && plan.price_cents === 0) label = 'Cancel in billing';
+                        else if (isEnding) label = 'Resume in billing';
+                        if (pendingPlan === plan.name) label = 'Opening…';
+                        if (pendingPlan === plan.name && subscription && !isEnding && plan.price_cents > 0) label = isUpgrade ? 'Upgrading…' : 'Saving…';
                         return (
-                            <div
+                            <PlanCard
                                 key={plan.id}
-                                className={`acc-card acc-plan plan-${plan.name}${isCurrent ? ' is-current' : ''}`}
+                                index={index}
+                                name={planLabel(plan.name)}
+                                description={details?.description}
+                                price={formatPrice(plan.price_cents)}
+                                features={details?.features ?? [plan.max_active_pages === 0 ? 'Drafts only' : pagesLabel(plan.max_active_pages)]}
+                                featured={details?.featured}
+                                current={isCurrent}
                             >
-                                <div className="acc-plan-top">
-                                    <span className="acc-plan-name">{planLabel(plan.name)}</span>
-                                    {isCurrent && <span className="acc-pill acc-pill-live">Current</span>}
-                                </div>
-                                <div className="acc-plan-price">
-                                    <strong>{formatPrice(plan.price_cents)}</strong>
-                                    {plan.price_cents > 0 && <span>/ month</span>}
-                                </div>
-                                <p className="acc-subtle">
-                                    {plan.max_active_pages === 0
-                                        ? 'Unlimited editing, up to 5 drafts'
-                                        : `${pagesLabel(plan.max_active_pages)} + 5 drafts`}
-                                </p>
                                 <button
                                     type="button"
-                                    className={isUpgrade && !isCurrent ? 'cta-button acc-btn' : 'acc-btn acc-btn-secondary'}
-                                    disabled={isCurrent || busy || (isEnding && plan.price_cents > 0) || (scheduled && plan.price_cents === 0)}
+                                    className={isUpgrade || isCurrent ? 'lp-plan-button' : 'lp-plan-button lp-plan-button-quiet'}
+                                    disabled={isCurrent || busy || (scheduled && plan.price_cents === 0)}
                                     onClick={() => handleChoose(plan)}
                                 >
                                     {label}
                                 </button>
-                            </div>
+                            </PlanCard>
                         );
                     })}
                 </div>
@@ -244,7 +266,7 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
                     </div>
                     <button
                         type="button"
-                        className="cta-button acc-btn"
+                        className="acc-btn acc-btn-primary"
                         disabled={busy || extraPages === currentExtra}
                         onClick={() => updateSubscription(currentPlan.name, extraPages, currentPlan.max_active_pages + extraPages)}
                     >

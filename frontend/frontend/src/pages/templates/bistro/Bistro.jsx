@@ -1,5 +1,5 @@
 import styles from './bistro.module.css';
-import { fontStack } from '../../../assets/shared/fonts';
+import { themeAttributes } from '../themeOptions';
 
 function telHref(phone = '') {
     return `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -11,13 +11,7 @@ export default function Bistro({ content }) {
     return (
         <div
             className={styles.page}
-            style={{
-                '--accent': theme.primaryColor,
-                '--bg': theme.backgroundColor,
-                '--ink': theme.textColor,
-                '--font': fontStack(theme.font),
-                '--display': fontStack(theme.headingFont),
-            }}
+            {...themeAttributes(theme)}
         >
             <section
                 className={hero.image ? `${styles.hero} ${styles.heroWithImage}` : styles.hero}
@@ -35,7 +29,7 @@ export default function Bistro({ content }) {
                     {hero.tagline && <p className={styles.tagline}>{hero.tagline}</p>}
                     <h1 className={styles.title}>{hero.name}</h1>
                     {contact.phone && hero.buttonText && (
-                        <a className={styles.button} href={telHref(contact.phone)}>
+                        <a className={styles.button} data-ui="button" href={telHref(contact.phone)}>
                             {hero.buttonText}
                         </a>
                     )}
@@ -69,9 +63,9 @@ export default function Bistro({ content }) {
                     <h2 className={styles.sectionTitle}>{gallery.heading}</h2>
                     <div className={styles.gallery}>
                         {gallery.items.map((photo, index) => (
-                            <figure className={styles.tile} key={index}>
+                            <figure className={styles.tile} data-ui="card" key={index}>
                                 {photo.url ? (
-                                    <img src={photo.url} alt={photo.alt} />
+                                    <img src={photo.url} alt={photo.alt} loading="lazy" decoding="async" />
                                 ) : (
                                     <span className={styles.tilePlaceholder}>{photo.alt}</span>
                                 )}
@@ -82,7 +76,7 @@ export default function Bistro({ content }) {
             )}
 
             <section id="kontakt" className={styles.info}>
-                <div className={styles.infoCard}>
+                <div className={styles.infoCard} data-ui="card">
                     <h2 className={styles.cardTitle}>{hours.heading}</h2>
                     <ul className={styles.hours}>
                         {hours.items.map((item, index) => (
@@ -93,7 +87,7 @@ export default function Bistro({ content }) {
                         ))}
                     </ul>
                 </div>
-                <div className={styles.infoCard}>
+                <div className={styles.infoCard} data-ui="card">
                     <h2 className={styles.cardTitle}>{contact.heading}</h2>
                     {contact.address && <p className={styles.address}>{contact.address}</p>}
                     <p className={styles.contactLine}>
@@ -104,12 +98,12 @@ export default function Bistro({ content }) {
                     </p>
                     <div className={styles.links}>
                         {contact.mapUrl && (
-                            <a className={styles.linkButton} href={contact.mapUrl} target="_blank" rel="noreferrer">
+                            <a className={styles.linkButton} data-ui="button" href={contact.mapUrl} target="_blank" rel="noreferrer">
                                 Jak dojechać
                             </a>
                         )}
                         {socials.map((link, index) => (
-                            <a className={styles.linkButton} key={index} href={link.url} target="_blank" rel="noreferrer">
+                            <a className={styles.linkButton} data-ui="button" key={index} href={link.url} target="_blank" rel="noreferrer">
                                 {link.name}
                             </a>
                         ))}

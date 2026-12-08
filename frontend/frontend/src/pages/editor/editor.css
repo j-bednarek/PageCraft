@@ -1,14 +1,18 @@
 .ed {
-  --paper: #f3f2ee;
-  --paper-2: #e8e7e1;
-  --ink: #16212f;
-  --graphite: #5b6572;
-  --line: #d3dae3;
-  --blueprint: #8fa3bb;
-  --copper: #b15f2c;
-  --copper-l: #cf8047;
-  --copper-d: #97501f;
-  --live: #2f9e6e;
+  --paper: var(--lp-bg, #f3f2ee);
+  --paper-2: var(--lp-surface, #e8e7e1);
+  --card: var(--lp-field, #ffffff);
+  --ink: var(--lp-fg, #16212f);
+  --graphite: var(--lp-muted, #5b6572);
+  --faint: var(--lp-faint, #9aa3ae);
+  --line: var(--lp-line, #d3dae3);
+  --blueprint: var(--lp-line-strong, #8fa3bb);
+  --primary: var(--lp-fg, #16212f);
+  --primary-hover: var(--lp-fg-hover, #2b3a52);
+  --on-primary: var(--lp-bg, #ffffff);
+  --focus: rgba(var(--lp-accent-rgb, 177, 95, 44), 0.35);
+  --shadow: var(--lp-shadow-rgb, 22, 33, 47);
+  --live: var(--lp-live, #2f9e6e);
   --r-card: 28px;
   --r-field: 12px;
   --font: 'Onest', system-ui, sans-serif;
@@ -119,7 +123,7 @@
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--graphite);
   font-size: 0.72rem;
   font-weight: 600;
@@ -150,9 +154,26 @@
 }
 
 .ed-device.active {
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(22, 33, 47, 0.08);
+  box-shadow: 0 1px 2px rgba(var(--shadow), 0.08);
+}
+
+.ed-theme {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.ed-theme:hover {
+  background: var(--paper-2);
 }
 
 .ed-button-primary,
@@ -165,13 +186,13 @@
 }
 
 .ed-button-primary {
-  border: 1px solid var(--copper);
-  background: var(--copper);
-  color: #fff;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .ed-button-primary:hover:not(:disabled) {
-  background: var(--copper-d);
+  background: var(--primary-hover);
 }
 
 .ed-button-primary:disabled {
@@ -181,7 +202,7 @@
 
 .ed-button-secondary {
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 
@@ -220,7 +241,7 @@
   margin-bottom: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--card);
   overflow: hidden;
 }
 
@@ -292,7 +313,7 @@
 }
 
 .ed-input::placeholder {
-  color: #9aa3ae;
+  color: var(--faint);
 }
 
 .ed-input:hover {
@@ -300,9 +321,9 @@
 }
 
 .ed-input:focus {
-  background: #fff;
-  border-color: var(--copper);
-  box-shadow: 0 0 0 3px rgba(177, 95, 44, 0.15);
+  background: var(--card);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--focus);
 }
 
 .ed-textarea {
@@ -358,13 +379,13 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1px solid rgba(22, 33, 47, 0.15);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .ed-swatch-empty {
   background:
     linear-gradient(135deg, transparent 45%, #c0392b 45%, #c0392b 55%, transparent 55%),
-    #fff;
+    var(--card);
 }
 
 .ed-color-value {
@@ -387,20 +408,123 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--copper);
+  color: var(--ink);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .ed-link-button:hover {
-  color: var(--copper-d);
+  color: var(--ink);
   text-decoration: underline;
 }
 
 .ed-hint {
   font-size: 0.78rem;
   color: var(--graphite);
+}
+
+.ed-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.ed-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.45rem 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.ed-preset:hover {
+  border-color: var(--blueprint);
+}
+
+.ed-preset:active {
+  transform: scale(0.98);
+}
+
+.ed-preset.is-active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.ed-preset-sample {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 64px;
+  margin-bottom: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.ed-preset-heading {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.ed-preset-bar {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.65rem;
+  width: 28px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.ed-preset-name {
+  padding: 0 0.15rem;
+  font-weight: 600;
+}
+
+.ed-preset-fonts {
+  overflow: hidden;
+  padding: 0 0.15rem;
+  font-size: 0.72rem;
+  color: var(--graphite);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ed-choice {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--paper-2);
+}
+
+.ed-choice-option {
+  padding: 0.45rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--graphite);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ed-choice-option:hover {
+  color: var(--ink);
+}
+
+.ed-choice-option.is-active {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(var(--shadow), 0.12);
 }
 
 .ed-image {
@@ -483,7 +607,7 @@
 
 .ed-icon-button:hover {
   background: #f6e6dc;
-  color: var(--copper-d);
+  color: var(--ink);
 }
 
 .ed-add-button {
@@ -502,8 +626,8 @@
 }
 
 .ed-add-button:hover {
-  border-color: var(--copper);
-  background: #fff;
+  border-color: var(--ink);
+  background: var(--card);
 }
 
 .ed-empty {
@@ -519,17 +643,17 @@
   min-height: 0;
   background-color: var(--paper-2);
   background-image:
-    linear-gradient(rgba(143, 163, 187, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(143, 163, 187, 0.18) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--blueprint) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--blueprint) 30%, transparent) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 .ed-frame {
   height: 100%;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(22, 33, 47, 0.06), 0 20px 50px rgba(22, 33, 47, 0.12);
+  box-shadow: 0 1px 2px rgba(var(--shadow), 0.06), 0 20px 50px rgba(var(--shadow), 0.12);
   transition: width 0.35s ease, border-radius 0.35s ease;
 }
 
@@ -569,13 +693,49 @@
   place-content: center;
   gap: 1rem;
   text-align: center;
-  background: #f3f2ee;
-  color: #16212f;
+  background: var(--lp-bg, #f3f2ee);
+  color: var(--lp-fg, #16212f);
   font-family: 'Onest', system-ui, sans-serif;
 }
 
 .ed-message a {
-  color: #b15f2c;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ed-sk-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ed-sk-section {
+  margin-bottom: 0.75rem;
+  border-radius: 16px;
+}
+
+.ed-sk-devices {
+  border-radius: 12px;
+}
+
+.ed-sk-frame {
+  display: flex;
+  flex-direction: column;
+}
+
+.ed-sk-hero {
+  height: 58%;
+  border-radius: 0;
+}
+
+.ed-sk-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 2rem;
 }
 
 .ed-title-input {
@@ -594,8 +754,8 @@
 
 .ed-title-input:focus {
   outline: none;
-  border-color: var(--copper);
-  background: #fff;
+  border-color: var(--ink);
+  background: var(--card);
 }
 
 .ed-save {
@@ -606,7 +766,7 @@
 
 .ed-save-saving,
 .ed-save-unsaved {
-  color: var(--copper-d);
+  color: var(--ink);
 }
 
 .ed-save-error {
@@ -706,7 +866,7 @@
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: rgba(22, 33, 47, 0.45);
+  background: rgba(var(--shadow), 0.45);
 }
 
 .ed-modal {
@@ -716,9 +876,9 @@
   width: min(480px, 100%);
   padding: 1.5rem;
   border-radius: 20px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(22, 33, 47, 0.25);
+  box-shadow: 0 24px 60px rgba(var(--shadow), 0.25);
 }
 
 .ed-modal-head {

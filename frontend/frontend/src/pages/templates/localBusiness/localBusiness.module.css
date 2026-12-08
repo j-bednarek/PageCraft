@@ -72,7 +72,7 @@
 
 .topbarPhone {
     padding: 0.55rem 1rem;
-    border-radius: 10px;
+    border-radius: calc(10px * var(--rs, 1));
     background: var(--tint);
     color: var(--accent);
     font-size: 0.95rem;
@@ -94,7 +94,7 @@
     display: inline-block;
     margin-bottom: 1.25rem;
     padding: 0.35rem 0.85rem;
-    border-radius: 999px;
+    border-radius: calc(999px * var(--rs, 1));
     background: var(--tint);
     color: var(--accent);
     font-size: 0.9rem;
@@ -129,7 +129,7 @@
     display: inline-flex;
     align-items: center;
     padding: 0.85rem 1.4rem;
-    border-radius: 12px;
+    border-radius: calc(12px * var(--rs, 1));
     font-size: 0.95rem;
     font-weight: 600;
     transition: background 0.2s ease, border-color 0.2s ease;
@@ -137,7 +137,7 @@
 
 .buttonPrimary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .buttonPrimary:hover {
@@ -154,7 +154,7 @@
 
 .photo {
     aspect-ratio: 4 / 5;
-    border-radius: 24px;
+    border-radius: calc(24px * var(--rs, 1));
     overflow: hidden;
     background: var(--tint);
 }
@@ -204,7 +204,7 @@
     gap: 1rem;
     padding: 1.25rem 1.4rem;
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: calc(16px * var(--rs, 1));
 }
 
 .serviceName {
@@ -239,7 +239,7 @@
 
 .hoursCard {
     padding: 1.75rem;
-    border-radius: 20px;
+    border-radius: calc(20px * var(--rs, 1));
     background: var(--tint);
 }
 
@@ -269,9 +269,9 @@
 
 .contactCard {
     padding: clamp(1.75rem, 5vw, 3rem);
-    border-radius: 24px;
+    border-radius: calc(24px * var(--rs, 1));
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .contactTitle {
@@ -302,7 +302,7 @@
 }
 
 .buttonLight {
-    background: #fff;
+    background: var(--on-accent);
     color: var(--accent);
 }
 
@@ -310,14 +310,14 @@
     display: inline-flex;
     align-items: center;
     padding: 0.85rem 1.2rem;
-    border: 1px solid color-mix(in srgb, #fff 40%, transparent);
-    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--on-accent) 40%, transparent);
+    border-radius: calc(12px * var(--rs, 1));
     font-size: 0.95rem;
     font-weight: 600;
 }
 
 .social:hover {
-    background: color-mix(in srgb, #fff 12%, transparent);
+    background: color-mix(in srgb, var(--on-accent) 12%, transparent);
 }
 
 .footer {

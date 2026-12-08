@@ -9,6 +9,13 @@ export default {
     component: PortfolioMinimal,
     css: cssText,
 
+    presets: [
+        { name: 'Paper and copper', theme: { primaryColor: '#b15f2c', backgroundColor: '#f3f2ee', textColor: '#16212f', font: 'Onest', headingFont: 'Instrument Serif', radius: 'soft' } },
+        { name: 'Monochrome', theme: { primaryColor: '#2b2b2b', backgroundColor: '#ffffff', textColor: '#111111', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
+        { name: 'Midnight ink', theme: { primaryColor: '#8fb3ff', backgroundColor: '#0f1420', textColor: '#e6e9f0', font: 'Onest', headingFont: 'Space Grotesk', radius: 'soft' } },
+        { name: 'Sage', theme: { primaryColor: '#4f6f52', backgroundColor: '#f1f2ea', textColor: '#1f2a22', font: 'Manrope', headingFont: 'Cormorant Garamond', radius: 'round' } },
+    ],
+
     defaultContent: {
         theme: {
             primaryColor: '#b15f2c',

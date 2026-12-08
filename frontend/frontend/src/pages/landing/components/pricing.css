@@ -1,0 +1,274 @@
+.lp-plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 20px;
+    max-width: 1080px;
+    margin: 64px auto 0;
+}
+
+.lp-plan {
+    --mx: 50%;
+    --my: 0%;
+    --rx: 0deg;
+    --ry: 0deg;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    border-radius: 28px;
+    background: var(--lp-surface);
+    box-shadow: inset 0 0 0 1px var(--lp-line);
+    overflow: hidden;
+    opacity: 0;
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+    will-change: transform;
+}
+
+.lp-plans.is-visible .lp-plan {
+    animation: lp-plan-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--index) * 120ms);
+}
+
+.lp-plans.is-visible .lp-plan:hover {
+    box-shadow: inset 0 0 0 1px var(--lp-line), 0 24px 60px rgba(var(--lp-shadow-rgb), 0.12);
+    transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+}
+
+.lp-plan::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(var(--lp-accent-rgb), 0.2), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.lp-plan:hover::before {
+    opacity: 1;
+}
+
+.lp-plan-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    padding: 32px 28px 28px;
+    box-sizing: border-box;
+}
+
+.lp-plan-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lp-plan-badge {
+    flex: none;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--lp-accent);
+    color: var(--lp-on-accent);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.lp-plan.is-current::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--lp-fg);
+    pointer-events: none;
+}
+
+.lp-plan-featured.is-current::after {
+    box-shadow: inset 0 0 0 2px var(--lp-pro-accent);
+}
+
+.lp-plan-name {
+    font-family: var(--lp-display);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+.lp-plan-text {
+    margin-top: -10px;
+    font-size: 15px;
+    color: var(--lp-muted);
+}
+
+.lp-plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.lp-plan-price strong {
+    font-family: var(--lp-display);
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+}
+
+.lp-plan-price span {
+    font-size: 14px;
+    color: var(--lp-muted);
+}
+
+.lp-plan-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 15px;
+}
+
+.lp-plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lp-plan-features svg {
+    flex: none;
+    color: var(--lp-fg);
+}
+
+.lp-plan-button {
+    display: flex;
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: auto;
+    border-radius: 999px;
+    background: var(--lp-fg);
+    color: var(--lp-bg);
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.lp-plan-button:hover {
+    background: var(--lp-fg-hover);
+    color: var(--lp-bg);
+}
+
+.lp-plan-button-quiet,
+.lp-plan-button-quiet:hover {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--lp-line-strong);
+    color: var(--lp-fg);
+}
+
+.lp-plan-button-quiet:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1.5px var(--lp-fg);
+}
+
+.lp-plan-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.lp-plan.is-current .lp-plan-button:disabled {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.lp-plan-featured {
+    background: var(--lp-pro-base);
+    box-shadow: 0 30px 80px rgba(28, 25, 24, 0.28);
+    color: var(--lp-pro-text);
+}
+
+.lp-plans.is-visible .lp-plan-featured:hover {
+    box-shadow: 0 40px 90px rgba(28, 25, 24, 0.34);
+}
+
+.lp-plan-featured::before {
+    display: none;
+}
+
+.lp-plan-featured .lp-plan-content {
+    padding-bottom: 32px;
+}
+
+.lp-plan-featured .lp-plan-text,
+.lp-plan-featured .lp-plan-price span {
+    color: var(--lp-pro-muted);
+}
+
+.lp-plan-featured .lp-plan-features svg {
+    color: var(--lp-pro-accent);
+}
+
+.lp-plan-featured .lp-plan-features li:nth-child(n + 3) {
+    text-shadow: 0 1px 12px rgba(28, 25, 24, 0.6);
+}
+
+.lp-plan-featured .lp-plan-button {
+    margin-top: 72px;
+    background: var(--lp-pro-text);
+    color: var(--lp-pro-button-text);
+}
+
+.lp-plan-featured .lp-plan-button:hover {
+    background: #ffffff;
+    color: var(--lp-pro-button-text);
+}
+
+.lp-plan-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.sg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sg.is-fallback {
+    background: radial-gradient(120% 70% at 50% 100%, var(--lp-pro-glow), var(--lp-pro-deep) 45%, transparent 75%);
+}
+
+@keyframes lp-plan-in {
+    from {
+        opacity: 0;
+        translate: 0 48px;
+        scale: 0.97;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
+}
+
+.lp-plans-note {
+    margin-top: 28px;
+    font-size: 14px;
+    color: var(--lp-muted);
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .lp-plans {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 440px;
+    }
+}

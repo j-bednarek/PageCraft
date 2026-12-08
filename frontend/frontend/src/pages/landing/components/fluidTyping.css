@@ -1,0 +1,93 @@
+.ft {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ft-bg);
+    color: var(--ft-text);
+}
+
+.ft-surface {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ft.is-static {
+    background:
+        radial-gradient(60% 70% at 20% 30%, color-mix(in srgb, var(--lp-surface-2, #dcdcdc) 70%, transparent), transparent 70%),
+        radial-gradient(50% 60% at 80% 75%, color-mix(in srgb, var(--lp-accent, #c8c8c8) 40%, transparent), transparent 70%),
+        var(--ft-bg);
+}
+
+.ft.is-static .ft-surface {
+    display: none;
+}
+
+.ft-content {
+    position: relative;
+}
+
+.ft-text {
+    white-space: pre-wrap;
+}
+
+.ft-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.ft-caret {
+    display: inline-block;
+    width: 0.07em;
+    height: 0.95em;
+    margin-left: 0.05em;
+    border-radius: 2px;
+    background: var(--ft-caret);
+    vertical-align: -0.1em;
+    animation: ft-blink 1.05s steps(1) infinite;
+}
+
+.ft-caret.is-typing {
+    animation: none;
+}
+
+.ft-manual {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.ft-input {
+    flex: 1 1 8ch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    caret-color: var(--ft-caret);
+}
+
+.ft-input::placeholder {
+    color: inherit;
+    opacity: 0.35;
+}
+
+@keyframes ft-blink {
+    50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ft-caret {
+        animation: none;
+    }
+}

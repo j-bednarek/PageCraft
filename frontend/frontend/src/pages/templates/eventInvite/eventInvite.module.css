@@ -93,7 +93,7 @@
     width: min(340px, 80%);
     aspect-ratio: 3 / 4;
     margin-top: 2.5rem;
-    border-radius: 999px 999px 24px 24px;
+    border-radius: calc(999px * var(--rs, 1)) calc(999px * var(--rs, 1)) calc(24px * var(--rs, 1)) calc(24px * var(--rs, 1));
     overflow: hidden;
     background: var(--card);
 }
@@ -209,7 +209,7 @@
 
 .locationCard {
     padding: clamp(2rem, 5vw, 3rem);
-    border-radius: 28px;
+    border-radius: calc(28px * var(--rs, 1));
     background: var(--card);
 }
 
@@ -234,7 +234,7 @@
     margin-top: 1.75rem;
     padding: 0.8rem 1.5rem;
     border: 1px solid var(--accent);
-    border-radius: 999px;
+    border-radius: calc(999px * var(--rs, 1));
     color: var(--accent);
     font-weight: 600;
     transition: background 0.2s ease, color 0.2s ease;
@@ -242,14 +242,14 @@
 
 .buttonGhost:hover {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .rsvp {
     margin-top: clamp(2rem, 5vw, 3rem);
     padding: clamp(3.5rem, 9vw, 6rem) var(--pad);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .rsvpTitle {
@@ -275,18 +275,18 @@
 
 .button {
     padding: 0.95rem 1.8rem;
-    border-radius: 999px;
-    background: #fff;
+    border-radius: calc(999px * var(--rs, 1));
+    background: var(--on-accent);
     color: var(--accent);
     font-weight: 600;
 }
 
 .button:hover {
-    background: color-mix(in srgb, #fff 88%, var(--accent));
+    background: color-mix(in srgb, var(--on-accent) 88%, var(--accent));
 }
 
 .phone {
-    border-bottom: 1px solid color-mix(in srgb, #fff 50%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--on-accent) 50%, transparent);
     font-weight: 500;
 }
 

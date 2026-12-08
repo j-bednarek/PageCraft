@@ -131,7 +131,7 @@
     align-items: center;
     justify-content: center;
     padding: 0.9rem 1.6rem;
-    border-radius: 999px;
+    border-radius: calc(999px * var(--rs, 1));
     font-size: 0.95rem;
     font-weight: 600;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
@@ -139,7 +139,7 @@
 
 .buttonPrimary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
 }
 
 .buttonPrimary:hover {
@@ -158,7 +158,7 @@
 
 .photoCard {
     aspect-ratio: 4 / 5;
-    border-radius: 28px;
+    border-radius: calc(28px * var(--rs, 1));
     overflow: hidden;
     background: var(--card);
     border: 1px solid var(--line);
@@ -261,7 +261,7 @@
     gap: 0.4rem;
     padding: 0.55rem 1.1rem;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: calc(999px * var(--rs, 1));
     font-size: 0.9rem;
     transition: border-color 0.2s ease, color 0.2s ease;
 }
