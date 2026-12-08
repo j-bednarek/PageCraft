@@ -3,9 +3,34 @@ import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
 import { formatDate } from './format';
+import FadeImage from '../../assets/components/FadeImage';
+import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
+
+function PagesSkeleton() {
+    return (
+        <LoadingStatus label="Loading pages" className="acc-card acc-list">
+            {[0, 1, 2].map((row) => (
+                <div className="acc-list-row" key={row}>
+                    <Skeleton width={64} height={44} index={row} />
+                    <div className="acc-list-main">
+                        <Skeleton width="min(180px, 40vw)" line index={row} />
+                        <Skeleton width="min(140px, 30vw)" line index={row} />
+                    </div>
+                    <Skeleton width={78} height={24} round index={row} />
+                    <Skeleton width={110} line index={row} className="acc-list-date" />
+                    <div className="acc-row-actions">
+                        <Skeleton width={52} height={36} round index={row} />
+                        <Skeleton width={64} height={36} round index={row} />
+                    </div>
+                </div>
+            ))}
+        </LoadingStatus>
+    );
+}
 
 function UsageCard({ label, used, limit, hint }) {
     const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+    const isFull = limit > 0 && used >= limit;
     return (
         <div className="acc-card acc-usage">
             <span className="acc-label">{label}</span>
@@ -13,7 +38,7 @@ function UsageCard({ label, used, limit, hint }) {
                 <strong>{used}</strong> <span>of {limit}</span>
             </div>
             <div className="acc-progress" aria-hidden="true">
-                <div className="acc-progress-fill" style={{ width: `${percent}%` }}></div>
+                <div className={isFull ? 'acc-progress-fill is-full' : 'acc-progress-fill'} style={{ width: `${percent}%` }}></div>
             </div>
             {hint && <span className="acc-hint">{hint}</span>}
         </div>
@@ -46,7 +71,8 @@ export default function PagesTab({ usage }) {
 
     const published = pages ? pages.filter((p) => p.status).length : usage.published;
     const drafts = pages ? pages.filter((p) => !p.status).length : usage.drafts;
-const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
+    const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
+
     return (
         <div className="acc-stack">
             <div className="acc-section-head acc-section-head-row">
@@ -54,7 +80,7 @@ const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
                     <h2>My pages</h2>
                     <p className="acc-subtle">Everything you have built, published or not.</p>
                 </div>
-                <Link to="/templates" className="cta-button acc-btn">New page</Link>
+                <Link to="/templates" className="acc-btn acc-btn-primary">New page</Link>
             </div>
 
             <div className="acc-usage-grid">
@@ -68,13 +94,13 @@ const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
             </div>
 
             {error && <div className="acc-message acc-message-error">{error}</div>}
-                        {expiring.length > 0 && (
+            {expiring.length > 0 && (
                 <div className="acc-message acc-message-error">
                     You have more drafts than your plan allows. {expiring.length === 1 ? 'One draft' : `${expiring.length} drafts`} will
                     be deleted on the date shown. Delete other drafts or <Link to="/account?tab=plan">change your plan</Link> to keep them.
                 </div>
             )}
-            {!error && pages === null && <div className="acc-loading">Loading pages…</div>}
+            {!error && pages === null && <PagesSkeleton />}
 
             {pages && pages.length === 0 && (
                 <div className="acc-card acc-empty">
@@ -86,7 +112,7 @@ const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
                         Pick a template and have your first one-page site ready in a few minutes.
                     </p>
                     <div className="acc-actions">
-                        <Link to="/templates" className="cta-button acc-btn">Browse templates</Link>
+                        <Link to="/templates" className="acc-btn acc-btn-primary">Browse templates</Link>
                     </div>
                 </div>
             )}
@@ -95,14 +121,14 @@ const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
                 <div className="acc-card acc-list">
                     {pages.map((page) => (
                         <div className="acc-list-row" key={page.id}>
-                            <div className="acc-thumb" aria-hidden="true">
+                            <div className="acc-thumb sk-host" aria-hidden="true">
                                 {page.templates?.thumbnail_url
-                                    ? <img src={page.templates.thumbnail_url} alt="" />
+                                    ? <FadeImage src={page.templates.thumbnail_url} alt="" width="64" height="44" />
                                     : <i className="fa-regular fa-file"></i>}
                             </div>
-                 <div className="acc-list-main">
+                            <div className="acc-list-main">
                                 <strong>{page.title}</strong>
-                                <span className="acc-subtle acc-mono">
+                                <span className="acc-address">
                                     {page.slug ? `pagecraft.pl/${page.slug}` : 'No address yet'}
                                 </span>
                             </div>
@@ -115,12 +141,12 @@ const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
                                     {page.status ? 'Published' : 'Draft'}
                                 </span>
                             )}
-                            <span className="acc-subtle acc-list-date">
+                            <span className="acc-list-date">
                                 Updated {formatDate(page.updated_at)}
                             </span>
                             <div className="acc-row-actions">
                                 <Link to={`/editor/${page.id}`} className="acc-btn acc-btn-secondary">Edit</Link>
-                                <button type="button" className="acc-btn acc-btn-danger" onClick={() => deletePage(page)}>
+                                <button type="button" className="acc-btn acc-btn-quiet-danger" onClick={() => deletePage(page)}>
                                     Delete
                                 </button>
                             </div>

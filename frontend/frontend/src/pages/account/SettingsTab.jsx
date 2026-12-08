@@ -69,7 +69,7 @@ function ProfileForm({ user, onUserUpdated }) {
             </div>
             <FormMessage status={status} />
             <div className="acc-form-foot">
-                <button type="submit" className="cta-button acc-btn" disabled={isLoading}>
+                <button type="submit" className="acc-btn acc-btn-primary" disabled={isLoading}>
                     {isLoading ? 'Saving…' : 'Save changes'}
                 </button>
             </div>
@@ -106,7 +106,7 @@ function EmailForm({ user, onUserUpdated }) {
             </div>
             <FormMessage status={status} />
             <div className="acc-form-foot">
-                <button type="submit" className="cta-button acc-btn" disabled={isLoading}>
+                <button type="submit" className="acc-btn acc-btn-primary" disabled={isLoading}>
                     {isLoading ? 'Saving…' : 'Change email'}
                 </button>
             </div>
@@ -153,7 +153,7 @@ function PasswordForm() {
             </div>
             <FormMessage status={status} />
             <div className="acc-form-foot">
-                <button type="submit" className="cta-button acc-btn" disabled={isLoading}>
+                <button type="submit" className="acc-btn acc-btn-primary" disabled={isLoading}>
                     {isLoading ? 'Saving…' : 'Change password'}
                 </button>
             </div>

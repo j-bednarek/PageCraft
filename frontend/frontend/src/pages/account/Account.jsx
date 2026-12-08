@@ -7,6 +7,8 @@ import PagesTab from './PagesTab';
 import PlanTab from './PlanTab';
 import SettingsTab from './SettingsTab';
 import { formatDate, planLabel } from './format';
+import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
+import '../landing/landing.css';
 import './account.css';
 
 const TABS = [
@@ -14,6 +16,74 @@ const TABS = [
     { key: 'plan', label: 'Plan & billing', icon: 'fa-regular fa-gem' },
     { key: 'settings', label: 'Account settings', icon: 'fa-solid fa-gear' },
 ];
+
+function AccountTabs({ activeTab, onSelect }) {
+    return (
+        <nav className="account-tabs" role="tablist" aria-label="Account sections">
+            {TABS.map((tab) => (
+                <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.key}
+                    className={activeTab === tab.key ? 'account-tab active' : 'account-tab'}
+                    onClick={() => onSelect(tab.key)}
+                >
+                    <i className={tab.icon}></i>
+                    {tab.label}
+                </button>
+            ))}
+        </nav>
+    );
+}
+
+function AccountSkeleton({ activeTab, onSelect }) {
+    return (
+        <div className="account-page lp-shell">
+            <LoadingStatus label="Loading your account" className="account-shell">
+                <header className="account-header">
+                    <div className="acc-sk-head">
+                        <Skeleton width="min(320px, 70vw)" height="clamp(3rem, 5.6vw, 4.5rem)" />
+                        <Skeleton width="min(380px, 80vw)" line index={1} />
+                    </div>
+                    <Skeleton width={112} height={38} round index={2} />
+                </header>
+                <div className="account-body">
+                    <AccountTabs activeTab={activeTab} onSelect={onSelect} />
+                    <section className="account-panel acc-stack">
+                        <div className="acc-sk-head">
+                            <Skeleton width={220} height={40} />
+                            <Skeleton width="min(360px, 70vw)" line index={1} />
+                        </div>
+                        {activeTab === 'pages' && (
+                            <>
+                                <div className="acc-usage-grid">
+                                    <Skeleton height={168} className="acc-sk-card" index={2} />
+                                    <Skeleton height={168} className="acc-sk-card" index={3} />
+                                </div>
+                                <Skeleton height={220} className="acc-sk-card" index={4} />
+                            </>
+                        )}
+                        {activeTab === 'plan' && (
+                            <>
+                                <Skeleton height={156} className="acc-sk-card" index={2} />
+                                <div className="lp-plans acc-plans">
+                                    {[3, 4, 5].map((index) => (
+                                        <Skeleton key={index} height={440} className="acc-sk-plan" index={index} />
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                        {activeTab === 'settings' && [240, 240, 300].map((height, index) => (
+                            <Skeleton key={index} height={height} className="acc-sk-card" index={index + 2} />
+                        ))}
+                    </section>
+                </div>
+            </LoadingStatus>
+        </div>
+    );
+}
+
 
 export default function Account() {
     const { login } = useAuth();
@@ -44,60 +114,39 @@ export default function Account() {
 
     if (error) {
         return (
-            <div className="account-page">
+            <div className="account-page lp-shell">
                 <div className="account-shell">
-                    <div className="acc-card acc-message acc-message-error">{error}</div>
+                    <div className="acc-message acc-message-error">{error}</div>
                 </div>
             </div>
         );
     }
 
+    const selectTab = (key) => setSearchParams({ tab: key });
+
     if (!account) {
-        return (
-            <div className="account-page">
-                <div className="account-shell">
-                    <div className="acc-loading">Loading your account…</div>
-                </div>
-            </div>
-        );
+        return <AccountSkeleton activeTab={activeTab} onSelect={selectTab} />;
     }
 
     const { user, plan } = account;
 
     return (
-        <div className="account-page">
+        <div className="account-page lp-shell">
             <div className="account-shell">
                 <header className="account-header">
                     <div>
-                        <span className="acc-eyebrow">Account</span>
-                        <h1>
-                            Hi, <span className="acc-gradient">{user.name}</span>
-                        </h1>
-                        <p className="acc-subtle">
-                            {user.email} · Member since {formatDate(user.created_at)}
+                        <h1>Hi, {user.name}</h1>
+                        <p className="acc-meta">
+                            {user.email}, with PageCraft since {formatDate(user.created_at)}
                         </p>
                     </div>
                     <span className={`acc-plan-badge plan-${plan.name}`}>
-                        <i className="fa-regular fa-gem"></i> {planLabel(plan.name)} plan
+                        {planLabel(plan.name)} plan
                     </span>
                 </header>
 
                 <div className="account-body">
-                    <nav className="account-tabs" role="tablist" aria-label="Account sections">
-                        {TABS.map((tab) => (
-                            <button
-                                key={tab.key}
-                                type="button"
-                                role="tab"
-                                aria-selected={activeTab === tab.key}
-                                className={activeTab === tab.key ? 'account-tab active' : 'account-tab'}
-                                onClick={() => setSearchParams({ tab: tab.key })}
-                            >
-                                <i className={tab.icon}></i>
-                                {tab.label}
-                            </button>
-                        ))}
-                    </nav>
+                    <AccountTabs activeTab={activeTab} onSelect={selectTab} />
 
                     <section className="account-panel" role="tabpanel">
                         {activeTab === 'pages' && <PagesTab usage={account.usage} />}
