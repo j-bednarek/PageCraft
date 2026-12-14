@@ -17,3 +17,7 @@ ENV NODE_ENV=production
 USER node
 EXPOSE 3000
 CMD ["node", "index.js"]
+
+FROM nginx:stable-alpine AS web
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=frontend /app/frontend/frontend/dist /usr/share/nginx/html
