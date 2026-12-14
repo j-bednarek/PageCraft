@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
+import { SITE_HOST, SITE_URL } from '../../site';
 
-const SITE_URL = import.meta.env.VITE_SITE_URL ?? window.location.origin;
 const CHECK_DELAY = 400;
 
 function slugify(text) {
@@ -112,7 +112,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
 
                 <label className="ed-label" htmlFor="publish-slug">Page address</label>
                 <div className="ed-slug">
-                    <span className="ed-slug-host">pagecraft.pl/</span>
+                    <span className="ed-slug-host">{SITE_HOST}/</span>
                     <input
                         id="publish-slug"
                         className="ed-slug-input"
