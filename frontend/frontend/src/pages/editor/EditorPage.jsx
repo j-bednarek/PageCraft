@@ -60,17 +60,25 @@ function EditorSkeleton() {
 }
 
 export default function EditorPage() {
-    const { id } = useParams();
+    const { id, templateKey } = useParams();
     const [page, setPage] = useState(null);
     const [error, setError] = useState('');
 
     useEffect(() => {
+        if (templateKey) return;
         let ignore = false;
         api.get(`/pages/${id}`)
             .then((response) => { if (!ignore) setPage(response.data.page); })
             .catch((err) => { if (!ignore) setError(getErrorMessage(err)); });
         return () => { ignore = true; };
-    }, [id]);
+    }, [id, templateKey]);
+
+    if (templateKey) {
+        const newTemplate = getTemplate(templateKey);
+        if (!newTemplate) return <EditorMessage>This template is no longer available.</EditorMessage>;
+        const draft = { id: null, title: newTemplate.name, status: false, slug: null, content: {} };
+        return <Editor key={`new-${templateKey}`} page={draft} template={newTemplate} />;
+    }
 
     if (error) return <EditorMessage>{error}</EditorMessage>;
     if (!page) return <EditorSkeleton />;

@@ -18,7 +18,7 @@
         [data-motion='lively'] [data-ui='card'] {
             animation: pc-reveal linear both;
             animation-timeline: view();
-            animation-range: entry 5% cover 28%;
+            animation-range: entry 0% entry min(100%, 240px);
         }
 
         [data-motion='lively'] {

@@ -1,5 +1,6 @@
 import LocalBusiness from './LocalBusiness';
 import cssText from './localBusiness.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'local_business',
@@ -18,17 +19,17 @@ export default {
 
     defaultContent: {
         theme: {
-            primaryColor: '#1f6f5c',
-            backgroundColor: '#ffffff',
-            textColor: '#18222d',
+            primaryColor: '#e2b64a',
+            backgroundColor: '#17191c',
+            textColor: '#eef0f2',
             font: 'Inter',
-            headingFont: 'Outfit',
+            headingFont: 'Bricolage Grotesque',
         },
         hero: {
             name: 'Studio Fryzur Lena',
             tagline: 'Fryzjer damski i męski · Łódź, Bałuty',
             intro: 'Strzyżenie, koloryzacja i pielęgnacja włosów w spokojnej atmosferze. Umów wizytę telefonicznie albo wpadnij bez zapisów w sobotę.',
-            image: '',
+            image: templateImage('local_business/hero.webp'),
             buttonText: 'Zadzwoń i umów wizytę',
         },
         services: {
@@ -57,7 +58,7 @@ export default {
             address: 'ul. Zgierska 12, 91-002 Łódź',
             phone: '+48 600 123 456',
             email: 'kontakt@example.com',
-            mapUrl: 'https://maps.google.com',
+            mapUrl: '',
         },
         socials: [
             { name: 'Facebook', url: 'https://facebook.com' },
@@ -112,7 +113,7 @@ export default {
         { section: 'Contact', path: 'contact.address', type: 'text', label: 'Address' },
         { section: 'Contact', path: 'contact.phone', type: 'text', label: 'Phone' },
         { section: 'Contact', path: 'contact.email', type: 'email', label: 'Email' },
-        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Google Maps link' },
+        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Map link (optional)' },
 
         { section: 'Social media', path: 'socials', type: 'links', label: 'Links' },
     ],

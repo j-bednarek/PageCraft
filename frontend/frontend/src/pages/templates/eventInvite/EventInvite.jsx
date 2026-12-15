@@ -1,5 +1,6 @@
 import styles from './eventInvite.module.css';
 import { themeAttributes } from '../themeOptions';
+import { mapsLink } from '../maps';
 
 function telHref(phone = '') {
     return `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -8,6 +9,7 @@ function telHref(phone = '') {
 export default function EventInvite({ content }) {
     const { theme, hero, intro, schedule, location, rsvp } = content;
     const mailSubject = encodeURIComponent(`Potwierdzenie obecności: ${hero.title}`);
+    const mapHref = mapsLink(location.mapUrl, location.address);
 
     return (
         <div
@@ -60,8 +62,8 @@ export default function EventInvite({ content }) {
                     <p className={styles.venue}>{location.name}</p>
                     {location.address && <p className={styles.address}>{location.address}</p>}
                     {location.note && <p className={styles.note}>{location.note}</p>}
-                    {location.mapUrl && (
-                        <a className={styles.buttonGhost} data-ui="button" href={location.mapUrl} target="_blank" rel="noreferrer">
+                    {mapHref && (
+                        <a className={styles.buttonGhost} data-ui="button" href={mapHref} target="_blank" rel="noreferrer">
                             Otwórz mapę
                         </a>
                     )}

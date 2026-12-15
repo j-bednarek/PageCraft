@@ -62,6 +62,14 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/editor/new/:templateKey"
+              element={
+                <ProtectedRoute>
+                  <EditorPage />
+                </ProtectedRoute>
+              }
+            />
           </Routes>
         </Suspense>
         {PaletteSwitcher && (

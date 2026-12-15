@@ -178,6 +178,10 @@
 
 .ed-button-primary,
 .ed-button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   padding: 0.55rem 1.1rem;
   border-radius: 10px;
   font-weight: 600;
@@ -952,6 +956,43 @@
   background: #fdecec;
   color: #a1262a;
   font-size: 0.88rem;
+}
+
+.ed-modal-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--r-field);
+  background: var(--lp-success-bg, #e7f4ed);
+  color: var(--lp-success-fg, #1d6646);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.ed-modal-success i {
+  margin-top: 0.15rem;
+}
+
+.ed-save-alert {
+  margin: 0 1.5rem 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--r-field);
+  background: var(--lp-error-bg, #fdecec);
+  color: var(--lp-error-fg, #a1262a);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.ed-save-alert p {
+  margin: 0 0 0.35rem;
+}
+
+.ed-save-alert a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .ed-modal-error a {

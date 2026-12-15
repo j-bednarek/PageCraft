@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import api from '../../../api/client';
 import { getErrorMessage } from '../../../api/errors';
+import { useEditorContext } from '../editorContext';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_INPUT_BYTES = 15 * 1024 * 1024;
@@ -30,7 +30,7 @@ async function prepareImage(file) {
 
 export default function ImageField({ label, value, onChange }) {
     const url = value ?? '';
-    const { id: pageId } = useParams();
+    const { ensurePageId } = useEditorContext();
     const fileInputRef = useRef(null);
     const [progress, setProgress] = useState(null);
     const [error, setError] = useState('');
@@ -49,6 +49,7 @@ export default function ImageField({ label, value, onChange }) {
         setProgress(0);
         try {
             const image = await prepareImage(file);
+            const pageId = await ensurePageId();
             const { data } = await api.post('/uploads/presign', { pageId, contentType: image.type });
 
             await axios.put(data.uploadUrl, image, {

@@ -1,5 +1,6 @@
 import EventInvite from './EventInvite';
 import cssText from './eventInvite.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'event_invite',
@@ -29,7 +30,7 @@ export default {
             title: 'Anna & Michał',
             date: '12 czerwca 2027, godz. 15:00',
             place: 'Dworek Pod Dębami, okolice Łodzi',
-            image: '',
+            image: templateImage('event_invite/hero.webp'),
         },
         intro: {
             heading: 'Drodzy Goście',
@@ -40,16 +41,16 @@ export default {
             items: [
                 { time: '15:00', title: 'Ceremonia', description: 'W ogrodzie dworku, przy dobrej pogodzie pod gołym niebem.' },
                 { time: '16:00', title: 'Życzenia i zdjęcia', description: 'Lampka wina i wspólne zdjęcie wszystkich gości.' },
-                { time: '17:00', title: 'Obiad', description: '' },
+                { time: '17:00', title: 'Obiad', description: 'Rosół z domowym makaronem, a na drugie danie polędwiczka w sosie kurkowym z młodymi ziemniakami i bukietem surówek.' },
                 { time: '19:00', title: 'Pierwszy taniec', description: 'A potem zabawa do białego rana.' },
             ],
         },
         location: {
             heading: 'Jak dojechać',
             name: 'Dworek Pod Dębami',
-            address: 'ul. Leśna 5, 95-001 Okolice Łodzi',
+            address: 'ul. Leśna 5, 95-070 Aleksandrów Łódzki',
             note: 'Na miejscu jest bezpłatny parking. Dla gości z daleka mamy zarezerwowane pokoje.',
-            mapUrl: 'https://maps.google.com',
+            mapUrl: '',
         },
         rsvp: {
             heading: 'Potwierdź obecność',
@@ -94,7 +95,7 @@ export default {
         { section: 'Location', path: 'location.name', type: 'text', label: 'Venue name' },
         { section: 'Location', path: 'location.address', type: 'text', label: 'Address' },
         { section: 'Location', path: 'location.note', type: 'textarea', label: 'Note' },
-        { section: 'Location', path: 'location.mapUrl', type: 'url', label: 'Google Maps link' },
+        { section: 'Location', path: 'location.mapUrl', type: 'url', label: 'Map link (optional)' },
 
         { section: 'RSVP', path: 'rsvp.heading', type: 'text', label: 'Heading' },
         { section: 'RSVP', path: 'rsvp.text', type: 'textarea', label: 'Text' },
