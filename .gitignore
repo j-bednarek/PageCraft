@@ -1,5 +1,6 @@
 node_modules/
 certs/
+certbot/
 .env
 .env.*
 !.env.example
