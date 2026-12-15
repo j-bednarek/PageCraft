@@ -39,7 +39,7 @@ async function getOrCreateCustomer(user) {
             name: `${user.name} ${user.surname}`,
             metadata: { userId: String(user.id) }
         },
-        { idempotencyKey: `customer-${user.id}` }
+        { idempotencyKey: `customer-${user.id}-${user.created_at.getTime()}` }
     );
     await prisma.users.update({
         where: { id: user.id },
