@@ -1,7 +1,7 @@
 const SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
 const RESERVED_SLUGS = new Set([
-    'api', 'account', 'editor', 'templates', 'admin', 'login', 'register',
+    'api', 'account', 'editor', 'templates', 'landing', 'admin', 'login', 'register',
     'logout', 'assets', 'thumbnails', 'static', 'public', 'app', 'www',
     'pricing', 'about', 'contact', 'help', 'support', 'blog', 'docs',
     'terms', 'privacy', 'settings', 'dashboard', 'pagecraft'

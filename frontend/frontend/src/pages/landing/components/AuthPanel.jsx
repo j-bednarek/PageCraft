@@ -126,7 +126,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
                         <p className="lp-auth-quote">Your page could be online tonight.</p>
                         <span className="lp-auth-address">
                             <i className="lp-auth-dot" />
-                            pagecraft.pl/
+                            pg-craft.com/
                             <span key={address} className="lp-auth-slug">{addresses[address]}</span>
                         </span>
                     </div>

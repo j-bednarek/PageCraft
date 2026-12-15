@@ -5,6 +5,7 @@ import { getErrorMessage } from '../../api/errors';
 import { formatDate } from './format';
 import FadeImage from '../../assets/components/FadeImage';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
+import { SITE_HOST } from '../../site';
 
 function PagesSkeleton() {
     return (
@@ -129,7 +130,7 @@ export default function PagesTab({ usage }) {
                             <div className="acc-list-main">
                                 <strong>{page.title}</strong>
                                 <span className="acc-address">
-                                    {page.slug ? `pagecraft.pl/${page.slug}` : 'No address yet'}
+                                    {page.slug ? `${SITE_HOST}/${page.slug}` : 'No address yet'}
                                 </span>
                             </div>
                             {page.pending_deletion_at ? (
