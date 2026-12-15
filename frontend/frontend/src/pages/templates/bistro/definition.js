@@ -69,7 +69,7 @@ export default {
             address: 'ul. Piotrkowska 120, 90-006 Łódź',
             phone: '+48 42 123 45 67',
             email: 'rezerwacje@example.com',
-            mapUrl: 'https://maps.google.com',
+            mapUrl: '',
         },
         socials: [
             { name: 'Instagram', url: 'https://instagram.com' },
@@ -137,7 +137,7 @@ export default {
         { section: 'Contact', path: 'contact.address', type: 'text', label: 'Address' },
         { section: 'Contact', path: 'contact.phone', type: 'text', label: 'Phone for reservations' },
         { section: 'Contact', path: 'contact.email', type: 'email', label: 'Email' },
-        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Google Maps link' },
+        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Map link (optional)' },
 
         { section: 'Social media', path: 'socials', type: 'links', label: 'Links' },
     ],

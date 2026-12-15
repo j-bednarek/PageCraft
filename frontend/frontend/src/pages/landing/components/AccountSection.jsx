@@ -1,5 +1,6 @@
 import FluidTyping from './FluidTyping';
 import { CheckIcon } from './Icons';
+import useTheme from '../../../theme/useTheme';
 import './account.css';
 
 const lines = [
@@ -17,6 +18,7 @@ const points = [
 ];
 
 export default function AccountSection() {
+    const [theme] = useTheme();
     return (
         <section id="account" className="lp-account">
             <FluidTyping
@@ -40,7 +42,7 @@ export default function AccountSection() {
                     </div>
                     <figure className="lp-dash">
                         <img
-                            src="/landing/account-pages.webp"
+                            src={theme === 'dark' ? '/landing/account-pages-dark.webp' : '/landing/account-pages.webp'}
                             alt="The My pages tab in the PageCraft account with one published page and two drafts"
                             width="1788"
                             height="1011"

@@ -1,6 +1,8 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../../api/client';
 import useAutosave from './useAutosave';
+import { EditorContext } from './editorContext';
 import { contentReducer, withDefaults } from './contentState';
 import PreviewFrame from './PreviewFrame';
 import PageEdit from './PageEdit';
@@ -20,6 +22,7 @@ const SAVE_LABELS = {
     unsaved: 'Unsaved changes',
     saving: 'Saving…',
     error: 'Not saved',
+    preview: 'Edit anything to save it as a draft',
 };
 
 export default function Editor({ page, template }) {
@@ -32,10 +35,28 @@ export default function Editor({ page, template }) {
         page.content,
         (saved) => withDefaults(template.defaultContent, saved)
     );
-    const saveStatus = useAutosave(page.id, {
-        title: title.trim() || 'Untitled page',
-        content,
-    });
+    const createPage = useCallback(async (payload) => {
+        const response = await api.post('/pages', { templateKey: template.key, ...payload });
+        const id = response.data.page.id;
+        window.history.replaceState(window.history.state, '', `/editor/${id}`);
+        return id;
+    }, [template.key]);
+    const { status: saveStatus, pageId, error: saveError, ensurePageId } = useAutosave(
+        page.id,
+        { title: title.trim() || 'Untitled page', content },
+        createPage
+    );
+    const editorContext = useMemo(() => ({ ensurePageId }), [ensurePageId]);
+    const canPublish = saveStatus === 'saved' || saveStatus === 'preview';
+
+    async function openPublish() {
+        try {
+            await ensurePageId();
+            setIsPublishOpen(true);
+        } catch {
+            setIsPublishOpen(false);
+        }
+    }
 
     const Template = template.component;
 
@@ -49,91 +70,99 @@ export default function Editor({ page, template }) {
     }, []);
 
     return (
-        <div className="ed">
-            <header className="ed-topbar">
-                <div className="ed-topbar-left">
-                    <Link to="/account" className="ed-back">
-                        <i className="fa-solid fa-arrow-left"></i>
-                        <span>My pages</span>
-                    </Link>
-                    <span className="ed-divider" aria-hidden="true"></span>
-                    <div className="ed-doc">
-                        <input
-                            className="ed-doc-name ed-title-input"
-                            value={title}
-                            maxLength={100}
-                            aria-label="Page title"
-                            onChange={(e) => setTitle(e.target.value)}
-                        />
-                        <span className="ed-badge">{publication.status ? 'Published' : 'Draft'}</span>
-                        <span className={`ed-save ed-save-${saveStatus}`}>{SAVE_LABELS[saveStatus]}</span>
+        <EditorContext.Provider value={editorContext}>
+            <div className="ed">
+                <header className="ed-topbar">
+                    <div className="ed-topbar-left">
+                        <Link to="/account" className="ed-back">
+                            <i className="fa-solid fa-arrow-left"></i>
+                            <span>My pages</span>
+                        </Link>
+                        <span className="ed-divider" aria-hidden="true"></span>
+                        <div className="ed-doc">
+                            <input
+                                className="ed-doc-name ed-title-input"
+                                value={title}
+                                maxLength={100}
+                                aria-label="Page title"
+                                onChange={(e) => setTitle(e.target.value)}
+                            />
+                            <span className="ed-badge">{!pageId ? 'Preview' : publication.status ? 'Published' : 'Draft'}</span>
+                            <span className={`ed-save ed-save-${saveStatus}`}>{SAVE_LABELS[saveStatus]}</span>
+                        </div>
                     </div>
-                </div>
 
-                <div className="ed-devices" role="group" aria-label="Preview size">
-                    {DEVICES.map((d) => (
+                    <div className="ed-devices" role="group" aria-label="Preview size">
+                        {DEVICES.map((d) => (
+                            <button
+                                key={d.key}
+                                type="button"
+                                className={device === d.key ? 'ed-device active' : 'ed-device'}
+                                aria-pressed={device === d.key}
+                                onClick={() => setDevice(d.key)}
+                            >
+                                <i className={d.icon}></i>
+                                <span>{d.label}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="ed-topbar-right">
+                        <ThemeToggle className="ed-theme" />
                         <button
-                            key={d.key}
                             type="button"
-                            className={device === d.key ? 'ed-device active' : 'ed-device'}
-                            aria-pressed={device === d.key}
-                            onClick={() => setDevice(d.key)}
+                            className="ed-button-secondary"
+                            onClick={() => {
+                                if (window.confirm('Reset all changes to the template defaults?')) {
+                                    dispatch({ type: 'reset', content: template.defaultContent });
+                                }
+                            }}
                         >
-                            <i className={d.icon}></i>
-                            <span>{d.label}</span>
+                            Reset
                         </button>
-                    ))}
-                </div>
+                        <button
+                            type="button"
+                            className="ed-button-primary"
+                            onClick={openPublish}
+                            disabled={!canPublish}
+                            title={canPublish ? undefined : 'Wait until your changes are saved'}
+                        >
+                            {publication.status ? 'Update live page' : 'Publish'}
+                        </button>
+                    </div>
+                </header>
 
-                <div className="ed-topbar-right">
-                    <ThemeToggle className="ed-theme" />
-                    <button
-                        type="button"
-                        className="ed-button-secondary"
-                        onClick={() => {
-                            if (window.confirm('Reset all changes to the template defaults?')) {
-                                dispatch({ type: 'reset', content: template.defaultContent });
-                            }
-                        }}
-                    >
-                        Reset
-                    </button>
-                   <button
-                        type="button"
-                        className="ed-button-primary"
-                        onClick={() => setIsPublishOpen(true)}
-                        disabled={saveStatus !== 'saved'}
-                        title={saveStatus !== 'saved' ? 'Wait until your changes are saved' : undefined}
-                    >
-                        {publication.status ? 'Update live page' : 'Publish'}
-</button>
-                </div>
-            </header>
+                <aside className="ed-sidebar">
+                    <div className="ed-sidebar-head">
+                        <h1>Edit page</h1>
+                        <p>Changes appear in the preview instantly.</p>
+                    </div>
+                    {saveError && (
+                        <div className="ed-save-alert" role="alert">
+                            <p>{saveError}</p>
+                            <Link to="/account">Go to my pages</Link>
+                        </div>
+                    )}
+                    <PageEdit fields={template.fields} content={content} dispatch={dispatch} />
+                </aside>
 
-            <aside className="ed-sidebar">
-                <div className="ed-sidebar-head">
-                    <h1>Edit page</h1>
-                    <p>Changes appear in the preview instantly.</p>
-                </div>
-                <PageEdit fields={template.fields} content={content} dispatch={dispatch} />
-            </aside>
-
-            <main className="ed-canvas">
-                <div className={`ed-frame ed-frame-${device}`}>
-                    <PreviewFrame css={template.css}>
-                        <Template content={content} />
-                    </PreviewFrame>
-                </div>
-            </main>
-            {isPublishOpen && (
-    <PublishModal
-        pageId={page.id}
-        title={title}
-        publication={publication}
-        onClose={() => setIsPublishOpen(false)}
-        onChange={setPublication}
-    />
-)}
-        </div>
+                <main className="ed-canvas">
+                    <div className={`ed-frame ed-frame-${device}`}>
+                        <PreviewFrame css={template.css}>
+                            <Template content={content} />
+                        </PreviewFrame>
+                    </div>
+                </main>
+                {isPublishOpen && (
+                    <PublishModal
+                        pageId={pageId}
+                        title={title}
+                        publication={publication}
+                        onClose={() => setIsPublishOpen(false)}
+                        onChange={setPublication}
+                    />
+                )}
+            </div>
+        </EditorContext.Provider>
     );
 }

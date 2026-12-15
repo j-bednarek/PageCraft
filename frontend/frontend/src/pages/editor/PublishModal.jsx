@@ -5,6 +5,11 @@ import { getErrorMessage } from '../../api/errors';
 import { SITE_HOST, SITE_URL } from '../../site';
 
 const CHECK_DELAY = 400;
+const MIN_BUSY_MS = 700;
+
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function slugify(text) {
     return text
@@ -24,6 +29,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
     const [error, setError] = useState('');
     const [isPlanLimit, setIsPlanLimit] = useState(false);
     const [isBusy, setIsBusy] = useState(false);
+    const [notice, setNotice] = useState('');
 
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -61,12 +67,20 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
     const liveUrl = publication.status ? `${SITE_URL}/${publication.slug}` : null;
 
     async function publish() {
+        const wasLive = publication.status;
         setIsBusy(true);
         setError('');
+        setNotice('');
         setIsPlanLimit(false);
         try {
-            const response = await api.post(`/pages/${pageId}/publish`, { slug });
+            const [response] = await Promise.all([
+                api.post(`/pages/${pageId}/publish`, { slug }),
+                wait(MIN_BUSY_MS),
+            ]);
             onChange(response.data.page);
+            setNotice(wasLive
+                ? 'Live page updated. Visitors will see the changes within a minute.'
+                : 'Your page is live. Share the link above with your visitors.');
         } catch (err) {
             setError(getErrorMessage(err));
             setIsPlanLimit(err.response?.data?.code === 'PLAN_LIMIT');
@@ -78,9 +92,14 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
     async function unpublish() {
         setIsBusy(true);
         setError('');
+        setNotice('');
         try {
-            const response = await api.post(`/pages/${pageId}/unpublish`);
+            const [response] = await Promise.all([
+                api.post(`/pages/${pageId}/unpublish`),
+                wait(MIN_BUSY_MS),
+            ]);
             onChange(response.data.page);
+            setNotice('Your page is offline. You can publish it again at any time.');
         } catch (err) {
             setError(getErrorMessage(err));
         } finally {
@@ -119,7 +138,10 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                         value={slug}
                         maxLength={40}
                         autoComplete="off"
-                        onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                        onChange={(e) => {
+                            setSlug(e.target.value.toLowerCase());
+                            setNotice('');
+                        }}
                     />
                 </div>
                 <p className={check?.available ? 'ed-slug-status ok' : 'ed-slug-status'} aria-live="polite">
@@ -128,6 +150,13 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                     {check?.available && 'This address is available.'}
                     {check && !check.available && check.message}
                 </p>
+
+                {notice && (
+                    <p className="ed-modal-success" role="status">
+                        <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        {notice}
+                    </p>
+                )}
 
                 {error && (
                     <div className="ed-modal-error" role="alert">
@@ -142,8 +171,9 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                             Unpublish
                         </button>
                     )}
-                    <button type="button" className="ed-button-primary" onClick={publish} disabled={!canPublish}>
-                        {isBusy ? 'Publishing…' : publication.status ? 'Update live page' : 'Publish'}
+                    <button type="button" className="ed-button-primary" onClick={publish} disabled={!canPublish} aria-busy={isBusy}>
+                        {isBusy && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
+                        {isBusy ? (publication.status ? 'Updating…' : 'Publishing…') : publication.status ? 'Update live page' : 'Publish'}
                     </button>
                 </div>
             </div>

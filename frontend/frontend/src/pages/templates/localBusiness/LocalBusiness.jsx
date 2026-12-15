@@ -1,5 +1,6 @@
 import styles from './localBusiness.module.css';
 import { themeAttributes } from '../themeOptions';
+import { mapsLink } from '../maps';
 
 function initials(name = '') {
     return name
@@ -16,6 +17,7 @@ function telHref(phone = '') {
 
 export default function LocalBusiness({ content }) {
     const { theme, hero, services, about, hours, contact, socials } = content;
+    const mapHref = mapsLink(contact.mapUrl, contact.address);
 
     return (
         <div
@@ -120,8 +122,8 @@ export default function LocalBusiness({ content }) {
                         )}
                     </ul>
                     <div className={styles.actions}>
-                        {contact.mapUrl && (
-                            <a className={styles.buttonLight} data-ui="button" href={contact.mapUrl} target="_blank" rel="noreferrer">
+                        {mapHref && (
+                            <a className={styles.buttonLight} data-ui="button" href={mapHref} target="_blank" rel="noreferrer">
                                 Pokaż na mapie
                             </a>
                         )}

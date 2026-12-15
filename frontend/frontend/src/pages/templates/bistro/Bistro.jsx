@@ -1,5 +1,6 @@
 import styles from './bistro.module.css';
 import { themeAttributes } from '../themeOptions';
+import { mapsLink } from '../maps';
 
 function telHref(phone = '') {
     return `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -7,6 +8,7 @@ function telHref(phone = '') {
 
 export default function Bistro({ content }) {
     const { theme, hero, about, menu, gallery, hours, contact, socials } = content;
+    const mapHref = mapsLink(contact.mapUrl, contact.address);
 
     return (
         <div
@@ -97,8 +99,8 @@ export default function Bistro({ content }) {
                         {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
                     </p>
                     <div className={styles.links}>
-                        {contact.mapUrl && (
-                            <a className={styles.linkButton} data-ui="button" href={contact.mapUrl} target="_blank" rel="noreferrer">
+                        {mapHref && (
+                            <a className={styles.linkButton} data-ui="button" href={mapHref} target="_blank" rel="noreferrer">
                                 Jak dojechać
                             </a>
                         )}

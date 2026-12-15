@@ -69,7 +69,7 @@ function GallerySkeleton() {
     );
 }
 
-function PreviewModal({ template, onClose, onUse, isCreating }) {
+function PreviewModal({ template, onClose, onUse }) {
     const Template = template.definition.component;
 
     useEffect(() => {
@@ -102,8 +102,8 @@ function PreviewModal({ template, onClose, onUse, isCreating }) {
                         <span className="tg-category">{categoryLabel(template.category)}</span>
                     </div>
                     <div className="tg-modal-actions">
-                        <button type="button" className="tg-btn" onClick={onUse} disabled={isCreating}>
-                            {isCreating ? 'Creating…' : 'Use template'}
+                        <button type="button" className="tg-btn" onClick={onUse}>
+                            Use template
                         </button>
                         <button type="button" className="tg-close" aria-label="Close preview" onClick={onClose}>
                             <i className="fa-solid fa-xmark"></i>
@@ -133,7 +133,6 @@ const navigate = useNavigate();
 const { user } = useAuth();
 const [pendingKey, setPendingKey] = useState(null);
 const [authMode, setAuthMode] = useState(null);
-const [isCreating, setIsCreating] = useState(false);
     useEffect(() => {
         document.body.classList.add('light-page');
         return () => document.body.classList.remove('light-page');
@@ -152,18 +151,9 @@ const [isCreating, setIsCreating] = useState(false);
             .catch((err) => { if (!ignore) setError(getErrorMessage(err)); });
         return () => { ignore = true; };
     }, []);
-    async function createPage(templateKey) {
-    setIsCreating(true);
-    setError('');
-    try {
-        const response = await api.post('/pages', { templateKey });
-        navigate(`/editor/${response.data.page.id}`);
-    } catch (err) {
-        setError(getErrorMessage(err));
-        setIsCreating(false);
-        setPreviewed(null);
+    function openEditor(templateKey) {
+        navigate(`/editor/new/${templateKey}`);
     }
-}
 
 function chooseTemplate(templateKey) {
     if (!user) {
@@ -172,13 +162,13 @@ function chooseTemplate(templateKey) {
         setAuthMode('register');
         return;
     }
-    createPage(templateKey);
+    openEditor(templateKey);
 }
 
 function handleAuthSuccess() {
     setAuthMode(null);
     if (pendingKey) {
-        createPage(pendingKey);
+        openEditor(pendingKey);
     }
 }
 
@@ -225,7 +215,6 @@ function handleAuthSuccess() {
     type="button"
     className="tg-use"
     onClick={() => chooseTemplate(template.component_key)}
-    disabled={isCreating}
 >
     Use template
 </button>
@@ -239,7 +228,6 @@ function handleAuthSuccess() {
         template={previewed}
         onClose={() => setPreviewed(null)}
         onUse={() => chooseTemplate(previewed.component_key)}
-        isCreating={isCreating}
     />
 )}
 {authMode && (

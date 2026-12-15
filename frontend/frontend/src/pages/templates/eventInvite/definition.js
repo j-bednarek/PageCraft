@@ -48,9 +48,9 @@ export default {
         location: {
             heading: 'Jak dojechać',
             name: 'Dworek Pod Dębami',
-            address: 'ul. Leśna 5, 95-001 Okolice Łodzi',
+            address: 'ul. Leśna 5, 95-070 Aleksandrów Łódzki',
             note: 'Na miejscu jest bezpłatny parking. Dla gości z daleka mamy zarezerwowane pokoje.',
-            mapUrl: 'https://maps.google.com',
+            mapUrl: '',
         },
         rsvp: {
             heading: 'Potwierdź obecność',
@@ -95,7 +95,7 @@ export default {
         { section: 'Location', path: 'location.name', type: 'text', label: 'Venue name' },
         { section: 'Location', path: 'location.address', type: 'text', label: 'Address' },
         { section: 'Location', path: 'location.note', type: 'textarea', label: 'Note' },
-        { section: 'Location', path: 'location.mapUrl', type: 'url', label: 'Google Maps link' },
+        { section: 'Location', path: 'location.mapUrl', type: 'url', label: 'Map link (optional)' },
 
         { section: 'RSVP', path: 'rsvp.heading', type: 'text', label: 'Heading' },
         { section: 'RSVP', path: 'rsvp.text', type: 'textarea', label: 'Text' },

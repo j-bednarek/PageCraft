@@ -15,12 +15,12 @@ export const templates = [
 ];
 
 export const processSteps = [
-    { title: 'Visit PageCraft', text: 'Open pg-craft.com and press Start free. You don’t need a card to begin.', url: 'pg-craft.com', image: '/landing/process/visit.webp', alt: 'PageCraft home page' },
-    { title: 'Create an account', text: 'Sign up with your name, email and a password. You are logged in straight away.', url: 'pg-craft.com', image: '/landing/process/register.webp', alt: 'PageCraft sign-up form' },
-    { title: 'Pick a template', text: 'Choose one of five layouts made for different kinds of business.', url: 'pg-craft.com/templates', image: '/landing/process/templates.webp', alt: 'PageCraft template gallery' },
-    { title: 'Make it yours', text: 'Fill in your text, colours, fonts and photos. The preview updates as you type.', url: 'pg-craft.com/editor', image: '/landing/process/editor.webp', alt: 'PageCraft editor with a live preview of the Bistro page' },
-    { title: 'Choose a plan', text: 'Pick Basic or Pro in your account and pay by card. You can cancel any time.', url: 'pg-craft.com/account', image: '/landing/process/plan.webp', alt: 'Plan and billing tab in the PageCraft account' },
-    { title: 'Go live', text: 'Choose your address and publish. Your page is online straight away.', url: 'pg-craft.com/bistro-pod-lipa', image: '/landing/process/live.webp', alt: 'Published Bistro Pod Lipą page' },
+    { title: 'Visit PageCraft', text: 'Open pg-craft.com and press Start free. You don’t need a card to begin.', url: 'pg-craft.com', image: '/landing/process/visit.webp', imageDark: '/landing/process/visit-dark.webp', alt: 'PageCraft home page' },
+    { title: 'Create an account', text: 'Sign up with your name, email and a password. You are logged in straight away.', url: 'pg-craft.com', image: '/landing/process/register.webp', imageDark: '/landing/process/register-dark.webp', alt: 'PageCraft sign-up form' },
+    { title: 'Pick a template', text: 'Choose one of five layouts made for different kinds of business.', url: 'pg-craft.com/templates', image: '/landing/process/templates.webp', imageDark: '/landing/process/templates-dark.webp', alt: 'PageCraft template gallery' },
+    { title: 'Make it yours', text: 'Fill in your text, colours, fonts and photos. The preview updates as you type.', url: 'pg-craft.com/editor', image: '/landing/process/editor.webp', imageDark: '/landing/process/editor-dark.webp', alt: 'PageCraft editor with a live preview of the Bistro page' },
+    { title: 'Choose a plan', text: 'Pick Basic or Pro in your account and pay by card. You can cancel any time.', url: 'pg-craft.com/account', image: '/landing/process/plan.webp', imageDark: '/landing/process/plan-dark.webp', alt: 'Plan and billing tab in the PageCraft account' },
+    { title: 'Go live', text: 'Choose your address and publish. Your page is online straight away.', url: 'pg-craft.com/bistro-pod-lipa', image: '/landing/process/live.webp', imageDark: '/landing/process/live.webp', alt: 'Published Bistro Pod Lipą page' },
 ];
 
 export const plans = [

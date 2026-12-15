@@ -58,7 +58,7 @@ export default {
             address: 'ul. Zgierska 12, 91-002 Łódź',
             phone: '+48 600 123 456',
             email: 'kontakt@example.com',
-            mapUrl: 'https://maps.google.com',
+            mapUrl: '',
         },
         socials: [
             { name: 'Facebook', url: 'https://facebook.com' },
@@ -113,7 +113,7 @@ export default {
         { section: 'Contact', path: 'contact.address', type: 'text', label: 'Address' },
         { section: 'Contact', path: 'contact.phone', type: 'text', label: 'Phone' },
         { section: 'Contact', path: 'contact.email', type: 'email', label: 'Email' },
-        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Google Maps link' },
+        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Map link (optional)' },
 
         { section: 'Social media', path: 'socials', type: 'links', label: 'Links' },
     ],

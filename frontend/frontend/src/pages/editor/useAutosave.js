@@ -1,16 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import api from '../../api/client';
+import { getErrorMessage } from '../../api/errors';
 
 const SAVE_DELAY = 1000;
 
-export default function useAutosave(pageId, data) {
+export default function useAutosave(initialPageId, data, createPage) {
     const json = JSON.stringify(data);
+    const [pageId, setPageId] = useState(initialPageId);
     const [savedJson, setSavedJson] = useState(json);
     const [isSaving, setIsSaving] = useState(false);
-    const [hasError, setHasError] = useState(false);
+    const [error, setError] = useState('');
+    const pageIdRef = useRef(initialPageId);
+    const latestRef = useRef(json);
+    const creatingRef = useRef(null);
     const pendingRef = useRef(null);
 
     const isDirty = json !== savedJson;
+
+    useLayoutEffect(() => {
+        latestRef.current = json;
+    }, [json]);
+
+    const ensurePageId = useCallback(() => {
+        if (pageIdRef.current) {
+            return Promise.resolve(pageIdRef.current);
+        }
+        if (!creatingRef.current) {
+            const sent = latestRef.current;
+            creatingRef.current = createPage(JSON.parse(sent))
+                .then((id) => {
+                    pageIdRef.current = id;
+                    setPageId(id);
+                    setSavedJson(sent);
+                    setError('');
+                    return id;
+                })
+                .catch((err) => {
+                    setError(getErrorMessage(err));
+                    throw err;
+                })
+                .finally(() => {
+                    creatingRef.current = null;
+                });
+        }
+        return creatingRef.current;
+    }, [createPage]);
 
     useEffect(() => {
         if (!isDirty) {
@@ -22,26 +56,36 @@ export default function useAutosave(pageId, data) {
         const timer = setTimeout(async () => {
             setIsSaving(true);
             try {
-                await api.patch(`/pages/${pageId}`, JSON.parse(json));
-                setSavedJson(json);
-                setHasError(false);
-            } catch {
-                setHasError(true);
+                if (pageIdRef.current) {
+                    await api.patch(`/pages/${pageIdRef.current}`, JSON.parse(json));
+                    setSavedJson(json);
+                } else {
+                    await ensurePageId();
+                }
+                setError('');
+            } catch (err) {
+                setError(getErrorMessage(err));
             } finally {
                 setIsSaving(false);
             }
         }, SAVE_DELAY);
 
         return () => clearTimeout(timer);
-    }, [json, isDirty, pageId]);
+    }, [json, isDirty, ensurePageId]);
 
     useEffect(() => {
         return () => {
-            if (pendingRef.current) {
-                api.patch(`/pages/${pageId}`, JSON.parse(pendingRef.current)).catch(() => {});
+            const pending = pendingRef.current;
+            if (!pending) {
+                return;
+            }
+            if (pageIdRef.current) {
+                api.patch(`/pages/${pageIdRef.current}`, JSON.parse(pending)).catch(() => {});
+            } else if (!creatingRef.current) {
+                createPage(JSON.parse(pending)).catch(() => {});
             }
         };
-    }, [pageId]);
+    }, [createPage]);
 
     useEffect(() => {
         if (!isDirty) return;
@@ -55,8 +99,16 @@ export default function useAutosave(pageId, data) {
         return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
     }, [isDirty]);
 
-    if (hasError) return 'error';
-    if (isSaving) return 'saving';
-    if (isDirty) return 'unsaved';
-    return 'saved';
+    let status = 'saved';
+    if (error) {
+        status = 'error';
+    } else if (isSaving) {
+        status = 'saving';
+    } else if (isDirty) {
+        status = 'unsaved';
+    } else if (!pageId) {
+        status = 'preview';
+    }
+
+    return { status, pageId, error, ensurePageId };
 }
