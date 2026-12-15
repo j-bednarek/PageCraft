@@ -1,5 +1,6 @@
 import ResumeClassic from './ResumeClassic';
 import cssText from './resumeClassic.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'resume_classic',
@@ -18,17 +19,18 @@ export default {
 
     defaultContent: {
         theme: {
-            primaryColor: '#1f4e79',
+            primaryColor: '#7a2234',
             backgroundColor: '#ffffff',
-            textColor: '#1d2733',
+            textColor: '#231a1c',
             font: 'Inter',
-            headingFont: 'Space Grotesk',
+            headingFont: 'DM Serif Display',
+            radius: 'sharp',
         },
         profile: {
             name: 'Katarzyna Nowak',
             role: 'Specjalistka ds. marketingu internetowego',
             summary: 'Od pięciu lat planuję i prowadzę kampanie online dla firm usługowych i sklepów internetowych. Łączę analizę danych z pisaniem treści, a najlepiej czuję się tam, gdzie wyniki da się zmierzyć.',
-            photo: '',
+            photo: templateImage('resume_classic/photo.webp'),
         },
         contact: {
             email: 'k.nowak@example.com',

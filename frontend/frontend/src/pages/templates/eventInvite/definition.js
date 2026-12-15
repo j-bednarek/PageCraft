@@ -1,5 +1,6 @@
 import EventInvite from './EventInvite';
 import cssText from './eventInvite.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'event_invite',
@@ -29,7 +30,7 @@ export default {
             title: 'Anna & Michał',
             date: '12 czerwca 2027, godz. 15:00',
             place: 'Dworek Pod Dębami, okolice Łodzi',
-            image: '',
+            image: templateImage('event_invite/hero.webp'),
         },
         intro: {
             heading: 'Drodzy Goście',
@@ -40,7 +41,7 @@ export default {
             items: [
                 { time: '15:00', title: 'Ceremonia', description: 'W ogrodzie dworku, przy dobrej pogodzie pod gołym niebem.' },
                 { time: '16:00', title: 'Życzenia i zdjęcia', description: 'Lampka wina i wspólne zdjęcie wszystkich gości.' },
-                { time: '17:00', title: 'Obiad', description: '' },
+                { time: '17:00', title: 'Obiad', description: 'Rosół z domowym makaronem, a na drugie danie polędwiczka w sosie kurkowym z młodymi ziemniakami i bukietem surówek.' },
                 { time: '19:00', title: 'Pierwszy taniec', description: 'A potem zabawa do białego rana.' },
             ],
         },

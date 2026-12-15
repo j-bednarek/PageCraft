@@ -1,5 +1,6 @@
 import PortfolioMinimal from './PortfolioMinimal';
 import cssText from './portfolioMinimal.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'portfolio_minimal',
@@ -18,28 +19,56 @@ export default {
 
     defaultContent: {
         theme: {
-            primaryColor: '#b15f2c',
-            backgroundColor: '#f3f2ee',
-            textColor: '#16212f',
-            font: 'Onest',
-            headingFont: 'Instrument Serif',
+            primaryColor: '#2b2b2b',
+            backgroundColor: '#ffffff',
+            textColor: '#111111',
+            font: 'Inter',
+            headingFont: 'DM Serif Display',
+            radius: 'sharp',
+            motion: 'none',
         },
         hero: {
             eyebrow: 'Frontend Developer · Łódź',
-            title: { text: 'Jan Kowalski', font: null, color: null },
+            title: { text: 'Julia Kowalska', font: null, color: null },
             intro: 'Projektuję i buduję szybkie, dostępne strony oraz aplikacje internetowe. Lubię prosty kod, czytelne interfejsy i dopracowane detale.',
-            image: '',
+            image: templateImage('portfolio_minimal/portrait.webp'),
             buttonText: 'Zobacz projekty',
             buttonUrl: 'https://github.com',
         },
         about: {
             heading: { text: 'O mnie', font: null, color: null },
-            text: 'Od trzech lat tworzę interfejsy w React i TypeScript. Pracowałem przy sklepach internetowych, panelach administracyjnych i stronach dla małych firm. Najbardziej lubię momenty, w których projekt z makiety zaczyna naprawdę działać.',
+            text: 'Od trzech lat tworzę interfejsy w React i TypeScript. Pracowałam przy sklepach internetowych, panelach administracyjnych i stronach dla małych firm. Najbardziej lubię momenty, w których projekt z makiety zaczyna naprawdę działać.',
+        },
+        projects: {
+            heading: 'Wybrane projekty',
+            items: [
+                {
+                    title: 'Bistro Pod Lipą',
+                    meta: 'Strona restauracji · 2026',
+                    description: 'Sezonowe menu, galeria i rezerwacja stolika jednym telefonem. Strona ładuje się w niecałą sekundę także na komórce.',
+                    image: templateImage('portfolio_minimal/projekt-bistro.webp'),
+                    url: 'https://example.com',
+                },
+                {
+                    title: 'Studio Fryzur Lena',
+                    meta: 'Wizytówka salonu · 2026',
+                    description: 'Cennik usług, godziny otwarcia i szybki kontakt. Ciemny motyw ze złotym akcentem, dopasowany do wnętrza salonu.',
+                    image: templateImage('portfolio_minimal/projekt-salon.webp'),
+                    url: 'https://example.com',
+                },
+                {
+                    title: 'Anna & Michał',
+                    meta: 'Zaproszenie ślubne online · 2027',
+                    description: 'Plan dnia, dojazd i potwierdzanie obecności w jednym linku. Goście nie muszą szukać papierowego zaproszenia.',
+                    image: templateImage('portfolio_minimal/projekt-wesele.webp'),
+                    url: 'https://example.com',
+                },
+            ],
         },
         contact: {
             heading: 'Porozmawiajmy',
             text: 'Masz pomysł na projekt albo szukasz kogoś do zespołu? Napisz — odpowiadam zwykle w ciągu jednego dnia.',
-            email: 'jan.kowalski@example.com',
+            email: 'julia.kowalska@example.com',
         },
         socials: [
             { name: 'GitHub', url: 'https://github.com' },
@@ -64,6 +93,22 @@ export default {
 
         { section: 'About', path: 'about.heading', type: 'styledText', label: 'Heading' },
         { section: 'About', path: 'about.text',    type: 'textarea',   label: 'Text' },
+
+        { section: 'Projects', path: 'projects.heading', type: 'text', label: 'Heading' },
+        {
+            section: 'Projects',
+            path: 'projects.items',
+            type: 'list',
+            label: 'Projects',
+            itemLabel: 'Project',
+            itemFields: [
+                { key: 'title', label: 'Title', type: 'text' },
+                { key: 'meta', label: 'Type and year', type: 'text' },
+                { key: 'description', label: 'Short description', type: 'textarea' },
+                { key: 'image', label: 'Image', type: 'image' },
+                { key: 'url', label: 'Link', type: 'url' },
+            ],
+        },
 
         { section: 'Contact', path: 'contact.heading', type: 'text',     label: 'Heading' },
         { section: 'Contact', path: 'contact.text',    type: 'textarea', label: 'Text' },

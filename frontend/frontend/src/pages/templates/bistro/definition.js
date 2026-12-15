@@ -1,5 +1,6 @@
 import Bistro from './Bistro';
 import cssText from './bistro.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'bistro',
@@ -27,7 +28,7 @@ export default {
         hero: {
             name: 'Bistro Pod Lipą',
             tagline: 'Kuchnia sezonowa w centrum Łodzi',
-            image: '',
+            image: templateImage('bistro/hero.webp'),
             buttonText: 'Zarezerwuj stolik',
         },
         about: {
@@ -49,9 +50,9 @@ export default {
         gallery: {
             heading: 'Zajrzyj do nas',
             items: [
-                { url: '', alt: 'Sala' },
-                { url: '', alt: 'Danie dnia' },
-                { url: '', alt: 'Ogródek' },
+                { url: templateImage('bistro/sala.webp'), alt: 'Sala' },
+                { url: templateImage('bistro/danie-dnia.webp'), alt: 'Danie dnia' },
+                { url: templateImage('bistro/ogrodek.webp'), alt: 'Ogródek' },
             ],
         },
         hours: {

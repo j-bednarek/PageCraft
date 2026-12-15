@@ -1,5 +1,6 @@
 import LocalBusiness from './LocalBusiness';
 import cssText from './localBusiness.module.css?inline';
+import { templateImage } from '../assets';
 
 export default {
     key: 'local_business',
@@ -18,17 +19,17 @@ export default {
 
     defaultContent: {
         theme: {
-            primaryColor: '#1f6f5c',
-            backgroundColor: '#ffffff',
-            textColor: '#18222d',
+            primaryColor: '#e2b64a',
+            backgroundColor: '#17191c',
+            textColor: '#eef0f2',
             font: 'Inter',
-            headingFont: 'Outfit',
+            headingFont: 'Bricolage Grotesque',
         },
         hero: {
             name: 'Studio Fryzur Lena',
             tagline: 'Fryzjer damski i męski · Łódź, Bałuty',
             intro: 'Strzyżenie, koloryzacja i pielęgnacja włosów w spokojnej atmosferze. Umów wizytę telefonicznie albo wpadnij bez zapisów w sobotę.',
-            image: '',
+            image: templateImage('local_business/hero.webp'),
             buttonText: 'Zadzwoń i umów wizytę',
         },
         services: {
