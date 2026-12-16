@@ -115,10 +115,10 @@
     --lp-glow-high: #e8692c;
     --lp-glow-strength: 0.85;
     --lp-glow-veins: 0.5;
-    /* On paper a wide pool reads as a smudge: a smaller, brighter one keeps
-       the light under the pointer. */
-    --lp-glow-size: 0.55;
-    --lp-glow-focus: 1.45;
+    /* On paper a wide pool reads as a smudge, so the light under the pointer
+       is a little smaller and brighter than on the dark theme. */
+    --lp-glow-size: 0.75;
+    --lp-glow-focus: 1.2;
     --lp-grain-opacity: 0.06;
     --lp-grain-invert: 1;
 }
