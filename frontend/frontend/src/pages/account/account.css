@@ -1,7 +1,15 @@
+/*
+ * Account page (/account). Same palette (--lp-*) and type (--lx-*) as the
+ * landing, but calmer: 1px borders, flat surfaces, motion only where it shows
+ * what changed (the active tab highlight, hover and focus states).
+ */
+
 .account-page {
   min-height: 100vh;
-  padding: 136px 24px 96px;
+  padding: calc(var(--lx-nav-h) + clamp(40px, 5vw, 72px)) var(--lx-gutter) clamp(72px, 8vw, 120px);
   background: var(--lp-bg);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .account-page :where(h1, h2, h3) {
@@ -9,38 +17,60 @@
 }
 
 .account-shell {
-  max-width: 1152px;
+  max-width: calc(var(--lx-max) - 128px);
   margin: 0 auto;
 }
+
+/* Headings: the landing's display cut of Bricolage Grotesque. */
+.account-header h1,
+.acc-section-head h2,
+.acc-current-plan-name,
+.acc-empty h3 {
+  color: var(--lp-heading);
+  font-family: var(--lx-font);
+  font-stretch: var(--lx-display-wdth);
+  font-weight: var(--lx-display-weight);
+  text-wrap: balance;
+}
+
+.acc-form-head h3,
+.acc-extras h3 {
+  color: var(--lp-heading);
+  font-size: 1.3rem;
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Big numbers (usage, price): narrow and heavy, with figures of equal width. */
+.acc-usage-value strong,
+.acc-current-plan-price strong {
+  color: var(--lp-heading);
+  font-family: var(--lx-font);
+  font-stretch: 78%;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+}
+
+/* Header */
 
 .account-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 24px;
+  gap: 20px 24px;
   flex-wrap: wrap;
-  margin-bottom: 40px;
-  padding-bottom: 32px;
+  margin-bottom: clamp(28px, 3.5vw, 44px);
+  padding-bottom: clamp(24px, 3vw, 32px);
   border-bottom: 1px solid var(--lp-line);
 }
 
-.account-header h1,
-.acc-section-head h2,
-.acc-form-head h3,
-.acc-extras h3,
-.acc-empty h3,
-.acc-current-plan-name,
-.acc-current-plan-price strong,
-.acc-usage-value strong {
-  font-family: var(--lp-display);
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
 .account-header h1 {
-  color: var(--lp-heading);
-  font-size: clamp(3rem, 5.6vw, 4.5rem);
-  line-height: 1;
+  font-size: clamp(2.6rem, 1.7rem + 2.8vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
 }
 
 .acc-meta {
@@ -53,18 +83,19 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--lp-line-strong);
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1px var(--lp-line-strong);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 560;
   color: var(--lp-fg);
 }
 
 .acc-plan-badge::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--lp-faint);
 }
@@ -74,31 +105,35 @@
 }
 
 .acc-plan-badge.plan-pro {
-  background: var(--lp-fg);
-  box-shadow: none;
-  color: var(--lp-on-dark);
+  border-color: rgba(var(--lp-accent-rgb), 0.55);
+  background: rgba(var(--lp-accent-rgb), 0.12);
+  color: var(--lp-accent-ink);
 }
 
 .acc-plan-badge.plan-pro::before {
   background: var(--lp-accent);
 }
 
+/* Layout: tabs on the left, the open tab on the right */
+
 .account-body {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 64px);
   align-items: start;
 }
 
 .account-tabs {
   position: sticky;
-  top: 100px;
+  top: calc(var(--lx-nav-h) + 32px);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .account-tab {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -107,28 +142,70 @@
   border: 0;
   border-radius: 12px;
   background: none;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14.5px;
+  font-weight: 560;
   text-align: left;
   color: var(--lp-muted);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .account-tab i {
   width: 16px;
   text-align: center;
+  transition: color 0.2s ease;
 }
 
 .account-tab:hover {
-  background: var(--lp-surface);
   color: var(--lp-fg);
 }
 
+.account-tab:not(.active):hover {
+  background: rgba(var(--lp-fg-rgb), 0.04);
+}
+
 .account-tab.active {
-  background: var(--lp-surface-2);
   color: var(--lp-fg);
-  font-weight: 600;
+}
+
+.account-tab.active i {
+  color: var(--lp-accent-ink);
+}
+
+/* The highlight behind the active tab. useIndicator (Account.jsx) writes the
+   tab's box into --ind-*; transitions start after the first placement. */
+.account-tab-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ind-w, 0px);
+  height: var(--ind-h, 0px);
+  border-radius: 12px;
+  background: var(--lp-surface-2);
+  box-shadow: inset 0 0 0 1px var(--lp-line);
+  opacity: var(--ind-o, 0);
+  transform: translate(var(--ind-x, 0px), var(--ind-y, 0px));
+  pointer-events: none;
+}
+
+/* A short accent mark on the left edge of the active tab. */
+.account-tab-pill::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 8px);
+  left: -1px;
+  width: 3px;
+  height: 16px;
+  border-radius: 0 3px 3px 0;
+  background: var(--lp-accent);
+}
+
+.account-tabs[data-ind-ready] .account-tab-pill {
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.2, 0.5, 1),
+    width 0.45s cubic-bezier(0.34, 1.2, 0.5, 1),
+    height 0.45s cubic-bezier(0.34, 1.2, 0.5, 1),
+    opacity 0.2s ease;
 }
 
 .account-panel {
@@ -142,10 +219,10 @@
 }
 
 .acc-section-head h2 {
-  margin-bottom: 6px;
-  color: var(--lp-heading);
-  font-size: 40px;
-  line-height: 1.02;
+  margin-bottom: 8px;
+  font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .acc-section-head-row {
@@ -162,20 +239,22 @@
   color: var(--lp-muted);
 }
 
+/* Cards */
+
 .acc-card {
-  padding: 28px;
-  border-radius: 24px;
+  padding: clamp(20px, 2.2vw, 28px);
+  border: 1px solid var(--lp-line);
+  border-radius: var(--lx-r-l);
   background: var(--lp-surface);
-  box-shadow: inset 0 0 0 1px var(--lp-line);
 }
 
+/* Small labels above values, in the landing's mono. */
 .acc-label {
   display: block;
-  font-size: 14px;
-  font-weight: 500;
+  font: 500 12px/1.3 var(--lx-mono);
+  letter-spacing: 0;
   color: var(--lp-muted);
 }
-
 
 .acc-actions,
 .acc-form-foot {
@@ -188,20 +267,25 @@
   justify-content: flex-end;
 }
 
+/* Buttons. Solid for form actions, accent for the one main action of a tab
+   (the button next to its heading, or in an empty state), outline for
+   secondary ones. */
+
 .acc-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 20px;
+  min-height: 42px;
+  padding: 0 18px;
   border: 0;
   border-radius: 999px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 620;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.25s ease, color 0.2s ease;
 }
 
 .acc-btn:disabled {
@@ -219,9 +303,21 @@
   background: var(--lp-fg-hover);
 }
 
+.acc-section-head-row > .acc-btn-primary,
+.acc-empty .acc-btn-primary {
+  background: var(--lp-accent);
+  color: var(--lp-on-accent);
+}
+
+.acc-section-head-row > .acc-btn-primary:hover:not(:disabled),
+.acc-empty .acc-btn-primary:hover:not(:disabled) {
+  background: var(--lp-accent);
+  box-shadow: 0 0 0 4px rgba(var(--lp-accent-rgb), 0.16);
+}
+
 .acc-btn-secondary,
 .acc-btn-secondary:hover {
-  background: var(--lp-bg);
+  background: transparent;
   box-shadow: inset 0 0 0 1px var(--lp-line-strong);
   color: var(--lp-fg);
 }
@@ -232,11 +328,11 @@
 
 .acc-btn-danger {
   background: var(--lp-danger);
-  color: #ffffff;
+  color: var(--lp-bg);
 }
 
 .acc-btn-danger:hover:not(:disabled) {
-  background: #a3301f;
+  background: color-mix(in srgb, var(--lp-danger) 85%, var(--lp-fg));
 }
 
 .acc-btn-danger-outline {
@@ -246,7 +342,7 @@
 }
 
 .acc-btn-danger-outline:hover {
-  background: rgba(var(--lp-danger-rgb), 0.06);
+  background: rgba(var(--lp-danger-rgb), 0.08);
 }
 
 .acc-btn-quiet-danger {
@@ -255,63 +351,68 @@
 }
 
 .acc-btn-quiet-danger:hover {
-  background: rgba(var(--lp-danger-rgb), 0.08);
+  background: rgba(var(--lp-danger-rgb), 0.1);
 }
 
+/* Messages */
+
 .acc-message {
-  padding: 14px 16px;
+  padding: 13px 16px;
   border-radius: 14px;
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 
 .acc-message a {
   color: inherit;
-  font-weight: 600;
+  font-weight: 620;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .acc-message-success {
   background: var(--lp-success-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lp-success-fg) 22%, transparent);
   color: var(--lp-success-fg);
 }
 
 .acc-message-error {
   background: var(--lp-error-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lp-error-fg) 22%, transparent);
   color: var(--lp-error-fg);
 }
 
 .acc-message-info {
   background: var(--lp-surface);
-  box-shadow: inset 0 0 0 1px var(--lp-line);
+  box-shadow: inset 0 0 0 1px var(--lp-line-strong);
   color: var(--lp-fg);
 }
+
+/* Status pills */
 
 .acc-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: var(--lp-bg);
-  box-shadow: inset 0 0 0 1px var(--lp-line);
-  font-size: 13px;
-  font-weight: 500;
+  box-shadow: inset 0 0 0 1px var(--lp-line-strong);
+  font-size: 12.5px;
+  font-weight: 560;
   color: var(--lp-muted);
   white-space: nowrap;
 }
 
 .acc-pill-live {
-  background: var(--lp-success-bg);
-  box-shadow: none;
-  color: var(--lp-success-fg);
+  background: rgba(var(--lp-accent-rgb), 0.12);
+  box-shadow: inset 0 0 0 1px rgba(var(--lp-accent-rgb), 0.35);
+  color: var(--lp-accent-ink);
 }
 
 .acc-pill-live::before {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--lp-live);
 }
@@ -322,38 +423,40 @@
   color: var(--lp-error-fg);
 }
 
+/* My pages: usage */
+
 .acc-usage-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
 }
 
 .acc-usage {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .acc-usage-value {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
 }
 
 .acc-usage-value strong {
-  font-size: 60px;
-  line-height: 1;
+  font-size: clamp(2.8rem, 2.2rem + 1.6vw, 3.6rem);
 }
 
 .acc-usage-value span {
-  font-size: 15px;
+  font: 12.5px/1.2 var(--lx-mono);
+  letter-spacing: 0;
   color: var(--lp-muted);
 }
 
 .acc-progress {
-  height: 8px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--lp-surface-2);
+  background: var(--lp-surface-3);
   overflow: hidden;
 }
 
@@ -361,7 +464,7 @@
   height: 100%;
   border-radius: inherit;
   background: var(--lp-fg);
-  transition: width 0.4s ease;
+  transition: width 0.5s var(--lx-ease-out);
 }
 
 .acc-progress-fill.is-full {
@@ -369,9 +472,11 @@
 }
 
 .acc-hint {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--lp-muted);
 }
+
+/* My pages: empty state */
 
 .acc-empty {
   display: flex;
@@ -383,8 +488,9 @@
 }
 
 .acc-empty h3 {
-  font-size: 32px;
-  line-height: 1.05;
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .acc-empty .acc-subtle {
@@ -398,36 +504,42 @@
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: var(--lp-accent-soft);
+  background: rgba(var(--lp-accent-rgb), 0.14);
   font-size: 22px;
-  color: var(--lp-fg);
+  color: var(--lp-accent-ink);
 }
 
+/* My pages: the list */
+
 .acc-card.acc-list {
-  padding: 4px 8px;
-  background: var(--lp-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
 }
 
 .acc-list-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 72px minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 16px;
-  padding: 14px 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 16px;
+  transition: background-color 0.2s ease;
 }
 
-.acc-list-row + .acc-list-row {
-  border-top: 1px solid var(--lp-line);
+.acc-list-row:hover {
+  background: var(--lp-surface-2);
 }
 
 .acc-thumb {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 44px;
+  width: 72px;
+  height: 48px;
   border-radius: 8px;
   overflow: hidden;
-  background: var(--lp-surface);
+  background: var(--lp-surface-2);
   box-shadow: inset 0 0 0 1px var(--lp-line);
   color: var(--lp-faint);
 }
@@ -442,13 +554,14 @@
 .acc-list-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
 .acc-list-main strong {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 620;
+  letter-spacing: -0.01em;
 }
 
 .acc-list-main span {
@@ -457,13 +570,16 @@
   white-space: nowrap;
 }
 
+/* Page addresses in mono, as everywhere on the landing. */
 .acc-address {
-  font-size: 13px;
+  font: 12.5px/1.3 var(--lx-mono);
+  letter-spacing: 0;
   color: var(--lp-muted);
 }
 
 .acc-list-date {
-  font-size: 13px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--lp-muted);
   white-space: nowrap;
 }
@@ -474,10 +590,12 @@
 }
 
 .acc-row-actions .acc-btn {
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: 13.5px;
 }
+
+/* Plan & billing */
 
 .acc-current-plan {
   display: flex;
@@ -490,10 +608,11 @@
 .acc-current-plan-name {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 4px 0 6px;
-  font-size: 40px;
-  line-height: 1.02;
+  gap: 12px;
+  margin: 8px 0 8px;
+  font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .acc-plan-dot {
@@ -515,47 +634,29 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4px;
+  gap: 6px;
   text-align: right;
 }
 
 .acc-current-plan-price strong {
-  font-size: 52px;
-  line-height: 1;
+  font-size: clamp(2.8rem, 2.2rem + 1.6vw, 3.6rem);
 }
 
 .acc-current-plan-price > span {
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--lp-muted);
 }
 
+.acc-current-plan-price > span:not(.acc-subtle) {
+  font: 12.5px/1.2 var(--lx-mono);
+  letter-spacing: 0;
+}
+
 .lp-plans.acc-plans {
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
   max-width: none;
   margin: 4px 0 0;
-}
-
-.acc-plans .lp-plan-content {
-  gap: 16px;
-  padding: 28px 24px 24px;
-}
-
-.acc-plans .lp-plan-text {
-  min-height: 3em;
-}
-
-.acc-plans .lp-plan-price strong {
-  font-size: 56px;
-}
-
-.acc-plans .lp-plan-features {
-  gap: 10px;
-  font-size: 14px;
-}
-
-.acc-plans .lp-plan-featured .lp-plan-button {
-  margin-top: 40px;
 }
 
 .acc-extras {
@@ -572,36 +673,34 @@
   gap: 6px;
 }
 
-.acc-extras h3 {
-  font-size: 28px;
-  line-height: 1.1;
-}
-
 .acc-stepper {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: var(--lp-bg);
   box-shadow: inset 0 0 0 1px var(--lp-line-strong);
 }
 
-.acc-stepper .acc-btn {
-  width: 40px;
-  min-height: 40px;
+.acc-stepper .acc-btn,
+.acc-stepper .acc-btn:hover {
+  width: 36px;
+  min-height: 36px;
   padding: 0;
+  box-shadow: none;
   font-size: 18px;
 }
 
 .acc-stepper .acc-btn:hover:not(:disabled) {
-  background: var(--lp-surface);
+  background: var(--lp-surface-2);
+  box-shadow: none;
 }
 
 .acc-stepper strong {
   min-width: 3ch;
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -617,6 +716,8 @@
   flex: 1 1 20rem;
 }
 
+/* Account settings: forms */
+
 .acc-form {
   display: flex;
   flex-direction: column;
@@ -625,8 +726,6 @@
 
 .acc-form-head h3 {
   margin-bottom: 4px;
-  font-size: 28px;
-  line-height: 1.1;
 }
 
 .acc-row {
@@ -638,17 +737,17 @@
 .acc-field label {
   display: block;
   margin-bottom: 7px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 560;
   color: var(--lp-fg);
 }
 
 .acc-field input {
   width: 100%;
-  height: 48px;
+  height: 46px;
   padding: 0 14px;
-  border: 1px solid var(--lp-line);
-  border-radius: 12px;
+  border: 1px solid var(--lp-line-strong);
+  border-radius: var(--lx-r-field);
   background: var(--lp-field);
   font: inherit;
   font-size: 15px;
@@ -662,12 +761,12 @@
 }
 
 .acc-field input:hover {
-  border-color: var(--lp-line-strong);
+  border-color: color-mix(in srgb, var(--lp-fg) 30%, var(--lp-line-strong));
 }
 
 .acc-field input:focus {
-  border-color: var(--lp-fg);
-  box-shadow: 0 0 0 4px rgba(var(--lp-accent-rgb), 0.35);
+  border-color: var(--lp-accent-ink);
+  box-shadow: var(--lx-ring);
 }
 
 .acc-check {
@@ -682,7 +781,7 @@
 .acc-check input {
   width: 16px;
   height: 16px;
-  margin-top: 2px;
+  margin-top: 3px;
   accent-color: var(--lp-danger);
 }
 
@@ -690,8 +789,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: var(--lp-bg);
-  box-shadow: inset 0 0 0 1px rgba(var(--lp-danger-rgb), 0.35);
+  border-color: rgba(var(--lp-danger-rgb), 0.35);
 }
 
 .acc-danger h3 {
@@ -703,9 +801,40 @@
   border-top: 1px solid var(--lp-line);
 }
 
+.acc-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin: 120px;
+}
+
+.acc-feedback:empty {
+  display: none;
+}
+
+/* Loading skeletons */
+
+.acc-sk-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acc-sk-card,
+.acc-sk-plan {
+  border-radius: var(--lx-r-l);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-tabs[data-ind-ready] .account-tab-pill,
+  .acc-progress-fill {
+    transition: none;
+  }
+}
+
 @media (max-width: 900px) {
   .account-page {
-    padding-top: 112px;
+    padding-top: calc(64px + 36px);
   }
 
   .account-body {
@@ -713,26 +842,33 @@
     gap: 24px;
   }
 
+  /* Tabs become one scrollable row; the highlight glides sideways. */
   .account-tabs {
-    position: static;
+    position: relative;
+    top: auto;
     flex-direction: row;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .account-tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .account-tab {
     width: auto;
+    flex: none;
     white-space: nowrap;
+  }
+
+  .account-tab-pill::before {
+    display: none;
   }
 }
 
 @media (max-width: 600px) {
-  .account-page {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
   .acc-card {
-    padding: 20px;
+    padding: 18px;
   }
 
   .acc-usage-grid,
@@ -741,12 +877,12 @@
   }
 
   .acc-list-row {
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-columns: 60px minmax(0, 1fr) auto;
     gap: 12px;
   }
 
   .acc-thumb {
-    width: 56px;
+    width: 60px;
     height: 40px;
   }
 
@@ -762,29 +898,4 @@
     align-items: flex-start;
     text-align: left;
   }
-}
-
-.acc-feedback {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  scroll-margin: 120px;
-}
-
-.acc-feedback:empty {
-  display: none;
-}
-
-.acc-sk-head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.acc-sk-card {
-  border-radius: 24px;
-}
-
-.acc-sk-plan {
-  border-radius: 28px;
 }

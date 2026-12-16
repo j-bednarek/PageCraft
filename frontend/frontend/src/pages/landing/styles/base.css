@@ -199,19 +199,6 @@ html[data-perf='lite'] .lx-grain {
     min-height: 200vh;
 }
 
-/* The auth panel is portalled to <body>; on the landing it takes the landing type. */
-body.lx-page .lp-auth-title,
-body.lx-page .lp-auth-quote {
-    font-family: var(--lx-font);
-    font-stretch: var(--lx-display-wdth);
-    font-weight: 720;
-    letter-spacing: -0.028em;
-}
-
-body.lx-page .lp-auth-address {
-    font-family: var(--lx-mono);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .lx *,
     .lx *::before,

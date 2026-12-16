@@ -42,8 +42,10 @@
     --lp-live: #2f9e6e;
     --lp-danger: #c0392b;
     --lp-danger-rgb: 192, 57, 43;
-    --lp-font: 'Onest', system-ui, sans-serif;
-    --lp-display: 'Instrument Serif', Georgia, serif;
+    /* The app views use the landing's type: Bricolage Grotesque for text
+       and headings (headings set their own width and weight). */
+    --lp-font: 'Bricolage Grotesque', 'Onest', system-ui, sans-serif;
+    --lp-display: 'Bricolage Grotesque', 'Onest', system-ui, sans-serif;
 }
 
 :root[data-palette='sage'] {
@@ -300,7 +302,14 @@
 .lp-shell {
     color: var(--lp-fg);
     font-family: var(--lp-font);
+    font-optical-sizing: auto;
+    letter-spacing: -0.006em;
     -webkit-font-smoothing: antialiased;
+}
+
+.lp-shell ::selection {
+    background: var(--lp-accent);
+    color: var(--lp-on-accent);
 }
 
 .lp {
@@ -353,7 +362,7 @@
 
 :is(.lp, .lp-shell) a:focus-visible,
 :is(.lp, .lp-shell) button:focus-visible {
-    outline: 2px solid var(--lp-fg);
+    outline: 2px solid var(--lp-accent-ink);
     outline-offset: 3px;
 }
 

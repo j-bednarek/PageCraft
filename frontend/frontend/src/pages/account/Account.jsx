@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
@@ -8,6 +8,7 @@ import PlanTab from './PlanTab';
 import SettingsTab from './SettingsTab';
 import { formatDate, planLabel } from './format';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
+import useIndicator from '../landing/lib/useIndicator';
 import '../landing/landing.css';
 import './account.css';
 
@@ -17,9 +18,15 @@ const TABS = [
     { key: 'settings', label: 'Account settings', icon: 'fa-solid fa-gear' },
 ];
 
+// The highlight behind the active tab is one element that glides between
+// tabs; useIndicator writes the active tab's position into CSS variables.
 function AccountTabs({ activeTab, onSelect }) {
+    const tabsRef = useRef(null);
+    useIndicator(tabsRef, TABS.findIndex((tab) => tab.key === activeTab), '.account-tab');
+
     return (
-        <nav className="account-tabs" role="tablist" aria-label="Account sections">
+        <nav ref={tabsRef} className="account-tabs" role="tablist" aria-label="Account sections">
+            <span className="account-tab-pill" aria-hidden="true" />
             {TABS.map((tab) => (
                 <button
                     key={tab.key}

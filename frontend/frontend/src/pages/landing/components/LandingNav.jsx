@@ -8,9 +8,10 @@ import { useActiveSection } from '../hooks';
 import '../landing.css';
 import './nav.css';
 
+// Same order as the landing's navigation (and its sections).
 const links = [
-    { id: 'process', label: 'How it works' },
     { id: 'templates', label: 'Templates', page: '/templates' },
+    { id: 'process', label: 'How it works' },
     { id: 'account', label: 'Your account', page: '/account', private: true },
     { id: 'pricing', label: 'Pricing' },
 ];

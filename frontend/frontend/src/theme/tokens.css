@@ -1,6 +1,7 @@
 /*
- * Landing tokens: type, spacing and motion. Colours come from the site
- * palettes (--lp-*) defined in frontend/frontend/src/theme/palettes.css.
+ * Site tokens: type, spacing and motion, shared by the landing and the app
+ * views (account, templates, editor). Colours come from the palettes
+ * (--lp-*) in palettes.css.
  */
 :root {
     --lx-font: 'Bricolage Grotesque', 'Onest', system-ui, sans-serif;
@@ -33,4 +34,8 @@
     --lx-r-s: 8px;
     --lx-r-m: 14px;
     --lx-r-l: 22px;
+
+    /* Forms and controls in the app views (account, templates, editor). */
+    --lx-r-field: 12px;
+    --lx-ring: 0 0 0 3px rgba(var(--lp-accent-rgb), 0.2);
 }

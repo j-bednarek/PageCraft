@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LazyMotion, MotionConfig } from 'motion/react';
-import './styles/tokens.css';
 import './styles/base.css';
 import { useAuth } from '../../context/AuthContext';
 import SmoothScroll from './lib/SmoothScroll';

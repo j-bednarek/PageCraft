@@ -36,7 +36,6 @@ albo kliknięcie.
 ```
 Landing.jsx                 wejście: logowanie (?auth=login|register&next=), LazyMotion, Lenis,
                             sekcje pod Hero ładowane leniwie (React.lazy + Suspense)
-styles/tokens.css           typografia (clamp), krzywe ruchu, odstępy
 styles/base.css             reset w zakresie .lx, prymitywy (.lx-display, .lx-spot), ziarno
 lib/
   SmoothScroll.jsx          Lenis ładowany dynamicznie (tylko mysz + tryb full) + pauza przy panelu i menu
@@ -69,6 +68,7 @@ animacje robi tylko Motion (`motion/react`, komponenty `m.*`), przewijanie Lenis
 
 | Plik | Rola |
 |---|---|
+| `tokens.css` | typografia (clamp), krzywe ruchu, odstępy, promienie i obwódka fokusu; globalne, bo korzystają z nich też podstrony |
 | `palettes.css` | 2 motywy z pełnym zestawem zmiennych `--lp-*`: Graphite Ember (ciemny) i Harvest (jasny) |
 | `theme.js` | przełączanie motywu, zapis w `localStorage`, przejście View Transitions od miejsca kliknięcia |
 | `useTheme.js` | `usePalette()` dla nowych komponentów, `useTheme()` zgodny ze starym API |
@@ -98,6 +98,24 @@ zrobione tylko na potrzeby dema, a nie kopie szablonów z `/templates`:
   po publikacji obrysy znikają;
 - wszystkie trzy strony są cały czas zamontowane i tylko się przenikają
   (warianty Motion), więc szybkie przełączanie nigdy nie zostawia pustego podglądu.
+
+## Podstrony aplikacji (/templates, /account, edytor)
+
+Korzystają z tych samych zmiennych co landing: kolory `--lp-*` z `theme/palettes.css`,
+typografia i promienie `--lx-*` z `theme/tokens.css`, ten sam przełącznik motywu.
+Priorytetem jest wygoda pracy, więc ruchu jest mało i tylko tam, gdzie pokazuje zmianę:
+
+- nawigacja (`LandingNav`, `nav.css`) to ten sam pasek co na landingu, z kropką pod bieżącą stroną;
+- przesuwane podświetlenie: zakładki konta, filtr kategorii szablonów i przełącznik
+  Desktop / Mobile w edytorze (hook `lib/useIndicator.js`, jak pigułki na landingu);
+- po zmianie kategorii karty szablonów krótko się pojawiają (siatka ma `key={category}`);
+- przyciski: akcent dla jednej głównej akcji widoku (New page, Use template w podglądzie,
+  Publish), pełny kolor tekstu dla formularzy, obrys dla akcji drugorzędnych;
+- karty planów (`PlanCard`, `pricing.css`) wyglądają jak cennik na landingu, bez shadera
+  i przechylania; style płótna `ShaderGlow` są teraz w jego własnym pliku `shaderGlow.css`.
+
+Podgląd szablonu w edytorze (`PreviewFrame`, iframe) nie jest stylowany: szablony
+użytkowników wyglądają tak, jak zostały zaprojektowane.
 
 ## Wydajność
 

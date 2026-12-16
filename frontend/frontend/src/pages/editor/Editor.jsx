@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import useAutosave from './useAutosave';
@@ -9,6 +9,7 @@ import PageEdit from './PageEdit';
 import { GOOGLE_FONTS_URL } from '../../assets/shared/fonts';
 import PublishModal from './PublishModal';
 import ThemeToggle from '../../theme/ThemeToggle';
+import useIndicator from '../landing/lib/useIndicator';
 import '../landing/landing.css';
 import './editor.css';
 
@@ -27,6 +28,9 @@ const SAVE_LABELS = {
 
 export default function Editor({ page, template }) {
     const [device, setDevice] = useState('desktop');
+    // The highlight in the Desktop / Mobile switch glides between the buttons.
+    const devicesRef = useRef(null);
+    useIndicator(devicesRef, DEVICES.findIndex((d) => d.key === device), '.ed-device');
     const [title, setTitle] = useState(page.title || 'Untitled page');
     const [publication, setPublication] = useState({ status: page.status, slug: page.slug });
     const [isPublishOpen, setIsPublishOpen] = useState(false);
@@ -92,7 +96,8 @@ export default function Editor({ page, template }) {
                         </div>
                     </div>
 
-                    <div className="ed-devices" role="group" aria-label="Preview size">
+                    <div ref={devicesRef} className="ed-devices" role="group" aria-label="Preview size">
+                        <span className="ed-devices-pill" aria-hidden="true" />
                         {DEVICES.map((d) => (
                             <button
                                 key={d.key}

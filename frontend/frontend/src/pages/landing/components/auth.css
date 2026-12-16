@@ -51,15 +51,17 @@
 
 .lp-auth-quote {
     max-width: 9em;
-    font-family: var(--lp-display);
+    font-family: var(--lx-font);
     font-size: clamp(36px, 4vw, 50px);
-    font-weight: 400;
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
     line-height: 1.02;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.028em;
     text-shadow: 0 2px 24px rgba(var(--lp-shadow-rgb), 0.45);
 }
 
 .lp-auth-address {
+    font-family: var(--lx-mono);
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -171,11 +173,12 @@
 }
 
 .lp-auth-title {
-    font-family: var(--lp-display);
+    font-family: var(--lx-font);
     font-size: 38px;
-    font-weight: 400;
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
     line-height: 1.05;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.028em;
 }
 
 .lp-auth-subtitle {
