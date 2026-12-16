@@ -6,32 +6,32 @@ import { SPRING_SNAPPY } from '../../lib/motion';
 import { usePerformanceTier } from '../../lib/performance';
 import styles from './Bento.module.css';
 
-// Areas are percentages of the account screenshot (same values as the
-// previous landing's AccountSection).
+// Areas are percentages of the account screenshot (public/landing/account-pages*.webp),
+// measured from the page layout when the screenshot was taken.
 const SPOTS = [
     {
         id: 'pages',
         title: 'Page management',
         text: 'Every page in one list. Edit it, publish it or take it offline from the same row.',
-        area: { x: 24.2, y: 63.9, w: 73.6, h: 32.3 },
+        area: { x: 25.9, y: 64.6, w: 72.3, h: 33.4 },
     },
     {
         id: 'drafts',
         title: 'Drafts',
         text: 'Keep up to five drafts on any plan. A draft starts with your first edit.',
-        area: { x: 61, y: 38.4, w: 36.8, h: 24 },
+        area: { x: 62.1, y: 40.1, w: 36, h: 23.4 },
     },
     {
         id: 'plan',
         title: 'Plan',
         text: 'See what you pay and when it renews. Switch between Basic and Pro or add extra pages.',
-        area: { x: 86.7, y: 11, w: 11.5, h: 6.8 },
+        area: { x: 87.4, y: 11.3, w: 10.7, h: 6.9 },
     },
     {
         id: 'settings',
         title: 'Settings',
         text: 'Change your name, email or password, or delete the account together with its pages.',
-        area: { x: 2.2, y: 38.4, w: 19.2, h: 7.7 },
+        area: { x: 1.9, y: 40.6, w: 20.9, h: 8.1 },
     },
 ];
 

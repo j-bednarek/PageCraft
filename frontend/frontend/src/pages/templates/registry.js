@@ -43,6 +43,3 @@ export function getTemplate(key) {
     return templates[key] ?? null;
 }
 
-export function getAllTemplates() {
-    return Object.values(templates);
-}

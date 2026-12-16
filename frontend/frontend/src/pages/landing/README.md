@@ -117,6 +117,19 @@ Priorytetem jest wygoda pracy, więc ruchu jest mało i tylko tam, gdzie pokazuj
 Podgląd szablonu w edytorze (`PreviewFrame`, iframe) nie jest stylowany: szablony
 użytkowników wyglądają tak, jak zostały zaprojektowane.
 
+**Edytor na telefonie** (do 760 px): górny pasek ma dwa rzędy (strona i status zapisu
+u góry, motyw, Reset i Publish pod spodem), a pola i podgląd dzielą jeden obszar.
+Przełącznik Edit / Preview na dole ekranu pokazuje jedno z nich; ukryty widok staje się
+tylko niewidoczny, więc pola zachowują przewinięcie, a podgląd się nie przeładowuje.
+Pola formularzy mają tam 16 px, bo iOS powiększa stronę przy mniejszym tekście.
+
+**Zrzuty ekranu na landingu** (`public/landing/process/*`, `public/landing/account-pages*`)
+pokazują obecny wygląd aplikacji w obu motywach. Zrobione w headless Edge na buildzie
+z `VITE_SITE_URL=https://pg-craft.com`; dane konta „Anna / Bistro Pod Lipą” były
+podstawione w przeglądarce (odpowiedzi API), baza nie była zmieniana. Obszary
+podświetleń w `AccountTile.jsx` zmierzono z układu strony w chwili zrobienia zrzutu.
+`live.webp` (opublikowany szablon) został bez zmian.
+
 ## Wydajność
 
 **Dwa poziomy: `full` i `lite`** (`lib/performance.js`, atrybut `data-perf` na `<html>`).
@@ -125,8 +138,16 @@ użytkowników wyglądają tak, jak zostały zaprojektowane.
   renderera (`WEBGL_debug_renderer_info`). SwiftShader, llvmpipe, „Software”,
   „Microsoft Basic Render Driver” albo brak WebGL oznaczają renderowanie na procesorze: `lite`.
 - Strażnik klatek: 1,5 s po załadowaniu mierzy do 45 klatek (najwyżej 2 s). Jeśli mediana
-  przekracza 28 ms (poniżej ~35 fps) albo w 2 s zmieściło się mniej niż 5 klatek, strona
-  przechodzi na `lite`. Wynik zostaje w `sessionStorage` do końca wizyty.
+  przekracza 40 ms (poniżej 25 fps) albo w 2 s zmieściło się mniej niż 5 klatek, mierzy
+  jeszcze raz po sekundzie; dopiero drugi wolny pomiar przełącza na `lite`. Pomiar,
+  w trakcie którego karta była schowana, nie liczy się i jest powtarzany.
+- Próg 40 ms, a nie 28 ms: przeglądarki w trybie oszczędzania energii ograniczają animacje
+  do 30 fps (33 ms na klatkę), a to nie jest wolny komputer.
+- Wynik nie jest zapamiętywany między wczytaniami strony. Wcześniej był w `sessionStorage`,
+  więc jednorazowy fałszywy alarm (np. przełączenie karty w czasie pomiaru) wyłączał efekty
+  aż do zamknięcia karty.
+- Powód decyzji jest w `<html data-perf-reason>` (w trybie deweloperskim też w konsoli),
+  a `?perf=full` albo `?perf=lite` w adresie wymusza poziom do testów.
 - `lite` wyłącza: shader w Hero (płótno znika, zostaje ten sam blask w CSS), latające
   miniatury, Lenis, ziarno, rozmycie pod paskiem nawigacji, rozmyte tło galerii szablonów
   i dryf zrzutu konta. Treść i interakcje są te same.

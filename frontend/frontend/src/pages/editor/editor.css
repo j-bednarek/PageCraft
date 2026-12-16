@@ -981,6 +981,7 @@
   inset: 0;
   z-index: 1500;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 1.5rem;
   background: rgba(var(--lp-shadow-rgb), 0.5);
@@ -1192,6 +1193,11 @@
   }
 }
 
+/* Edit / Preview switch: only on phones (see below). */
+.ed-panes {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .ed {
     grid-template-columns: 320px minmax(0, 1fr);
@@ -1200,5 +1206,154 @@
   .ed-device span,
   .ed-back span {
     display: none;
+  }
+}
+
+/*
+ * Phones. The top bar takes two rows (page on top, actions below), and the
+ * fields and the preview share one area: the switch at the bottom shows one
+ * of them. The hidden one only becomes invisible, so the fields keep their
+ * scroll position and the preview is not reloaded.
+ */
+@media (max-width: 760px) {
+  .ed {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top"
+      "main"
+      "panes";
+  }
+
+  .ed-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 8px 10px;
+  }
+
+  .ed-topbar-left {
+    flex: 1 1 100%;
+  }
+
+  .ed-topbar-right {
+    flex: 1 1 100%;
+  }
+
+  .ed-divider,
+  .ed-badge,
+  .ed-devices {
+    display: none;
+  }
+
+  .ed-back {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .ed-doc {
+    flex: 1;
+  }
+
+  .ed-title-input {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+  }
+
+  .ed-sidebar,
+  .ed-canvas {
+    grid-area: main;
+  }
+
+  .ed-sidebar {
+    border-right: 0;
+  }
+
+  .ed[data-pane='preview'] .ed-sidebar,
+  .ed:not([data-pane='preview']) .ed-canvas {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .ed-canvas {
+    padding: 0.75rem;
+  }
+
+  .ed-frame-desktop {
+    border-radius: 12px;
+  }
+
+  /* 16px text in fields: iOS zooms the page into smaller inputs. */
+  .ed-input,
+  .ed-title-input,
+  .ed-slug {
+    font-size: 16px;
+  }
+
+  .ed-panes {
+    grid-area: panes;
+    position: relative;
+    display: flex;
+    gap: 2px;
+    margin: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    padding: 4px;
+    border: 1px solid var(--lp-line);
+    border-radius: 999px;
+    background: var(--lp-surface-2);
+  }
+
+  .ed-pane {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--lp-muted);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .ed-pane.active {
+    color: var(--lp-fg);
+  }
+
+  .ed-panes-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--ind-w, 0px);
+    height: var(--ind-h, 0px);
+    border-radius: 999px;
+    background: var(--lp-surface);
+    box-shadow: 0 0 0 1px var(--lp-line-strong), 0 4px 12px -6px rgba(var(--lp-shadow-rgb), 0.5);
+    opacity: var(--ind-o, 0);
+    transform: translate(var(--ind-x, 0px), var(--ind-y, 0px));
+    pointer-events: none;
+  }
+
+  .ed-panes[data-ind-ready] .ed-panes-pill {
+    transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1), opacity 0.2s ease;
+  }
+
+  .ed-modal {
+    padding: 1.25rem;
+  }
+
+  .ed-modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .ed-panes[data-ind-ready] .ed-panes-pill {
+    transition: none;
   }
 }

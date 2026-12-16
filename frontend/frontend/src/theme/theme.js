@@ -13,9 +13,6 @@ export const DARK_PALETTE = 'ember';
 export const LIGHT_PALETTE = 'harvest';
 export const DEFAULT_PALETTE = DARK_PALETTE;
 
-// Older palettes from landing.css that the dev palette switcher can still apply.
-const LEGACY_DARK = ['graphite-night', 'amethyst'];
-
 export function paletteById(id) {
     return PALETTES.find((palette) => palette.id === id) ?? null;
 }
@@ -37,7 +34,7 @@ export function schemeOf(id) {
     if (palette) {
         return palette.scheme;
     }
-    return LEGACY_DARK.includes(id) ? 'dark' : 'light';
+    return paletteById(DEFAULT_PALETTE).scheme;
 }
 
 export function currentTheme() {
@@ -108,9 +105,4 @@ export function applyPalette(id, { persist = true, origin = null } = {}) {
 
 export function toggleTheme(origin = null) {
     applyPalette(currentTheme() === 'dark' ? LIGHT_PALETTE : DARK_PALETTE, { origin });
-}
-
-// Kept for callers that think in terms of light and dark only.
-export function applyTheme(theme, persist = true) {
-    applyPalette(theme === 'light' ? LIGHT_PALETTE : DARK_PALETTE, { persist });
 }

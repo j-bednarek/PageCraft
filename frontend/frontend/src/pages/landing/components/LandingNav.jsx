@@ -4,7 +4,6 @@ import { useAuth } from '../../../context/AuthContext';
 import Logo from './Logo';
 import ThemeToggle from '../../../theme/ThemeToggle';
 import AuthPanel from './AuthPanel';
-import { useActiveSection } from '../hooks';
 import '../landing.css';
 import './nav.css';
 
@@ -16,9 +15,9 @@ const links = [
     { id: 'pricing', label: 'Pricing' },
 ];
 
-const sectionIds = ['top', ...links.map((link) => link.id)];
-
-export default function LandingNav({ onLogin, onRegister }) {
+// Navigation of the app pages (/templates, /account; see AppLayout). The
+// landing itself has its own Nav. Section links lead back to the landing.
+export default function LandingNav() {
     const { user, logout } = useAuth();
     const { pathname } = useLocation();
     const navigate = useNavigate();
@@ -26,11 +25,7 @@ export default function LandingNav({ onLogin, onRegister }) {
     const linkRefs = useRef([]);
     const [hovered, setHovered] = useState(-1);
     const [authMode, setAuthMode] = useState(null);
-    const activeId = useActiveSection(sectionIds);
-    const onLanding = pathname === '/';
-    const activeIndex = onLanding
-        ? links.findIndex((link) => link.id === activeId)
-        : links.findIndex((link) => link.page === pathname);
+    const activeIndex = links.findIndex((link) => link.page === pathname);
     const target = hovered >= 0 ? hovered : activeIndex;
 
     useEffect(() => {
@@ -62,9 +57,6 @@ export default function LandingNav({ onLogin, onRegister }) {
     }, [target]);
 
     function linkTarget(link) {
-        if (onLanding) {
-            return `#${link.id}`;
-        }
         if (link.page && (!link.private || user)) {
             return link.page;
         }
@@ -76,8 +68,8 @@ export default function LandingNav({ onLogin, onRegister }) {
         navigate('/');
     }
 
-    const openLogin = onLogin ?? (() => setAuthMode('login'));
-    const openRegister = onRegister ?? (() => setAuthMode('register'));
+    const openLogin = () => setAuthMode('login');
+    const openRegister = () => setAuthMode('register');
 
     return (
         <header className="lp-shell lp-nav-wrap">
@@ -101,7 +93,7 @@ export default function LandingNav({ onLogin, onRegister }) {
                             };
                             return (
                                 <li key={link.id}>
-                                    {to.startsWith('#') ? <a href={to} {...props}>{link.label}</a> : <Link to={to} {...props}>{link.label}</Link>}
+                                    <Link to={to} {...props}>{link.label}</Link>
                                 </li>
                             );
                         })}

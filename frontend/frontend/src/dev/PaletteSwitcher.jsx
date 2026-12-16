@@ -20,11 +20,9 @@ const EDITABLE = [
 
 const TOKENS = [
     'bg', 'bg-rgb', 'field', 'fg', 'fg-rgb', 'fg-hover', 'muted', 'faint', 'surface', 'surface-2', 'surface-3', 'band',
-    'line', 'line-strong', 'accent', 'accent-rgb', 'accent-ink', 'accent-soft', 'accent-2', 'accent-2-rgb', 'dark', 'on-dark', 'on-dark-muted',
+    'line', 'line-strong', 'accent', 'accent-rgb', 'accent-ink', 'accent-2', 'dark', 'on-dark', 'on-dark-muted',
     'logo', 'logo-inverted', 'auth-base', 'auth-deep', 'auth-glow', 'auth-highlight',
-    'pro-base', 'pro-deep', 'pro-glow', 'pro-highlight', 'pro-text', 'pro-muted', 'pro-accent', 'pro-button-text',
     'heading', 'on-accent', 'shadow-rgb', 'success-bg', 'success-fg', 'error-bg', 'error-fg',
-    'blob-1', 'blob-2', 'blob-3', 'blob-4', 'blob-5', 'blob-alpha',
     'glow-deep', 'glow-mid', 'glow-high', 'glow-strength', 'glow-veins', 'grain-opacity', 'grain-invert',
 ];
 
@@ -58,10 +56,8 @@ function mix(from, to, amount) {
 
 function deriveTokens(colors) {
     const { bg, fg, accent, dark, heading } = colors;
-    const accent2 = colors['accent-2'] ?? accent;
     return {
         ...colors,
-        'accent-2-rgb': toRgb(accent2).join(', '),
         // On light paper a bright accent is too faint for text; darken it towards the ink.
         'accent-ink': contrast(accent, bg) >= 4.5 ? accent : mix(accent, fg, 0.38),
         'surface-3': mix(colors.surface ?? bg, fg, 0.1),
@@ -78,7 +74,6 @@ function deriveTokens(colors) {
         line: mix(bg, fg, 0.1),
         'line-strong': mix(bg, fg, 0.22),
         'accent-rgb': toRgb(accent).join(', '),
-        'accent-soft': mix(accent, bg, 0.72),
         'on-dark': mix(bg, '#ffffff', 0.4),
         'on-dark-muted': mix(bg, dark, 0.35),
         logo: heading,
@@ -145,9 +140,12 @@ function applyOverrides(overrides) {
     window.dispatchEvent(new Event('lp-palette'));
 }
 
+// A choice saved before the old palettes were removed points at a palette
+// that no longer exists, so it is ignored.
 function loadSaved() {
     try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? null;
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return saved && paletteById(saved.preset) ? saved : null;
     } catch {
         return null;
     }
