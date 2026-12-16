@@ -93,8 +93,9 @@ Kreator w Hero pokazuje miniatury trzech prawdziwych szablonów: Portfolio Minim
 Bistro i Local Business. Teksty, kolory, czcionki i zaokrąglenia pochodzą z ich definicji
 (`src/pages/templates/*/definition.js`), każdy ma trzy swoje style (`demoData.js`):
 
-- dopóki nie wybierzesz stylu, przykład dopasowuje się do motywu landingu: w ciemnym
-  pokazuje ciemny wariant szablonu (`darkStyle`), w jasnym pierwszy jasny;
+- dopóki nie wybierzesz stylu, przykład zaczyna od stylu ustawionego dla motywu landingu
+  (`lightStyle` / `darkStyle`): Portfolio w obu od Monochrome (domyślny wygląd szablonu),
+  Bistro i Local Business w ciemnym od swojego ciemnego wariantu, w jasnym od pierwszego;
 - czcionki szablonów (`demoFonts.js`) wczytują się dopiero dla pokazywanego stylu,
   jako mały podzbiór znaków (Google Fonts `text=`); trzy kroje ma już landing;
 - na starcie pobierane są tylko zdjęcia pierwszego przykładu, pozostałe 2,5 s później

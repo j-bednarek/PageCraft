@@ -3,8 +3,10 @@ import { templateImage } from '../../../templates/assets';
 // The hero demo shows three of PageCraft's real templates, trimmed to what
 // fits in the demo window. Texts, colours, fonts and corner styles come from
 // their definitions (src/pages/templates/*/definition.js); each example has
-// three of its presets. `darkStyle` is the preset shown first while the
-// landing is in its dark theme, so the demo matches the page around it.
+// three of its presets. Until one is picked, an example starts with
+// `lightStyle` (the first preset if not set) on the light landing theme and
+// `darkStyle` on the dark one. Portfolio starts in Monochrome in both, the
+// template's own default look.
 //
 // `editorKey` opens the same template in the editor (/editor/new/:templateKey).
 
@@ -14,7 +16,8 @@ export const DEMOS = [
         label: 'Portfolio',
         editorKey: 'portfolio_minimal',
         name: 'Julia Kowalska',
-        darkStyle: 2,
+        lightStyle: 1,
+        darkStyle: 1,
         styles: [
             { name: 'Paper and copper', theme: { primaryColor: '#b15f2c', backgroundColor: '#f3f2ee', textColor: '#16212f', font: 'Onest', headingFont: 'Instrument Serif', radius: 'soft' } },
             { name: 'Monochrome', theme: { primaryColor: '#2b2b2b', backgroundColor: '#ffffff', textColor: '#111111', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
@@ -81,11 +84,11 @@ export const DEMOS = [
     },
 ];
 
-// The preset a page shows: the one picked in the demo, otherwise the first
-// one, or `darkStyle` on the dark landing theme.
+// The preset a page shows: the one picked in the demo, otherwise the
+// example's starting preset for the current landing theme.
 export function styleIndex(demo, picked, mode) {
     if (picked !== null) {
         return picked;
     }
-    return mode === 'dark' ? demo.darkStyle : 0;
+    return mode === 'dark' ? demo.darkStyle : (demo.lightStyle ?? 0);
 }
