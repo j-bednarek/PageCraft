@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { paletteById } from '../theme/theme';
 import './paletteSwitcher.css';
 
 const STORAGE_KEY = 'pagecraft-dev-palette';
@@ -13,16 +14,18 @@ const EDITABLE = [
     ['heading', 'Headings'],
     ['muted', 'Secondary text'],
     ['accent', 'Accent'],
+    ['accent-2', 'Second accent'],
     ['dark', 'Dark panels'],
 ];
 
 const TOKENS = [
-    'bg', 'bg-rgb', 'field', 'fg', 'fg-rgb', 'fg-hover', 'muted', 'faint', 'surface', 'surface-2', 'band',
-    'line', 'line-strong', 'accent', 'accent-rgb', 'accent-soft', 'dark', 'on-dark', 'on-dark-muted',
+    'bg', 'bg-rgb', 'field', 'fg', 'fg-rgb', 'fg-hover', 'muted', 'faint', 'surface', 'surface-2', 'surface-3', 'band',
+    'line', 'line-strong', 'accent', 'accent-rgb', 'accent-soft', 'accent-2', 'accent-2-rgb', 'dark', 'on-dark', 'on-dark-muted',
     'logo', 'logo-inverted', 'auth-base', 'auth-deep', 'auth-glow', 'auth-highlight',
     'pro-base', 'pro-deep', 'pro-glow', 'pro-highlight', 'pro-text', 'pro-muted', 'pro-accent', 'pro-button-text',
     'heading', 'on-accent', 'shadow-rgb', 'success-bg', 'success-fg', 'error-bg', 'error-fg',
     'blob-1', 'blob-2', 'blob-3', 'blob-4', 'blob-5', 'blob-alpha',
+    'glow-deep', 'glow-mid', 'glow-high', 'glow-strength', 'grain-opacity', 'grain-invert',
 ];
 
 function toRgb(hex) {
@@ -55,8 +58,14 @@ function mix(from, to, amount) {
 
 function deriveTokens(colors) {
     const { bg, fg, accent, dark, heading } = colors;
+    const accent2 = colors['accent-2'] ?? accent;
     return {
         ...colors,
+        'accent-2-rgb': toRgb(accent2).join(', '),
+        'surface-3': mix(colors.surface ?? bg, fg, 0.1),
+        'glow-deep': mix(bg, accent, 0.16),
+        'glow-mid': mix(bg, accent, 0.48),
+        'glow-high': accent,
         'on-accent': contrast(fg, accent) >= contrast(bg, accent) ? fg : bg,
         'shadow-rgb': luminance(bg) < 0.2 ? '0, 0, 0' : toRgb(fg).join(', '),
         'bg-rgb': toRgb(bg).join(', '),
@@ -234,7 +243,8 @@ export default function PaletteSwitcher() {
                                 <span className="devp-swatches" aria-hidden="true">
                                     {preset.swatches.map((color, index) => <span key={index} style={{ background: color }} />)}
                                 </span>
-                                {preset.key.replace(/-/g, ' ')}
+                                {paletteById(preset.key)?.name ?? preset.key.replace(/-/g, ' ')}
+                                {paletteById(preset.key) && <span className="devp-tag">site</span>}
                             </button>
                         ))}
                     </div>

@@ -1,26 +1,23 @@
-import { useEffect, useState } from 'react';
-import { applyTheme, currentTheme, savedTheme } from './theme';
+import { useCallback, useEffect, useState } from 'react';
+import { PALETTES, applyPalette, currentPalette, schemeOf, toggleTheme } from './theme';
 
-export default function useTheme() {
-    const [theme, setTheme] = useState(currentTheme);
+export function usePalette() {
+    const [palette, setPaletteState] = useState(currentPalette);
 
     useEffect(() => {
-        const sync = () => setTheme(currentTheme());
-        const media = window.matchMedia('(prefers-color-scheme: dark)');
-        const followSystem = (event) => {
-            if (!savedTheme()) {
-                applyTheme(event.matches ? 'dark' : 'light', false);
-            }
-        };
+        const sync = () => setPaletteState(currentPalette());
         window.addEventListener('lp-palette', sync);
-        media.addEventListener('change', followSystem);
-        return () => {
-            window.removeEventListener('lp-palette', sync);
-            media.removeEventListener('change', followSystem);
-        };
+        return () => window.removeEventListener('lp-palette', sync);
     }, []);
 
-    const toggle = () => applyTheme(theme === 'dark' ? 'light' : 'dark');
+    const setPalette = useCallback((id, origin) => applyPalette(id, { origin }), []);
+    const toggle = useCallback((origin) => toggleTheme(origin), []);
 
+    return { palette, theme: schemeOf(palette), palettes: PALETTES, setPalette, toggleTheme: toggle };
+}
+
+// Older components only need to know whether the page is light or dark.
+export default function useTheme() {
+    const { theme, toggleTheme: toggle } = usePalette();
     return [theme, toggle];
 }

@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import AppLayout from './assets/components/AppLayout'
 import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './assets/components/ProtectedRoute'
-import Landing from './pages/landing/Landing'
+import Landing from '@landing2/Landing'
 import PageLoader from './assets/components/PageLoader'
 import './App.css'
 

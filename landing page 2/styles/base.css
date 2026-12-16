@@ -1,0 +1,207 @@
+/*
+ * Base layer for the landing. Everything is scoped to .lx so the rest of the
+ * app keeps its own styles. Component styles live in CSS Modules and load
+ * after this file, so a single class there overrides these resets.
+ */
+
+.lx {
+    position: relative;
+    min-height: 100vh;
+    background: var(--lp-bg);
+    color: var(--lp-fg);
+    font-family: var(--lx-font);
+    font-size: var(--lx-body);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.lx :where(h1, h2, h3, h4, p, ul, ol, li, figure, blockquote, dl, dt, dd) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+}
+
+.lx :where(ul, ol) {
+    list-style: none;
+}
+
+.lx a,
+.lx a:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+.lx :where(button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+}
+
+.lx :where(input) {
+    font: inherit;
+    color: inherit;
+}
+
+.lx :where(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.lx :where(:focus-visible) {
+    outline: 2px solid var(--lp-accent);
+    outline-offset: 3px;
+}
+
+.lx ::selection {
+    background: var(--lp-accent);
+    color: var(--lp-on-accent);
+}
+
+/* Layout and type primitives shared by the sections */
+
+.lx-shell {
+    width: 100%;
+    max-width: var(--lx-max);
+    margin-inline: auto;
+    padding-inline: var(--lx-gutter);
+}
+
+.lx-display {
+    font-family: var(--lx-font);
+    font-stretch: var(--lx-display-wdth);
+    font-weight: var(--lx-display-weight);
+    line-height: 0.94;
+    letter-spacing: var(--lx-display-tracking);
+    color: var(--lp-heading);
+    text-wrap: balance;
+}
+
+.lx-h2 {
+    font-size: var(--lx-h2);
+}
+
+.lx-lead {
+    max-width: 46ch;
+    color: var(--lp-muted);
+    font-size: var(--lx-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.lx-mono {
+    font-family: var(--lx-mono);
+    font-size: 0.92em;
+    letter-spacing: 0;
+}
+
+.lx-label {
+    color: var(--lp-muted);
+    font-family: var(--lx-mono);
+    font-size: var(--lx-label);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+}
+
+.lx-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/*
+ * Cursor spotlight for cards: a soft glow under the pointer and a lit 1px
+ * edge. trackPointer() in lib/motion.js writes --mx / --my on pointer move.
+ */
+.lx-spot {
+    position: relative;
+    isolation: isolate;
+}
+
+.lx-spot::before,
+.lx-spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.lx-spot::before {
+    z-index: -1;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--lp-accent-rgb), 0.075), transparent 65%);
+}
+
+.lx-spot::after {
+    z-index: 2;
+    padding: 1px;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--lp-accent-rgb), 0.85), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lx-spot:hover::before,
+    .lx-spot:hover::after {
+        opacity: 1;
+    }
+}
+
+/* Paper grain over the whole page. Static, so it costs one rasterisation. */
+.lx-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: var(--lp-grain-opacity, 0.07);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    filter: invert(var(--lp-grain-invert, 0));
+}
+
+/* The auth panel is portalled to <body>; on the landing it takes the landing type. */
+body.lx-page .lp-auth-title,
+body.lx-page .lp-auth-quote {
+    font-family: var(--lx-font);
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
+    letter-spacing: -0.028em;
+}
+
+body.lx-page .lp-auth-address {
+    font-family: var(--lx-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lx *,
+    .lx *::before,
+    .lx *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

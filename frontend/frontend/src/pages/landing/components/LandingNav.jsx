@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import Logo from './Logo';
-import ThemeToggle from '../../../theme/ThemeToggle';
+import ThemeDock from '../../../theme/ThemeDock';
 import AuthPanel from './AuthPanel';
 import { useActiveSection } from '../hooks';
 import '../landing.css';
@@ -107,7 +107,7 @@ export default function LandingNav({ onLogin, onRegister }) {
                     </ul>
                 </div>
                 <div className="lp-nav-actions">
-                    <ThemeToggle className="lp-nav-theme" />
+                    <ThemeDock className="lp-nav-dock" />
                     {user ? (
                         <>
                             <button type="button" className="lp-nav-login" onClick={handleLogout}>Log out</button>

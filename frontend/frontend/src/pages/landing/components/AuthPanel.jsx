@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import api from '../../../api/client';
 import { getErrorMessage } from '../../../api/errors';
@@ -10,6 +10,7 @@ import '../landing.css';
 import './auth.css';
 
 const addresses = ['bistro-pod-lipa', 'studio-fryzur-lena', 'jan-kowalski', 'anna-i-michal'];
+const CLOSE_MS = 220;
 
 function Field({ id, label, inputRef, ...props }) {
     return (
@@ -49,7 +50,30 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const [address, setAddress] = useState(0);
+    const [closing, setClosing] = useState(false);
     const firstFieldRef = useRef(null);
+    const onCloseRef = useRef(onClose);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
+
+    // Plays the closing animation first, then lets the parent unmount the panel.
+    const requestClose = useCallback(() => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            onCloseRef.current();
+            return;
+        }
+        setClosing(true);
+    }, []);
+
+    useEffect(() => {
+        if (!closing) {
+            return undefined;
+        }
+        const timer = setTimeout(() => onCloseRef.current(), CLOSE_MS);
+        return () => clearTimeout(timer);
+    }, [closing]);
 
     useEffect(() => {
         const html = document.documentElement;
@@ -57,7 +81,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
         html.style.overflow = 'hidden';
         const onKeyDown = (event) => {
             if (event.key === 'Escape') {
-                onClose();
+                requestClose();
             }
         };
         document.addEventListener('keydown', onKeyDown);
@@ -65,7 +89,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
             html.style.overflow = previous;
             document.removeEventListener('keydown', onKeyDown);
         };
-    }, [onClose]);
+    }, [requestClose]);
 
     useEffect(() => {
         firstFieldRef.current?.focus();
@@ -111,10 +135,11 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
 
     return createPortal(
         <div
-            className="lp lp-auth"
+            className={closing ? 'lp lp-auth is-closing' : 'lp lp-auth'}
+            data-lenis-prevent
             onPointerDown={(event) => {
                 if (event.target === event.currentTarget) {
-                    onClose();
+                    requestClose();
                 }
             }}
         >
@@ -133,7 +158,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
                 </aside>
 
                 <div className="lp-auth-main">
-                    <button type="button" className="lp-auth-close" aria-label="Close" onClick={onClose}>
+                    <button type="button" className="lp-auth-close" aria-label="Close" onClick={requestClose}>
                         <CloseIcon />
                     </button>
                     <div className="lp-auth-switch" data-mode={mode}>

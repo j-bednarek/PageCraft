@@ -1,0 +1,304 @@
+.section {
+    position: relative;
+    padding-top: clamp(110px, 12vw, 180px);
+}
+
+.head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 32px 64px;
+}
+
+.heading {
+    max-width: 12ch;
+}
+
+/* Pinned stage: the track gives the scroll distance, .sticky stays in view. */
+
+.track {
+    position: relative;
+    height: calc(var(--steps) * 68vh + 100vh);
+}
+
+.sticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(28px, 5vh, 56px);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.stage {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 88px);
+}
+
+.copy {
+    display: grid;
+    align-content: center;
+    gap: 18px;
+}
+
+.digits {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.digitBox {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.05em 0.03em 0.07em;
+    color: var(--lp-accent);
+    font-size: clamp(4rem, 8vw, 7.5rem);
+    font-stretch: 78%;
+    font-weight: 780;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+}
+
+.digitBox > span {
+    display: inline-block;
+}
+
+.total {
+    padding-top: 0.9em;
+    color: var(--lp-muted);
+    font: 500 14px/1 var(--lx-mono);
+}
+
+.titleBox {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+}
+
+.title {
+    color: var(--lp-heading);
+    font-size: var(--lx-h3);
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
+    line-height: 1;
+    letter-spacing: -0.028em;
+}
+
+.text {
+    max-width: 36ch;
+    min-height: 3.2em;
+    color: var(--lp-muted);
+    font-size: var(--lx-lead);
+    line-height: 1.5;
+}
+
+.window {
+    justify-self: end;
+    width: min(100%, calc((100vh - 300px) * 1.6));
+    overflow: hidden;
+    border: 1px solid var(--lp-line-strong);
+    border-radius: 16px;
+    background: var(--lp-surface);
+    box-shadow: 0 50px 100px -50px rgba(var(--lp-shadow-rgb), 0.75);
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--lp-line);
+    color: var(--lp-muted);
+    font: 12.5px/1 var(--lx-mono);
+}
+
+.url {
+    display: inline-flex;
+    align-items: center;
+    color: var(--lp-fg);
+}
+
+.caret {
+    width: 1px;
+    height: 14px;
+    margin-left: 2px;
+    background: var(--lp-accent);
+    animation: caret 1s steps(2) infinite;
+}
+
+.screens {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--lp-surface-2);
+}
+
+/* Later screens sit on top: going forward wipes the next one up,
+   going back wipes the current one down to uncover the previous. */
+.screen {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.95s var(--lx-ease-out);
+}
+
+.screen[data-state='current'],
+.screen[data-state='past'] {
+    clip-path: inset(0 0 0 0);
+}
+
+.screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transform: scale(1.06);
+    transition: transform 1.2s var(--lx-ease-out);
+}
+
+.screen[data-state='current'] img,
+.screen[data-state='past'] img {
+    transform: scale(1);
+}
+
+/* Progress rail */
+
+.rail {
+    position: relative;
+}
+
+.railLine {
+    position: absolute;
+    top: 0;
+    left: var(--lx-gutter);
+    right: var(--lx-gutter);
+    height: 1px;
+    background: var(--lp-line-strong);
+}
+
+.railFill {
+    position: absolute;
+    inset: 0;
+    background: var(--lp-accent);
+    transform-origin: left;
+}
+
+.railSteps {
+    display: grid;
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+}
+
+.railStep {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    width: 100%;
+    padding-right: 12px;
+    color: var(--lp-muted);
+    font-size: 13.5px;
+    text-align: left;
+    transition: color 0.3s ease;
+}
+
+.railStep:hover,
+.railStep[data-state='current'] {
+    color: var(--lp-fg);
+}
+
+.railTick {
+    width: 9px;
+    height: 9px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--lp-bg);
+    box-shadow: inset 0 0 0 1px var(--lp-line-strong);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.4s var(--lx-ease-spring);
+}
+
+.railStep[data-state='done'] .railTick {
+    background: var(--lp-accent);
+    box-shadow: none;
+}
+
+.railStep[data-state='current'] .railTick {
+    background: var(--lp-accent);
+    box-shadow: 0 0 0 4px rgba(var(--lp-accent-rgb), 0.2);
+    transform: scale(1.25);
+}
+
+/* Stacked steps on narrow screens */
+
+.stack {
+    display: grid;
+    gap: 72px;
+    margin-top: 48px;
+    padding-bottom: 24px;
+}
+
+.stackItem {
+    display: grid;
+    gap: 10px;
+}
+
+.stackCount {
+    color: var(--lp-accent);
+    font-size: 3.2rem;
+    font-stretch: 78%;
+    font-weight: 780;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+}
+
+.stackCount span {
+    margin-left: 8px;
+    color: var(--lp-muted);
+    font: 500 13px/1 var(--lx-mono);
+    letter-spacing: 0;
+}
+
+.stackTitle {
+    color: var(--lp-heading);
+    font-size: var(--lx-h3);
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
+    line-height: 1;
+    letter-spacing: -0.028em;
+}
+
+.stackText {
+    max-width: 44ch;
+    color: var(--lp-muted);
+}
+
+.stackWindow {
+    margin-top: 12px;
+    overflow: hidden;
+    border: 1px solid var(--lp-line-strong);
+    border-radius: 14px;
+    background: var(--lp-surface);
+}
+
+.stackWindow img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+}
+
+@keyframes caret {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 959px) {
+    .head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
