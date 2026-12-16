@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } fr
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '@app/context/AuthContext';
 import Logo from '@app/pages/landing/components/Logo';
-import ThemeDock from '@app/theme/ThemeDock';
+import ThemeToggle from '@app/theme/ThemeToggle';
 import MagneticButton from './MagneticButton';
 import useScrollTo from '../lib/useScrollTo';
 import useActiveSection from '../lib/useActiveSection';
@@ -27,18 +27,15 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
     const active = useActiveSection(OBSERVED);
     const { scrollY, scrollYProgress } = useScroll();
     const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 36, restDelta: 0.0005 });
-    const [hidden, setHidden] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const menuButtonRef = useRef(null);
     const sheetRef = useRef(null);
     const wasOpen = useRef(false);
 
+    // The bar stays in place the whole time; once the page moves it gets a
+    // backdrop so it reads over any section.
     useMotionValueEvent(scrollY, 'change', (current) => {
-        const previous = scrollY.getPrevious() ?? current;
         setScrolled(current > 24);
-        if (Math.abs(current - previous) > 2) {
-            setHidden(current > previous && current > 360);
-        }
     });
 
     useEffect(() => {
@@ -81,11 +78,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
 
     return (
         <header className={styles.wrap} data-scrolled={scrolled || menuOpen || undefined}>
-            <motion.div
-                className={styles.bar}
-                animate={{ y: hidden && !menuOpen ? '-110%' : '0%' }}
-                transition={{ duration: 0.5, ease: EASE_OUT }}
-            >
+            <div className={styles.bar}>
                 <nav className={`lx-shell ${styles.nav}`} aria-label="Main">
                     <a href="#top" className={styles.logo} aria-label="PageCraft, back to the top" onClick={jumpTo('top')}>
                         <Logo />
@@ -110,7 +103,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                     </ul>
 
                     <div className={styles.actions}>
-                        <ThemeDock className={styles.dock} />
+                        <ThemeToggle className={styles.theme} />
                         {user ? (
                             <>
                                 <button type="button" className={styles.text} onClick={handleLogout}>Log out</button>
@@ -136,7 +129,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                     </div>
                 </nav>
                 <motion.span className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />
-            </motion.div>
+            </div>
 
             <AnimatePresence>
                 {menuOpen && (

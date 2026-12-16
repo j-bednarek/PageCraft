@@ -90,7 +90,7 @@
 }
 
 .card[data-featured] .amount {
-    color: var(--lp-accent);
+    color: var(--lp-accent-ink);
 }
 
 .unit {
@@ -123,7 +123,7 @@
 
 .features svg {
     margin-top: 3px;
-    color: var(--lp-accent);
+    color: var(--lp-accent-ink);
 }
 
 .cta {

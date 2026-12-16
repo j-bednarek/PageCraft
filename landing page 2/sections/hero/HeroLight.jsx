@@ -80,14 +80,20 @@ function parseHex(value, fallback) {
     return [((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255];
 }
 
+// Colours come from the palette's --lp-glow-* tokens. A palette without them
+// (for example an old one picked in the dev switcher) gets a light mixed from
+// its own background and accent, so the glow always matches the theme.
 function readPalette() {
     const css = getComputedStyle(document.documentElement);
     const read = (name) => css.getPropertyValue(name);
+    const base = parseHex(read('--lp-bg'), [0.055, 0.05, 0.047]);
+    const accent = parseHex(read('--lp-accent'), [1, 0.48, 0.24]);
+    const towardsAccent = (amount) => base.map((value, index) => value + (accent[index] - value) * amount);
     return {
-        base: parseHex(read('--lp-bg'), [0.03, 0.03, 0.04]),
-        deep: parseHex(read('--lp-glow-deep'), [0.03, 0.14, 0.1]),
-        mid: parseHex(read('--lp-glow-mid'), [0.05, 0.42, 0.26]),
-        high: parseHex(read('--lp-glow-high'), [0.3, 1, 0.63]),
+        base,
+        deep: parseHex(read('--lp-glow-deep'), towardsAccent(0.14)),
+        mid: parseHex(read('--lp-glow-mid'), towardsAccent(0.42)),
+        high: parseHex(read('--lp-glow-high'), accent),
         strength: parseFloat(read('--lp-glow-strength')) || 1,
     };
 }

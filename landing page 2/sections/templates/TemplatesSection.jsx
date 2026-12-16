@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import TemplateFan from './TemplateFan';
 import { TEMPLATES } from './templateData';
 import RevealText from '../../components/RevealText';
@@ -9,23 +9,92 @@ import useMediaQuery, { WIDE } from '../../lib/useMediaQuery';
 import { EASE_OUT } from '../../lib/motion';
 import styles from './TemplatesSection.module.css';
 
-// On narrow screens the fan becomes a row of cards you swipe through.
-function TemplateRail({ selected, onSelect }) {
+// Narrow screens: a carousel with one card snapped to the centre. Whatever card
+// sits in the centre is the selected one, so the details below always match it.
+function TemplateCarousel({ selected, onSelect }) {
+    const railRef = useRef(null);
+    const cardRefs = useRef([]);
+    const frame = useRef(0);
+    const firstSelected = useRef(selected);
+    const reduced = useReducedMotion();
+
+    function offsetFor(index) {
+        const rail = railRef.current;
+        const card = cardRefs.current[index];
+        return card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
+    }
+
+    // Start with the selected card in the centre, without animating there.
+    useEffect(() => {
+        const rail = railRef.current;
+        const card = cardRefs.current[firstSelected.current];
+        rail.scrollLeft = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
+        const pending = frame;
+        return () => cancelAnimationFrame(pending.current);
+    }, []);
+
+    function nearestToCentre() {
+        const rail = railRef.current;
+        const centre = rail.scrollLeft + rail.clientWidth / 2;
+        let nearest = 0;
+        let smallest = Infinity;
+        cardRefs.current.forEach((card, index) => {
+            const distance = Math.abs(card.offsetLeft + card.offsetWidth / 2 - centre);
+            if (distance < smallest) {
+                smallest = distance;
+                nearest = index;
+            }
+        });
+        return nearest;
+    }
+
+    function onScroll() {
+        if (frame.current) {
+            return;
+        }
+        frame.current = requestAnimationFrame(() => {
+            frame.current = 0;
+            onSelect(nearestToCentre());
+        });
+    }
+
+    function centre(index) {
+        railRef.current.scrollTo({ left: offsetFor(index), behavior: reduced ? 'auto' : 'smooth' });
+    }
+
     return (
-        <div className={styles.rail} role="radiogroup" aria-label="Templates">
-            {TEMPLATES.map((template, index) => (
-                <button
-                    key={template.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected === index}
-                    className={styles.railCard}
-                    onClick={() => onSelect(index)}
-                >
-                    <img src={template.image} alt="" loading="lazy" decoding="async" draggable="false" />
-                    <span className={styles.railName}>{template.name}</span>
-                </button>
-            ))}
+        <div className={styles.carousel}>
+            <div ref={railRef} className={styles.rail} onScroll={onScroll} aria-label="Templates">
+                {TEMPLATES.map((template, index) => (
+                    <button
+                        key={template.key}
+                        ref={(node) => {
+                            cardRefs.current[index] = node;
+                        }}
+                        type="button"
+                        className={styles.railCard}
+                        data-active={index === selected || undefined}
+                        aria-current={index === selected ? 'true' : undefined}
+                        aria-label={`${template.name}, ${template.category}`}
+                        onClick={() => centre(index)}
+                    >
+                        <img src={template.image} alt="" loading="lazy" decoding="async" draggable="false" />
+                        <span className={styles.railName} aria-hidden="true">{template.name}</span>
+                    </button>
+                ))}
+            </div>
+            <div className={styles.dots}>
+                {TEMPLATES.map((template, index) => (
+                    <button
+                        key={template.key}
+                        type="button"
+                        className={styles.dot}
+                        aria-label={`Show ${template.name}`}
+                        aria-current={index === selected ? 'true' : undefined}
+                        onClick={() => centre(index)}
+                    />
+                ))}
+            </div>
         </div>
     );
 }
@@ -109,7 +178,7 @@ export default function TemplatesSection({ onUseTemplate }) {
                 <div className={styles.stage}>
                     {wide
                         ? <TemplateFan templates={TEMPLATES} selected={selected} onSelect={setSelected} sectionRef={sectionRef} />
-                        : <TemplateRail selected={selected} onSelect={setSelected} />}
+                        : <TemplateCarousel selected={selected} onSelect={setSelected} />}
                 </div>
 
                 <Details template={template} onUseTemplate={onUseTemplate} />

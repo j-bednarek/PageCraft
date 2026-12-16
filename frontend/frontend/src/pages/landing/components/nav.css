@@ -106,10 +106,6 @@
     transform: rotate(-30deg) scale(0.9);
 }
 
-.lp-nav-dock {
-    margin-right: 6px;
-}
-
 .lp-nav-login {
     padding: 11px 16px;
     border: 0;

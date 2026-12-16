@@ -71,8 +71,34 @@
     gap: 6px;
 }
 
-.dock {
+/* Dark / light switch (ThemeToggle from src/theme) */
+.theme {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     margin-right: 4px;
+    border: 1px solid var(--lp-line);
+    border-radius: 50%;
+    color: var(--lp-fg);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme:hover {
+    border-color: var(--lp-line-strong);
+    background: var(--lp-surface-2);
+}
+
+/* The icon is swapped on every change, so it spins in each time. */
+.theme svg {
+    animation: theme-in 0.55s var(--lx-ease-spring);
+}
+
+@keyframes theme-in {
+    from {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.5);
+    }
 }
 
 .text {

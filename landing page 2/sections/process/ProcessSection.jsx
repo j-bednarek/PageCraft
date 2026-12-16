@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
-import { Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { processSteps } from '@app/pages/landing/data';
 import { usePalette } from '@app/theme/useTheme';
 import RevealText from '../../components/RevealText';
@@ -38,7 +38,7 @@ function Counter({ value, direction }) {
                             initial="enter"
                             animate="center"
                             exit="exit"
-                            transition={{ duration: 0.65, ease: EASE_OUT }}
+                            transition={{ duration: 0.5, ease: EASE_OUT }}
                         >
                             {pad(value)}
                         </motion.span>
@@ -89,7 +89,7 @@ function PinnedSteps({ theme }) {
                                     initial="enter"
                                     animate="center"
                                     exit="exit"
-                                    transition={{ duration: 0.7, ease: EASE_OUT }}
+                                    transition={{ duration: 0.55, ease: EASE_OUT }}
                                 >
                                     {step.title}
                                 </motion.h3>
@@ -156,27 +156,105 @@ function PinnedSteps({ theme }) {
     );
 }
 
-function StackedSteps({ theme }) {
+// Short names for the step tiles on phones (the full titles stay in data.js).
+const SHORT_LABELS = ['Visit', 'Sign up', 'Template', 'Edit', 'Plan', 'Go live'];
+const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+const slide = {
+    enter: (direction) => ({ opacity: 0, x: direction * 28 }),
+    center: { opacity: 1, x: 0 },
+    exit: (direction) => ({ opacity: 0, x: direction * -28 }),
+};
+
+// Phones: one step at a time. Tiles jump straight to a step, the arrows walk
+// through them in order, and only the visible screenshot is downloaded.
+function SteppedSteps({ theme }) {
+    const [view, setView] = useState({ active: 0, direction: 1 });
+    const tabRefs = useRef([]);
+    const panelId = useId();
+    const step = processSteps[view.active];
+
+    function go(index) {
+        const next = Math.min(COUNT - 1, Math.max(0, index));
+        setView((current) => (current.active === next ? current : { active: next, direction: next > current.active ? 1 : -1 }));
+    }
+
+    function onTileKey(event, index) {
+        if (!(event.key in ARROWS)) {
+            return;
+        }
+        event.preventDefault();
+        const next = (index + ARROWS[event.key] + COUNT) % COUNT;
+        go(next);
+        tabRefs.current[next]?.focus();
+    }
+
     return (
-        <ol className={`lx-shell ${styles.stack}`}>
-            {processSteps.map((step, index) => (
-                <li key={step.title} className={styles.stackItem}>
-                    <p className={styles.stackCount}>
-                        {pad(index + 1)}
-                        <span>/{pad(COUNT)}</span>
-                    </p>
-                    <h3 className={styles.stackTitle}>{step.title}</h3>
-                    <p className={styles.stackText}>{step.text}</p>
-                    <figure className={styles.stackWindow}>
-                        <div className={styles.bar}>
-                            <Lock size={11} strokeWidth={2} aria-hidden="true" />
-                            <span className={styles.url}>{step.url}</span>
-                        </div>
-                        <img src={screenFor(step, theme)} alt={step.alt} width="2160" height="1350" loading="lazy" decoding="async" />
-                    </figure>
-                </li>
-            ))}
-        </ol>
+        <div className={`lx-shell ${styles.stepper}`}>
+            <div className={styles.tiles} role="tablist" aria-label="Steps">
+                {processSteps.map((item, index) => {
+                    const selected = index === view.active;
+                    return (
+                        <button
+                            key={item.title}
+                            ref={(node) => {
+                                tabRefs.current[index] = node;
+                            }}
+                            id={`${panelId}-tab-${index}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={selected}
+                            aria-controls={panelId}
+                            tabIndex={selected ? 0 : -1}
+                            className={styles.tile}
+                            data-state={index < view.active ? 'done' : selected ? 'current' : undefined}
+                            onClick={() => go(index)}
+                            onKeyDown={(event) => onTileKey(event, index)}
+                        >
+                            <span className={styles.tileNumber}>{pad(index + 1)}</span>
+                            <span className={styles.tileLabel}>{SHORT_LABELS[index]}</span>
+                        </button>
+                    );
+                })}
+            </div>
+
+            <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-tab-${view.active}`}>
+                <AnimatePresence mode="wait" initial={false} custom={view.direction}>
+                    <motion.div
+                        key={view.active}
+                        custom={view.direction}
+                        variants={slide}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={{ duration: 0.3, ease: EASE_OUT }}
+                    >
+                        <h3 className={styles.panelTitle}>{step.title}</h3>
+                        <p className={styles.panelText}>{step.text}</p>
+                        <figure className={styles.panelWindow}>
+                            <div className={styles.bar}>
+                                <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                                <span className={styles.url}>{step.url}</span>
+                            </div>
+                            <img src={screenFor(step, theme)} alt={step.alt} width="2160" height="1350" decoding="async" />
+                        </figure>
+                    </motion.div>
+                </AnimatePresence>
+            </div>
+
+            <div className={styles.pager}>
+                <button type="button" className={styles.pagerButton} aria-label="Previous step" disabled={view.active === 0} onClick={() => go(view.active - 1)}>
+                    <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+                <span className={styles.pagerCount}>
+                    {pad(view.active + 1)}
+                    <span>/{pad(COUNT)}</span>
+                </span>
+                <button type="button" className={styles.pagerButton} aria-label="Next step" disabled={view.active === COUNT - 1} onClick={() => go(view.active + 1)}>
+                    <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+            </div>
+        </div>
     );
 }
 
@@ -190,7 +268,7 @@ export default function ProcessSection() {
                 <RevealText id="process-title" text="From first visit to a live page." className={`lx-display lx-h2 ${styles.heading}`} />
                 <p className="lx-lead">Six steps, screen by screen. Most of it fits into a single evening.</p>
             </header>
-            {wide ? <PinnedSteps theme={theme} /> : <StackedSteps theme={theme} />}
+            {wide ? <PinnedSteps theme={theme} /> : <SteppedSteps theme={theme} />}
         </section>
     );
 }

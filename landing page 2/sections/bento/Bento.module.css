@@ -19,8 +19,8 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-areas:
         'account account account account account account account address address address address address'
-        'account account account account account account account preview preview preview preview preview'
-        'drafts drafts drafts drafts drafts effects effects effects effects effects effects effects';
+        'account account account account account account account drafts drafts drafts drafts drafts'
+        'preview preview preview preview preview effects effects effects effects effects effects effects';
     gap: 14px;
 }
 
@@ -141,28 +141,36 @@
 /* Account */
 
 .account {
-    gap: 18px;
+    gap: 22px;
+}
+
+/* The account screenshot sits whole inside a small browser window. */
+.shotFrame {
+    overflow: hidden;
+    border: 1px solid var(--lp-line-strong);
+    border-radius: var(--lx-r-m);
+    background: var(--lp-surface);
+    box-shadow: 0 30px 60px -36px rgba(var(--lp-shadow-rgb), 0.6);
+}
+
+.shotBar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--lp-line);
+    color: var(--lp-muted);
+    font: 11.5px/1 var(--lx-mono);
 }
 
 .shot {
     position: relative;
-    overflow: hidden;
     aspect-ratio: 1788 / 1070;
-    margin-top: auto;
-    margin-right: calc(var(--tile-pad) * -1);
-    margin-bottom: calc(var(--tile-pad) * -1);
-    border-top: 1px solid var(--lp-line);
-    border-left: 1px solid var(--lp-line);
-    border-radius: var(--lx-r-m) 0 0 0;
     background: var(--lp-surface-2);
 }
 
-.shotLayer {
-    position: absolute;
-    inset: 0;
-}
-
-.shotLayer img {
+.shot img {
     width: 100%;
     height: 100%;
 }
@@ -600,8 +608,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
             'account account'
-            'address preview'
-            'drafts drafts'
+            'address drafts'
+            'preview preview'
             'effects effects';
     }
 }

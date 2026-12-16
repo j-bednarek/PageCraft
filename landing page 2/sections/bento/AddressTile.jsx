@@ -21,7 +21,7 @@ function describe({ slug, problem, signedIn, result }) {
     if (problem === 'reserved') {
         return { tone: 'error', text: 'This one is reserved for PageCraft itself.' };
     }
-    if (!signedIn) {
+    if (!signedIn || result?.guest) {
         return { tone: 'ok', text: 'The format works. We check that it is free when you publish.' };
     }
     if (!result) {
@@ -55,9 +55,10 @@ export default function AddressTile() {
                         setResult({ slug, available: Boolean(response.data.available) });
                     }
                 })
-                .catch(() => {
+                .catch((error) => {
                     if (!ignore) {
-                        setResult({ slug, failed: true });
+                        // 401: the session has expired, so answer as for a guest.
+                        setResult(error.response?.status === 401 ? { slug, guest: true } : { slug, failed: true });
                     }
                 });
         }, CHECK_DELAY);

@@ -168,14 +168,20 @@
     transform: scaleX(1);
 }
 
-/* Narrow screens */
+/* Narrow screens: one card snapped to the centre, neighbours peeking in */
+
+.carousel {
+    --card: min(78vw, 360px);
+    margin-inline: calc(var(--lx-gutter) * -1);
+}
 
 .rail {
+    position: relative;
     display: flex;
-    gap: 14px;
-    margin-inline: calc(var(--lx-gutter) * -1);
-    padding: 8px var(--lx-gutter) 18px;
+    gap: 12px;
+    padding: 10px calc((100vw - var(--card)) / 2) 18px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
 }
@@ -187,18 +193,42 @@
 .railCard {
     position: relative;
     flex: none;
-    width: min(78vw, 360px);
+    width: var(--card);
     overflow: hidden;
     aspect-ratio: 16 / 10;
     border: 1px solid var(--lp-line-strong);
-    border-radius: 12px;
+    border-radius: 14px;
+    opacity: 0.5;
+    transform: scale(0.9);
     scroll-snap-align: center;
-    transition: border-color 0.3s ease, transform 0.4s var(--lx-ease-out);
+    scroll-snap-stop: always;
+    transition: opacity 0.35s ease, transform 0.45s var(--lx-ease-out), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.railCard[aria-checked='true'] {
+.railCard[data-active] {
     border-color: var(--lp-accent);
-    transform: translateY(-6px);
+    opacity: 1;
+    transform: none;
+    box-shadow: 0 24px 50px -28px rgba(var(--lp-shadow-rgb), 0.6);
+}
+
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--lp-line-strong);
+    transition: width 0.35s var(--lx-ease-out), background-color 0.3s ease;
+}
+
+.dot[aria-current] {
+    width: 24px;
+    background: var(--lp-accent);
 }
 
 .railCard img {
@@ -237,8 +267,16 @@
         justify-self: start;
     }
 
+    /* The details sit right under the centred card. */
+    .stage {
+        margin-top: 36px;
+    }
+
     .details {
         grid-template-columns: minmax(0, 1fr);
+        margin-top: 22px;
+        padding-top: 0;
+        border-top: 0;
     }
 }
 

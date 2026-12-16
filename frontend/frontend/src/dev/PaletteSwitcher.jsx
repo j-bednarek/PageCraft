@@ -20,7 +20,7 @@ const EDITABLE = [
 
 const TOKENS = [
     'bg', 'bg-rgb', 'field', 'fg', 'fg-rgb', 'fg-hover', 'muted', 'faint', 'surface', 'surface-2', 'surface-3', 'band',
-    'line', 'line-strong', 'accent', 'accent-rgb', 'accent-soft', 'accent-2', 'accent-2-rgb', 'dark', 'on-dark', 'on-dark-muted',
+    'line', 'line-strong', 'accent', 'accent-rgb', 'accent-ink', 'accent-soft', 'accent-2', 'accent-2-rgb', 'dark', 'on-dark', 'on-dark-muted',
     'logo', 'logo-inverted', 'auth-base', 'auth-deep', 'auth-glow', 'auth-highlight',
     'pro-base', 'pro-deep', 'pro-glow', 'pro-highlight', 'pro-text', 'pro-muted', 'pro-accent', 'pro-button-text',
     'heading', 'on-accent', 'shadow-rgb', 'success-bg', 'success-fg', 'error-bg', 'error-fg',
@@ -62,6 +62,8 @@ function deriveTokens(colors) {
     return {
         ...colors,
         'accent-2-rgb': toRgb(accent2).join(', '),
+        // On light paper a bright accent is too faint for text; darken it towards the ink.
+        'accent-ink': contrast(accent, bg) >= 4.5 ? accent : mix(accent, fg, 0.38),
         'surface-3': mix(colors.surface ?? bg, fg, 0.1),
         'glow-deep': mix(bg, accent, 0.16),
         'glow-mid': mix(bg, accent, 0.48),

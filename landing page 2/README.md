@@ -63,16 +63,20 @@ animacje robi tylko Motion (`motion/react`), przewijanie Lenis.
 
 | Plik | Rola |
 |---|---|
-| `palettes.css` | 4 palety z pełnym zestawem zmiennych `--lp-*` (cała aplikacja z nich korzysta) |
-| `theme.js` | lista palet, zapis w `localStorage`, przejście View Transitions od miejsca kliknięcia |
+| `palettes.css` | 2 motywy z pełnym zestawem zmiennych `--lp-*`: Graphite Ember (ciemny) i Harvest (jasny) |
+| `theme.js` | przełączanie motywu, zapis w `localStorage`, przejście View Transitions od miejsca kliknięcia |
 | `useTheme.js` | `usePalette()` dla nowych komponentów, `useTheme()` zgodny ze starym API |
-| `ThemeDock.jsx` | przełącznik jasny/ciemny i wybór palety w nawigacji |
+| `ThemeToggle.jsx` | prosta ikonka Dark / Light w nawigacji |
 | `index.html` | skrypt ustawiający `data-palette` przed pierwszym malowaniem (bez mrugania) |
 
-Klucze w `localStorage`: `pagecraft-palette` (obsidian, atelier, cobalt, ember),
-`pagecraft-theme` (light/dark, zgodny ze starą wersją) i `pagecraft-palette-dark`
-(ostatnia ciemna paleta, do której wraca przełącznik). Domyślna paleta to Obsidian Mint.
-Grafiki: przy Atelier Paper pokazywane są pliki `.webp`, przy ciemnych paletach `-dark.webp`.
+Klucze w `localStorage`: `pagecraft-palette` (ember albo harvest) i `pagecraft-theme`
+(light/dark, zgodny ze starą wersją). Domyślny jest Graphite Ember. Harvest używa tej samej
+rodziny pomarańczy co Ember; drobny tekst i obwódki fokusu w kolorze akcentu korzystają
+z `--lp-accent-ink`, bo jasny pomarańcz na kremowym tle ma za mały kontrast.
+Grafiki: przy Harvest pokazywane są pliki `.webp`, przy Graphite Ember `-dark.webp`.
+
+Na telefonie galeria szablonów to karuzela z jedną wyśrodkowaną kartą (szczegóły pod nią
+zawsze dotyczą tej karty), a proces pokazuje jeden krok naraz z kafelkami i strzałkami.
 
 ## Decyzje, które odbiegają od briefu
 

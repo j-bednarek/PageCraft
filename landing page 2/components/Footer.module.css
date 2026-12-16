@@ -61,7 +61,7 @@
 
 .columns a:hover,
 .columns button:hover {
-    color: var(--lp-accent);
+    color: var(--lp-accent-ink);
 }
 
 .bottom {

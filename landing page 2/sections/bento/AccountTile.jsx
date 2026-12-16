@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
+import { Lock } from 'lucide-react';
 import Tile, { TileHead } from './Tile';
 import { SPRING_SNAPPY } from '../../lib/motion';
 import styles from './Bento.module.css';
@@ -37,7 +38,9 @@ export default function AccountTile({ theme }) {
     const [active, setActive] = useState('pages');
     const frameRef = useRef(null);
     const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] });
-    const y = useTransform(scrollYProgress, [0, 1], ['-2.5%', '2.5%']);
+    // The whole window drifts a few pixels against the tile. The screenshot
+    // itself is never cropped, so the highlighted areas always line up.
+    const y = useTransform(scrollYProgress, [0, 1], [12, -12]);
     const spot = SPOTS.find((item) => item.id === active);
 
     return (
@@ -45,6 +48,30 @@ export default function AccountTile({ theme }) {
             <TileHead id="bento-account" title="Manage every page from one list">
                 Which pages are live, which are drafts and how much of your plan you use.
             </TileHead>
+
+            <motion.figure ref={frameRef} className={styles.shotFrame} style={{ y }}>
+                <div className={styles.shotBar}>
+                    <Lock size={11} strokeWidth={2} aria-hidden="true" />
+                    <span>pg-craft.com/account</span>
+                </div>
+                <div className={styles.shot}>
+                    <img
+                        src={theme === 'dark' ? '/landing/account-pages-dark.webp' : '/landing/account-pages.webp'}
+                        alt="The My pages tab in the PageCraft account with one published page and two drafts"
+                        width="1788"
+                        height="1070"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <motion.span
+                        className={styles.highlight}
+                        aria-hidden="true"
+                        initial={false}
+                        animate={{ left: `${spot.area.x}%`, top: `${spot.area.y}%`, width: `${spot.area.w}%`, height: `${spot.area.h}%` }}
+                        transition={SPRING_SNAPPY}
+                    />
+                </div>
+            </motion.figure>
 
             <div className={styles.spotBar}>
                 <div className={styles.spotList} role="group" aria-label="Parts of the account page">
@@ -63,28 +90,6 @@ export default function AccountTile({ theme }) {
                     ))}
                 </div>
                 <p className={styles.spotText} aria-live="polite">{spot.text}</p>
-            </div>
-
-            {/* The screenshot bleeds off the tile's bottom-right corner. */}
-            <div ref={frameRef} className={styles.shot}>
-                {/* Image and highlight move together, so the highlight stays on its spot. */}
-                <motion.div className={styles.shotLayer} style={{ y, scale: 1.05 }}>
-                    <img
-                        src={theme === 'dark' ? '/landing/account-pages-dark.webp' : '/landing/account-pages.webp'}
-                        alt="The My pages tab in the PageCraft account with one published page and two drafts"
-                        width="1788"
-                        height="1070"
-                        loading="lazy"
-                        decoding="async"
-                    />
-                    <motion.span
-                        className={styles.highlight}
-                        aria-hidden="true"
-                        initial={false}
-                        animate={{ left: `${spot.area.x}%`, top: `${spot.area.y}%`, width: `${spot.area.w}%`, height: `${spot.area.h}%` }}
-                        transition={SPRING_SNAPPY}
-                    />
-                </motion.div>
             </div>
         </Tile>
     );

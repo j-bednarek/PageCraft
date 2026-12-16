@@ -14,21 +14,24 @@
     max-width: 12ch;
 }
 
-/* Pinned stage: the track gives the scroll distance, .sticky stays in view. */
+/* Pinned stage: the track gives the scroll distance, .sticky stays in view.
+   40vh of scrolling per step (it was 68vh) keeps the section brisk. */
 
 .track {
     position: relative;
-    height: calc(var(--steps) * 68vh + 100vh);
+    height: calc(var(--steps) * 40vh + 100vh);
 }
 
+/* The navigation stays on screen, so the stage centres in the space below it. */
 .sticky {
     position: sticky;
     top: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: clamp(28px, 5vh, 56px);
+    gap: clamp(24px, 4.5vh, 52px);
     height: 100vh;
+    padding-top: var(--lx-nav-h);
     overflow: hidden;
 }
 
@@ -56,7 +59,7 @@
     display: inline-block;
     overflow: hidden;
     padding: 0.05em 0.03em 0.07em;
-    color: var(--lp-accent);
+    color: var(--lp-accent-ink);
     font-size: clamp(4rem, 8vw, 7.5rem);
     font-stretch: 78%;
     font-weight: 780;
@@ -99,7 +102,7 @@
 
 .window {
     justify-self: end;
-    width: min(100%, calc((100vh - 300px) * 1.6));
+    width: min(100%, calc((100vh - 360px) * 1.6));
     overflow: hidden;
     border: 1px solid var(--lp-line-strong);
     border-radius: 16px;
@@ -145,7 +148,7 @@
     position: absolute;
     inset: 0;
     clip-path: inset(100% 0 0 0);
-    transition: clip-path 0.95s var(--lx-ease-out);
+    transition: clip-path 0.75s var(--lx-ease-out);
 }
 
 .screen[data-state='current'],
@@ -159,7 +162,7 @@
     object-fit: cover;
     object-position: top;
     transform: scale(1.06);
-    transition: transform 1.2s var(--lx-ease-out);
+    transition: transform 0.9s var(--lx-ease-out);
 }
 
 .screen[data-state='current'] img,
@@ -232,37 +235,59 @@
     transform: scale(1.25);
 }
 
-/* Stacked steps on narrow screens */
+/* Phones: one step at a time, picked from tiles or with the arrows */
 
-.stack {
+.stepper {
     display: grid;
-    gap: 72px;
-    margin-top: 48px;
-    padding-bottom: 24px;
+    gap: 20px;
+    margin-top: 36px;
 }
 
-.stackItem {
+.tiles {
     display: grid;
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
 }
 
-.stackCount {
-    color: var(--lp-accent);
-    font-size: 3.2rem;
-    font-stretch: 78%;
-    font-weight: 780;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
+.tile {
+    display: grid;
+    justify-items: start;
+    gap: 5px;
+    padding: 10px 12px 11px;
+    border: 1px solid var(--lp-line);
+    border-radius: 12px;
+    background: var(--lp-surface);
+    text-align: left;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
 }
 
-.stackCount span {
-    margin-left: 8px;
+.tile[data-state='current'] {
+    border-color: var(--lp-accent);
+    background: rgba(var(--lp-accent-rgb), 0.09);
+}
+
+.tileNumber {
     color: var(--lp-muted);
-    font: 500 13px/1 var(--lx-mono);
-    letter-spacing: 0;
+    font: 500 11px/1 var(--lx-mono);
 }
 
-.stackTitle {
+.tile[data-state='current'] .tileNumber,
+.tile[data-state='done'] .tileNumber {
+    color: var(--lp-accent-ink);
+}
+
+.tileLabel {
+    color: var(--lp-fg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.tile[data-state='done'] .tileLabel {
+    color: var(--lp-muted);
+}
+
+.panelTitle {
     color: var(--lp-heading);
     font-size: var(--lx-h3);
     font-stretch: var(--lx-display-wdth);
@@ -271,24 +296,61 @@
     letter-spacing: -0.028em;
 }
 
-.stackText {
-    max-width: 44ch;
+/* Room for the longest description, so the arrows below do not jump. */
+.panelText {
+    min-height: 4.7em;
+    margin-top: 10px;
     color: var(--lp-muted);
 }
 
-.stackWindow {
-    margin-top: 12px;
+.panelWindow {
+    margin-top: 14px;
     overflow: hidden;
     border: 1px solid var(--lp-line-strong);
     border-radius: 14px;
     background: var(--lp-surface);
 }
 
-.stackWindow img {
+.panelWindow img {
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pagerButton {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--lp-line-strong);
+    border-radius: 50%;
+    color: var(--lp-fg);
+    transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.pagerButton:hover:not(:disabled) {
+    border-color: var(--lp-fg);
+}
+
+.pagerButton:disabled {
+    cursor: default;
+    opacity: 0.35;
+}
+
+.pagerCount {
+    color: var(--lp-fg);
+    font: 500 14px/1 var(--lx-mono);
+}
+
+.pagerCount span {
+    color: var(--lp-muted);
 }
 
 @keyframes caret {

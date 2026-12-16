@@ -146,7 +146,7 @@
 }
 
 .address[data-live] .slug {
-    color: var(--lp-accent);
+    color: var(--lp-accent-ink);
 }
 
 .viewport {
@@ -334,7 +334,7 @@
 }
 
 .stepCount {
-    color: var(--lp-accent);
+    color: var(--lp-accent-ink);
 }
 
 .ticket {

@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="en" data-palette="obsidian">
+<html lang="en" data-palette="ember">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script src="https://kit.fontawesome.com/329a8fa17a.js" crossorigin="anonymous"></script>
     <meta name="description" content="PageCraft lets small businesses build and publish a one-page website from a ready template." />
-    <meta name="theme-color" content="#08080A" />
+    <meta name="theme-color" content="#0E0D0C" />
     <script>
       (function () {
         var root = document.documentElement;
-        var colors = { obsidian: '#08080A', atelier: '#F6F5F0', cobalt: '#060913', ember: '#0E0D0C' };
-        var palette = 'obsidian';
+        var colors = { ember: '#0E0D0C', harvest: '#FFFAF2' };
+        var palette = 'ember';
         try {
           var saved = localStorage.getItem('pagecraft-palette');
           if (saved && colors[saved]) {
             palette = saved;
-          } else if (localStorage.getItem('pagecraft-theme') === 'light') {
-            palette = 'atelier';
+          } else if (saved === 'atelier' || localStorage.getItem('pagecraft-theme') === 'light') {
+            palette = 'harvest';
           }
         } catch (error) {
-          palette = 'obsidian';
+          palette = 'ember';
         }
         root.dataset.palette = palette;
         var meta = document.querySelector('meta[name="theme-color"]');

@@ -160,47 +160,7 @@
     --lp-blob-alpha: 0.6;
 }
 
-:root[data-palette='harvest'] {
-    --lp-bg: #fffaf2;
-    --lp-bg-rgb: 255, 250, 242;
-    --lp-field: #ffffff;
-    --lp-fg: #1e2d3b;
-    --lp-fg-rgb: 30, 45, 59;
-    --lp-fg-hover: #2f4457;
-    --lp-muted: #4f6a83;
-    --lp-faint: #a7b4c0;
-    --lp-surface: #fff1e0;
-    --lp-surface-2: #fde7b4;
-    --lp-band: #edf5e6;
-    --lp-line: #f1e2cf;
-    --lp-line-strong: #e2c9a8;
-    --lp-accent: #f3722c;
-    --lp-accent-rgb: 243, 114, 44;
-    --lp-accent-soft: #fde3d2;
-    --lp-dark: #1e2d3b;
-    --lp-on-dark: #fffaf2;
-    --lp-on-dark-muted: #b9c6d1;
-    --lp-logo: #1e2d3b;
-    --lp-logo-inverted: #f9c74f;
-    --lp-auth-base: #1e2d3b;
-    --lp-auth-deep: #277da1;
-    --lp-auth-glow: #f8961e;
-    --lp-auth-highlight: #f9c74f;
-    --lp-pro-base: #1e2d3b;
-    --lp-pro-deep: #4d908e;
-    --lp-pro-glow: #f3722c;
-    --lp-pro-highlight: #f9c74f;
-    --lp-pro-text: #fffaf2;
-    --lp-pro-muted: #b9c6d1;
-    --lp-pro-accent: #f9c74f;
-    --lp-pro-button-text: #1e2d3b;
-    --lp-blob-1: #f94144;
-    --lp-blob-2: #f8961e;
-    --lp-blob-3: #f9c74f;
-    --lp-blob-4: #90be6d;
-    --lp-blob-5: #43aa8b;
-    --lp-blob-alpha: 0.38;
-}
+/* Harvest now lives in src/theme/palettes.css as the light site theme. */
 
 :root[data-palette='graphite'] {
     --lp-bg: #f8f9fa;

@@ -1,205 +1,17 @@
 /*
- * Site palettes. Every palette defines the full --lp-* token set, because the
- * account page, the template gallery, the editor chrome and the auth panel all
- * read the same tokens. The no-flash script in index.html sets data-palette on
- * <html> before the first paint; theme.js changes it afterwards.
+ * Site palettes: Graphite Ember (dark, default) and Harvest (light).
+ * Every palette defines the full --lp-* token set, because the account page,
+ * the template gallery, the editor chrome and the auth panel all read the
+ * same tokens. The no-flash script in index.html sets data-palette on <html>
+ * before the first paint; theme.js changes it afterwards.
  *
  * Tokens added for the new landing:
- *   --lp-accent-2   second accent (status sparks, "changes not live")
- *   --lp-surface-3  third surface step
- *   --lp-glow-*     colours for the WebGL light in the hero
- *   --lp-grain-*    film grain strength, and whether to invert it on paper
+ *   --lp-accent-ink  accent for text and focus rings (dark enough on light paper)
+ *   --lp-accent-2    second accent (status sparks, "changes not live")
+ *   --lp-surface-3   third surface step
+ *   --lp-glow-*      colours for the WebGL light in the hero
+ *   --lp-grain-*     film grain strength, and whether to invert it on paper
  */
-
-:root {
-    --lp-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-}
-
-:root[data-palette='obsidian'] {
-    color-scheme: dark;
-    --lp-bg: #08080a;
-    --lp-bg-rgb: 8, 8, 10;
-    --lp-field: #141419;
-    --lp-fg: #ededef;
-    --lp-fg-rgb: 237, 237, 239;
-    --lp-fg-hover: #ffffff;
-    --lp-muted: #9a9aa3;
-    --lp-faint: #5e5e66;
-    --lp-surface: #111115;
-    --lp-surface-2: #18181d;
-    --lp-surface-3: #202026;
-    --lp-band: #0c0c0f;
-    --lp-line: #1f1f25;
-    --lp-line-strong: #2e2e36;
-    --lp-accent: #4dffa0;
-    --lp-accent-rgb: 77, 255, 160;
-    --lp-accent-soft: #0f2a1c;
-    --lp-accent-2: #ffc857;
-    --lp-accent-2-rgb: 255, 200, 87;
-    --lp-on-accent: #04140b;
-    --lp-heading: #f5f5f7;
-    --lp-dark: #0f0f13;
-    --lp-on-dark: #ededef;
-    --lp-on-dark-muted: #9a9aa3;
-    --lp-logo: #ededef;
-    --lp-logo-inverted: #4dffa0;
-    --lp-auth-base: #0b0b0e;
-    --lp-auth-deep: #0c3b26;
-    --lp-auth-glow: #1faf6b;
-    --lp-auth-highlight: #4dffa0;
-    --lp-pro-base: #0b0b0e;
-    --lp-pro-deep: #0c3b26;
-    --lp-pro-glow: #1faf6b;
-    --lp-pro-highlight: #8dffc4;
-    --lp-pro-text: #ededef;
-    --lp-pro-muted: #9a9aa3;
-    --lp-pro-accent: #4dffa0;
-    --lp-pro-button-text: #04140b;
-    --lp-shadow-rgb: 0, 0, 0;
-    --lp-success-bg: #0e2e1f;
-    --lp-success-fg: #7df2b5;
-    --lp-error-bg: #3a1418;
-    --lp-error-fg: #ffb3b8;
-    --lp-live: #4dffa0;
-    --lp-danger: #ff6b6b;
-    --lp-danger-rgb: 255, 107, 107;
-    --lp-blob-1: #0c3b26;
-    --lp-blob-2: #111115;
-    --lp-blob-3: #1faf6b;
-    --lp-blob-4: #18181d;
-    --lp-blob-5: #4dffa0;
-    --lp-blob-alpha: 0.5;
-    --lp-glow-deep: #07241a;
-    --lp-glow-mid: #0e6b43;
-    --lp-glow-high: #4dffa0;
-    --lp-glow-strength: 1;
-    --lp-grain-opacity: 0.075;
-    --lp-grain-invert: 0;
-}
-
-:root[data-palette='atelier'] {
-    color-scheme: light;
-    --lp-bg: #f6f5f0;
-    --lp-bg-rgb: 246, 245, 240;
-    --lp-field: #ffffff;
-    --lp-fg: #111113;
-    --lp-fg-rgb: 17, 17, 19;
-    --lp-fg-hover: #2a2a2e;
-    --lp-muted: #5a5a60;
-    --lp-faint: #9c9a94;
-    --lp-surface: #ffffff;
-    --lp-surface-2: #eeece5;
-    --lp-surface-3: #e6e3da;
-    --lp-band: #efede6;
-    --lp-line: #e2dfd6;
-    --lp-line-strong: #cfcbc0;
-    --lp-accent: #1d4ed8;
-    --lp-accent-rgb: 29, 78, 216;
-    --lp-accent-soft: #dce4fa;
-    --lp-accent-2: #d94e28;
-    --lp-accent-2-rgb: 217, 78, 40;
-    --lp-on-accent: #ffffff;
-    --lp-heading: #111113;
-    --lp-dark: #111113;
-    --lp-on-dark: #f6f5f0;
-    --lp-on-dark-muted: #a9a79f;
-    --lp-logo: #111113;
-    --lp-logo-inverted: #f6f5f0;
-    --lp-auth-base: #111113;
-    --lp-auth-deep: #1b2b66;
-    --lp-auth-glow: #1d4ed8;
-    --lp-auth-highlight: #f0a58c;
-    --lp-pro-base: #111113;
-    --lp-pro-deep: #1b2b66;
-    --lp-pro-glow: #1d4ed8;
-    --lp-pro-highlight: #8fb0ff;
-    --lp-pro-text: #f6f5f0;
-    --lp-pro-muted: #a9a79f;
-    --lp-pro-accent: #8fb0ff;
-    --lp-pro-button-text: #111113;
-    --lp-shadow-rgb: 17, 17, 19;
-    --lp-success-bg: #e3f1e8;
-    --lp-success-fg: #1d6646;
-    --lp-error-bg: #fbeae5;
-    --lp-error-fg: #a3301f;
-    --lp-live: #2f9e6e;
-    --lp-danger: #c0392b;
-    --lp-danger-rgb: 192, 57, 43;
-    --lp-blob-1: #dce4fa;
-    --lp-blob-2: #eeece5;
-    --lp-blob-3: #f3d3c7;
-    --lp-blob-4: #ffffff;
-    --lp-blob-5: #cfcbc0;
-    --lp-blob-alpha: 0.4;
-    --lp-glow-deep: #ebe7dc;
-    --lp-glow-mid: #d6def6;
-    --lp-glow-high: #f2c6b6;
-    --lp-glow-strength: 0.7;
-    --lp-grain-opacity: 0.055;
-    --lp-grain-invert: 1;
-}
-
-:root[data-palette='cobalt'] {
-    color-scheme: dark;
-    --lp-bg: #060913;
-    --lp-bg-rgb: 6, 9, 19;
-    --lp-field: #0f1629;
-    --lp-fg: #e6ecf7;
-    --lp-fg-rgb: 230, 236, 247;
-    --lp-fg-hover: #ffffff;
-    --lp-muted: #8d9ab5;
-    --lp-faint: #4f5b78;
-    --lp-surface: #0d1324;
-    --lp-surface-2: #131b31;
-    --lp-surface-3: #1a243f;
-    --lp-band: #090e1c;
-    --lp-line: #18213a;
-    --lp-line-strong: #24304f;
-    --lp-accent: #00d4ff;
-    --lp-accent-rgb: 0, 212, 255;
-    --lp-accent-soft: #062b3d;
-    --lp-accent-2: #ffb547;
-    --lp-accent-2-rgb: 255, 181, 71;
-    --lp-on-accent: #021019;
-    --lp-heading: #f0f4fb;
-    --lp-dark: #0a1020;
-    --lp-on-dark: #e6ecf7;
-    --lp-on-dark-muted: #8d9ab5;
-    --lp-logo: #e6ecf7;
-    --lp-logo-inverted: #00d4ff;
-    --lp-auth-base: #070b17;
-    --lp-auth-deep: #06263f;
-    --lp-auth-glow: #0b7fb0;
-    --lp-auth-highlight: #00d4ff;
-    --lp-pro-base: #070b17;
-    --lp-pro-deep: #06263f;
-    --lp-pro-glow: #0b7fb0;
-    --lp-pro-highlight: #7fe8ff;
-    --lp-pro-text: #e6ecf7;
-    --lp-pro-muted: #8d9ab5;
-    --lp-pro-accent: #00d4ff;
-    --lp-pro-button-text: #021019;
-    --lp-shadow-rgb: 0, 0, 0;
-    --lp-success-bg: #0b2a24;
-    --lp-success-fg: #7ee2c3;
-    --lp-error-bg: #3a1420;
-    --lp-error-fg: #ffb4c0;
-    --lp-live: #00d4ff;
-    --lp-danger: #ff6b81;
-    --lp-danger-rgb: 255, 107, 129;
-    --lp-blob-1: #06263f;
-    --lp-blob-2: #0d1324;
-    --lp-blob-3: #0b7fb0;
-    --lp-blob-4: #131b31;
-    --lp-blob-5: #00d4ff;
-    --lp-blob-alpha: 0.5;
-    --lp-glow-deep: #061a30;
-    --lp-glow-mid: #0a5a86;
-    --lp-glow-high: #00d4ff;
-    --lp-glow-strength: 1;
-    --lp-grain-opacity: 0.075;
-    --lp-grain-invert: 0;
-}
 
 :root[data-palette='ember'] {
     color-scheme: dark;
@@ -219,6 +31,7 @@
     --lp-line-strong: #36312e;
     --lp-accent: #ff7a3d;
     --lp-accent-rgb: 255, 122, 61;
+    --lp-accent-ink: #ff7a3d;
     --lp-accent-soft: #3a1c0e;
     --lp-accent-2: #ffd166;
     --lp-accent-2-rgb: 255, 209, 102;
@@ -263,7 +76,77 @@
     --lp-grain-invert: 0;
 }
 
-/* Palette change: the new palette grows as a circle from the click point. */
+/*
+ * Harvest: the warm light counterpart of Graphite Ember. Cream paper and the
+ * Harvest orange, with warm graphite ink instead of navy so both modes read as
+ * one family. The orange is too light for small text on cream (about 2.8:1),
+ * so text and focus rings use --lp-accent-ink (about 5:1), and buttons put
+ * dark ink on the orange (about 6:1), the same way Graphite Ember does.
+ */
+:root[data-palette='harvest'] {
+    color-scheme: light;
+    --lp-bg: #fffaf2;
+    --lp-bg-rgb: 255, 250, 242;
+    --lp-field: #ffffff;
+    --lp-fg: #1c1714;
+    --lp-fg-rgb: 28, 23, 20;
+    --lp-fg-hover: #3a302a;
+    --lp-muted: #6b5d52;
+    --lp-faint: #b3a596;
+    --lp-surface: #ffffff;
+    --lp-surface-2: #fff1e0;
+    --lp-surface-3: #fde7c8;
+    --lp-band: #fff4e6;
+    --lp-line: #f1e2cf;
+    --lp-line-strong: #e2c9a8;
+    --lp-accent: #f3722c;
+    --lp-accent-rgb: 243, 114, 44;
+    --lp-accent-ink: #b5491a;
+    --lp-accent-soft: #fde3d2;
+    --lp-accent-2: #f9a826;
+    --lp-accent-2-rgb: 249, 168, 38;
+    --lp-on-accent: #1c1714;
+    --lp-heading: #1c1714;
+    --lp-dark: #1c1714;
+    --lp-on-dark: #fffaf2;
+    --lp-on-dark-muted: #c2b4a6;
+    --lp-logo: #1c1714;
+    --lp-logo-inverted: #f3722c;
+    --lp-auth-base: #1c1714;
+    --lp-auth-deep: #5a2a12;
+    --lp-auth-glow: #f3722c;
+    --lp-auth-highlight: #f9c74f;
+    --lp-pro-base: #1c1714;
+    --lp-pro-deep: #5a2a12;
+    --lp-pro-glow: #f3722c;
+    --lp-pro-highlight: #f9c74f;
+    --lp-pro-text: #fffaf2;
+    --lp-pro-muted: #c2b4a6;
+    --lp-pro-accent: #f9a826;
+    --lp-pro-button-text: #1c1714;
+    --lp-shadow-rgb: 60, 40, 24;
+    --lp-success-bg: #e8f2e1;
+    --lp-success-fg: #2f6b3a;
+    --lp-error-bg: #fbe5dc;
+    --lp-error-fg: #a3301f;
+    --lp-live: #f3722c;
+    --lp-danger: #c0392b;
+    --lp-danger-rgb: 192, 57, 43;
+    --lp-blob-1: #f94144;
+    --lp-blob-2: #f8961e;
+    --lp-blob-3: #f9c74f;
+    --lp-blob-4: #90be6d;
+    --lp-blob-5: #43aa8b;
+    --lp-blob-alpha: 0.38;
+    --lp-glow-deep: #fdebd6;
+    --lp-glow-mid: #fbc899;
+    --lp-glow-high: #f3722c;
+    --lp-glow-strength: 0.75;
+    --lp-grain-opacity: 0.06;
+    --lp-grain-invert: 1;
+}
+
+/* Theme change: the new palette grows as a circle from the click point. */
 :root[data-vt='palette']::view-transition-old(root),
 :root[data-vt='palette']::view-transition-new(root) {
     animation: none;
