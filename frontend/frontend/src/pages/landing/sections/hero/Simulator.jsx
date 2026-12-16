@@ -1,7 +1,7 @@
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, motion, stagger, useAnimate } from 'motion/react';
 import { ArrowUpRight, Check, Lock } from 'lucide-react';
-import { usePalette } from '@app/theme/useTheme';
+import { usePalette } from '../../../../theme/useTheme';
 import DemoPage from './DemoPage';
 import { DEMOS } from './demoData';
 import CropMarks from '../../components/CropMarks';

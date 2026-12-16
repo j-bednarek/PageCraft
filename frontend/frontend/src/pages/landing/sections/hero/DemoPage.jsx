@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { readableOn } from '@app/pages/templates/themeOptions';
+import { readableOn } from '../../../templates/themeOptions';
 import { FONT_STACKS } from './demoData';
 import styles from './DemoPage.module.css';
 

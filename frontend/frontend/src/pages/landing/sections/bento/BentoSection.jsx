@@ -1,4 +1,4 @@
-import { usePalette } from '@app/theme/useTheme';
+import { usePalette } from '../../../../theme/useTheme';
 import RevealText from '../../components/RevealText';
 import useMediaQuery, { COMPACT } from '../../lib/useMediaQuery';
 import AccountTile from './AccountTile';

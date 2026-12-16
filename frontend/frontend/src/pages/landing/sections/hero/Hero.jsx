@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
-import DepthField from '@app/pages/landing/components/DepthField';
-import { heroImages } from '@app/pages/landing/data';
+import DepthField from '../../components/DepthField';
+import { heroImages } from '../../data';
 import HeroLight from './HeroLight';
 import Simulator from './Simulator';
 import RevealText from '../../components/RevealText';

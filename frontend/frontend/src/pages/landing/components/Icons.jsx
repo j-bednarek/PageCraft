@@ -20,22 +20,6 @@ export function CheckIcon({ size = 16 }) {
     return <Icon size={size} strokeWidth={2.2}><path d="M5 12.5l4.5 4.5L19 7.5" /></Icon>;
 }
 
-export function ArrowIcon({ size = 16 }) {
-    return <Icon size={size}><path d="M5 12h14M13 6l6 6-6 6" /></Icon>;
-}
-
-export function LockIcon({ size = 12 }) {
-    return <Icon size={size}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>;
-}
-
-export function CursorIcon({ size = 22 }) {
-    return (
-        <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 3l13 8-6 1.5L9 19z" fill="#16212f" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round" />
-        </svg>
-    );
-}
-
 export function CloseIcon({ size = 18 }) {
     return <Icon size={size}><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 }

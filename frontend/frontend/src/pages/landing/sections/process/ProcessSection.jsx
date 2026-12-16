@@ -1,8 +1,8 @@
 import { useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
-import { processSteps } from '@app/pages/landing/data';
-import { usePalette } from '@app/theme/useTheme';
+import { processSteps } from '../../data';
+import { usePalette } from '../../../../theme/useTheme';
 import RevealText from '../../components/RevealText';
 import useScrollTo from '../../lib/useScrollTo';
 import useMediaQuery, { WIDE } from '../../lib/useMediaQuery';

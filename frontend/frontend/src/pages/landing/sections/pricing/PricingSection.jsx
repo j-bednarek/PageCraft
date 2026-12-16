@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { plans } from '@app/pages/landing/data';
+import { plans } from '../../data';
 import RevealText from '../../components/RevealText';
 import MagneticButton from '../../components/MagneticButton';
 import { trackPointer } from '../../lib/motion';

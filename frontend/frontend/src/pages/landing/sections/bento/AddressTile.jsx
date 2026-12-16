@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import api from '@app/api/client';
-import { useAuth } from '@app/context/AuthContext';
+import api from '../../../../api/client';
+import { useAuth } from '../../../../context/AuthContext';
 import Tile, { TileHead } from './Tile';
 import { SITE_DOMAIN, slugProblem, tidySlug } from '../../lib/slug';
 import styles from './Bento.module.css';

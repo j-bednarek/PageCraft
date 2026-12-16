@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useInView } from 'motion/react';
-import { useAuth } from '@app/context/AuthContext';
-import { AnimatedLogo } from '@app/pages/landing/components/Logo';
+import { useAuth } from '../../../context/AuthContext';
+import { AnimatedLogo } from './Logo';
 import useScrollTo from '../lib/useScrollTo';
 import styles from './Footer.module.css';
 

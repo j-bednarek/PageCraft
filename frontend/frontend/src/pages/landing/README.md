@@ -1,9 +1,7 @@
-# PageCraft: landing „Tactile Digital Studio” (eksperyment)
+# PageCraft: landing „Tactile Digital Studio”
 
-Nowy landing PageCraft z gałęzi `experiment/landing-awwwards`. Kod źródłowy leży w tym folderze,
-a aplikacja z `frontend/frontend` wczytuje go przez alias Vite `@landing2`. Dzięki temu landing
-działa z prawdziwym logowaniem (`AuthPanel`, `AuthContext`), routingiem i systemem motywów,
-a `npm run build` w `frontend/frontend` sprawdza też ten kod.
+Strona główna PageCraft (trasa `/`, gałąź `experiment/landing-awwwards`). Korzysta z prawdziwego
+logowania (`AuthPanel`, `AuthContext`), routingu i wspólnego systemu motywów aplikacji.
 
 ```bash
 cd frontend/frontend
@@ -12,7 +10,10 @@ npm run dev        # landing pod http://localhost:5173/
 npm run build
 ```
 
-Powrót do poprzedniej wersji: `git checkout feature/template-photos`.
+Pliki w `components/`, z których korzystają też inne strony aplikacji: `LandingNav` i `SiteFooter`
+(nawigacja i stopka podstron), `AuthPanel`, `PlanCard` (zakładka planu na koncie), `Logo`,
+`ShaderGlow` i `DepthField`. Nowe komponenty landingu to `Nav`, `Footer`, `MagneticButton`,
+`RevealText` i `CropMarks`; sekcje są w `sections/`.
 
 ## Koncepcja
 
@@ -115,14 +116,3 @@ zrobione tylko na potrzeby dema, a nie kopie szablonów z `/templates`:
 - Klawiatura: zakładki szablonów (tablist), style i palety (radiogroup) oraz wachlarz obsługują
   strzałki. Escape zamyka menu, panel logowania i wybór palety.
 - Statusy publikacji i sprawdzania adresu są ogłaszane przez `aria-live`.
-
-## Ograniczenia
-
-- `Dockerfile` kopiuje tylko `frontend/frontend/`, więc obraz produkcyjny nie zbuduje się
-  z kodem z tego folderu. Jeśli landing zostanie, wystarczy przenieść folder do
-  `frontend/frontend/src/pages/` i zmienić alias `@landing2` w `vite.config.js`.
-- Stary landing (`src/pages/landing/Landing.jsx`) nie jest już podpięty pod `/`, ale został
-  w repozytorium. Jego komponenty `LandingNav`, `SiteFooter`, `AuthPanel`, `PlanCard`, `Logo`
-  i `DepthField` dalej są używane.
-- Motion zwiększa główny pakiet JS. Do rozważenia: `LazyMotion` albo leniwe ładowanie sekcji
-  poniżej Hero.
