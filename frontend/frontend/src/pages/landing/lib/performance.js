@@ -39,19 +39,33 @@ function forcedTier() {
     }
 }
 
+// The GPU name. Firefox already gives it in RENDERER (and has deprecated the
+// debug extension); Chrome and Safari only say "WebKit WebGL" there, so the
+// extension is asked for only in that case.
+function rendererName(gl) {
+    const basic = String(gl.getParameter(gl.RENDERER));
+    if (!/^webkit webgl$/i.test(basic)) {
+        return basic;
+    }
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : basic;
+}
+
 // Asks for a WebGL context that must not fall back to software. A null answer
 // means no WebGL or software only; otherwise the renderer name is checked for
 // the usual software rasterisers (SwiftShader, llvmpipe, Microsoft Basic Render Driver).
+// The 1x1 test canvas is left to the garbage collector: losing its context on
+// purpose (WEBGL_lose_context) makes Firefox log "WebGL context was lost".
 function detectRenderer() {
     try {
         const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
         const gl = canvas.getContext('webgl', { failIfMajorPerformanceCaveat: true });
         if (!gl) {
             return { hardware: false, reason: 'no hardware WebGL' };
         }
-        const info = gl.getExtension('WEBGL_debug_renderer_info');
-        const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        const renderer = rendererName(gl);
         return SOFTWARE_RENDERER.test(renderer)
             ? { hardware: false, reason: `software renderer: ${renderer}` }
             : { hardware: true, reason: `gpu: ${renderer}` };
