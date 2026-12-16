@@ -135,7 +135,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
 
     return createPortal(
         <div
-            className={closing ? 'lp lp-auth is-closing' : 'lp lp-auth'}
+            className={closing ? 'lp-shell lp-auth is-closing' : 'lp-shell lp-auth'}
             data-lenis-prevent
             onPointerDown={(event) => {
                 if (event.target === event.currentTarget) {

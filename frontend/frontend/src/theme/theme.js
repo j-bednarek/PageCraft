@@ -1,9 +1,9 @@
-export const THEME_KEY = 'pagecraft-theme';
-export const PALETTE_KEY = 'pagecraft-palette';
-
 // Two site themes. The colours live in palettes.css; `bg` here only feeds
-// the <meta name="theme-color"> tag (the no-flash script in index.html has
-// the same two values).
+// the <meta name="theme-color"> tag.
+//
+// Every visit starts in the dark theme: <html data-palette="ember"> is set in
+// index.html. The switch in the navigation changes the theme for the rest of
+// the visit; nothing is stored, and the system setting is not read.
 export const PALETTES = [
     { id: 'ember', name: 'Graphite Ember', scheme: 'dark', bg: '#0E0D0C' },
     { id: 'harvest', name: 'Harvest', scheme: 'light', bg: '#FFFAF2' },
@@ -15,14 +15,6 @@ export const DEFAULT_PALETTE = DARK_PALETTE;
 
 export function paletteById(id) {
     return PALETTES.find((palette) => palette.id === id) ?? null;
-}
-
-function write(key, value) {
-    try {
-        localStorage.setItem(key, value);
-    } catch {
-        // Private mode or blocked storage: the choice simply is not remembered.
-    }
 }
 
 export function currentPalette() {
@@ -78,12 +70,8 @@ function skipReveal() {
     return window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches;
 }
 
-export function applyPalette(id, { persist = true, origin = null } = {}) {
+export function applyPalette(id, { origin = null } = {}) {
     const palette = paletteById(id) ?? paletteById(DEFAULT_PALETTE);
-    if (persist) {
-        write(PALETTE_KEY, palette.id);
-        write(THEME_KEY, palette.scheme);
-    }
     if (palette.id === currentPalette()) {
         return;
     }

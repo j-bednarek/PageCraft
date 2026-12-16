@@ -3,7 +3,8 @@ import { AnimatePresence, m, stagger, useAnimate } from 'motion/react';
 import { ArrowUpRight, Check, Lock } from 'lucide-react';
 import { usePalette } from '../../../../theme/useTheme';
 import DemoPage from './DemoPage';
-import { DEMOS } from './demoData';
+import { DEMOS, styleIndex } from './demoData';
+import { loadDemoFonts } from './demoFonts';
 import CropMarks from '../../components/CropMarks';
 import useMediaQuery, { FINE_POINTER } from '../../lib/useMediaQuery';
 import useIndicator from '../../lib/useIndicator';
@@ -23,11 +24,15 @@ const STEP_MS = [0, 480, 980];
 const PUBLISH_MS = 1500;
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
+// `style` stays null until a preset is picked: until then the page follows
+// the landing theme (see styleIndex). `warm` lets the other examples load
+// their photos once the hero has appeared.
 function createState() {
     return {
         active: 0,
         switched: false,
-        pages: DEMOS.map((demo) => ({ style: 0, name: demo.name, phase: 'draft', liveSlug: null })),
+        warm: false,
+        pages: DEMOS.map((demo) => ({ style: null, name: demo.name, phase: 'draft', liveSlug: null })),
     };
 }
 
@@ -43,7 +48,9 @@ function reducer(state, action) {
 
     switch (action.type) {
         case 'select':
-            return action.index === state.active ? state : { ...state, active: action.index, switched: true };
+            return action.index === state.active ? state : { ...state, active: action.index, switched: true, warm: true };
+        case 'warm':
+            return state.warm ? state : { ...state, warm: true };
         case 'style':
             return { ...state, pages: update(state.active, { style: action.index, phase: afterEdit(page.phase) }) };
         case 'rename':
@@ -75,8 +82,25 @@ export default function Simulator({ onUseTemplate }) {
 
     const demo = DEMOS[state.active];
     const page = state.pages[state.active];
-    const style = demo.styles[page.style];
     const mode = theme === 'dark' ? 'dark' : 'light';
+    const current = styleIndex(demo, page.style, mode);
+    const style = demo.styles[current];
+    // Fonts of the presets on show, one per example (the landing already has
+    // some of them). The key is a string, so the effect runs only when it changes.
+    const fontKey = DEMOS.map((item, index) => {
+        const shown = item.styles[styleIndex(item, state.pages[index].style, mode)].theme;
+        return `${shown.headingFont}|${shown.font}`;
+    }).join(',');
+
+    useEffect(() => {
+        loadDemoFonts(fontKey.split(','));
+    }, [fontKey]);
+
+    // Photos of the other examples load a moment after the hero has appeared.
+    useEffect(() => {
+        const timer = setTimeout(() => dispatch({ type: 'warm' }), 2500);
+        return () => clearTimeout(timer);
+    }, []);
     const publishing = page.phase === 'publishing';
     const published = page.liveSlug !== null;
     const draftSlug = slugify(page.name);
@@ -196,8 +220,8 @@ export default function Simulator({ onUseTemplate }) {
                                     <DemoPage
                                         key={item.key}
                                         demo={item}
-                                        style={item.styles[itemPage.style]}
-                                        mode={mode}
+                                        theme={item.styles[styleIndex(item, itemPage.style, mode)].theme}
+                                        loadImages={index === state.active || state.warm}
                                         name={itemPage.name}
                                         active={index === state.active}
                                         editing={itemPage.phase === 'draft' || itemPage.phase === 'dirty'}
@@ -225,7 +249,7 @@ export default function Simulator({ onUseTemplate }) {
                         <div className={styles.controls}>
                             <div className={styles.presets} role="radiogroup" aria-label="Style">
                                 {demo.styles.map((item, index) => {
-                                    const checked = index === page.style;
+                                    const checked = index === current;
                                     return (
                                         <button
                                             key={item.name}
@@ -240,7 +264,7 @@ export default function Simulator({ onUseTemplate }) {
                                             tabIndex={checked ? 0 : -1}
                                             disabled={publishing}
                                             className={styles.swatch}
-                                            style={{ '--swatch-bg': item[mode].bg, '--swatch-accent': item[mode].accent }}
+                                            style={{ '--swatch-bg': item.theme.backgroundColor, '--swatch-accent': item.theme.primaryColor }}
                                             onClick={() => dispatch({ type: 'style', index })}
                                             onKeyDown={(event) => onStyleKey(event, index)}
                                         />

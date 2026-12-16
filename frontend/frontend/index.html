@@ -7,28 +7,6 @@
     <script src="https://kit.fontawesome.com/329a8fa17a.js" crossorigin="anonymous" defer></script>
     <meta name="description" content="PageCraft lets small businesses build and publish a one-page website from a ready template." />
     <meta name="theme-color" content="#0E0D0C" />
-    <script>
-      (function () {
-        var root = document.documentElement;
-        var colors = { ember: '#0E0D0C', harvest: '#FFFAF2' };
-        var palette = 'ember';
-        try {
-          var saved = localStorage.getItem('pagecraft-palette');
-          if (saved && colors[saved]) {
-            palette = saved;
-          } else if (saved === 'atelier' || localStorage.getItem('pagecraft-theme') === 'light') {
-            palette = 'harvest';
-          }
-        } catch (error) {
-          palette = 'ember';
-        }
-        root.dataset.palette = palette;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) {
-          meta.setAttribute('content', colors[palette]);
-        }
-      })();
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Serif&family=JetBrains+Mono:wght@400..600&family=Onest:wght@400..700&display=swap" />

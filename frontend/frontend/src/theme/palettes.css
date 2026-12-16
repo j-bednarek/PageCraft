@@ -9,7 +9,8 @@
  *   --lp-accent-ink  accent for text and focus rings (dark enough on light paper)
  *   --lp-accent-2    second accent (status sparks, "changes not live")
  *   --lp-surface-3   third surface step
- *   --lp-glow-*      colours for the WebGL light in the hero
+ *   --lp-glow-*      the WebGL light in the hero: colours, strength, marbled veins,
+ *                    and the size and brightness of the pool under the pointer
  *   --lp-grain-*     film grain strength, and whether to invert it on paper
  */
 
@@ -57,6 +58,8 @@
     --lp-glow-high: #ff7a3d;
     --lp-glow-strength: 1;
     --lp-glow-veins: 0;
+    --lp-glow-size: 1;
+    --lp-glow-focus: 1;
     --lp-grain-opacity: 0.075;
     --lp-grain-invert: 0;
 }
@@ -112,6 +115,10 @@
     --lp-glow-high: #e8692c;
     --lp-glow-strength: 0.85;
     --lp-glow-veins: 0.5;
+    /* On paper a wide pool reads as a smudge: a smaller, brighter one keeps
+       the light under the pointer. */
+    --lp-glow-size: 0.55;
+    --lp-glow-focus: 1.45;
     --lp-grain-opacity: 0.06;
     --lp-grain-invert: 1;
 }

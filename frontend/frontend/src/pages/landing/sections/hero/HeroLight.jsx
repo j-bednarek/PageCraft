@@ -19,6 +19,8 @@ uniform vec2 pointer;
 uniform float fade;
 uniform float strength;
 uniform float veinAmount;
+uniform float size;
+uniform float focus;
 uniform vec3 base;
 uniform vec3 deep;
 uniform vec3 mid;
@@ -58,14 +60,19 @@ void main() {
     vec2 q = vec2(fbm(p * 1.4 + vec2(0.0, t)), fbm(p * 1.4 + vec2(5.2, -t)));
     float n = fbm(p * 2.0 + q * 2.2 + vec2(t * 0.6, -t * 0.4));
 
-    float d = length((p - m) * vec2(0.9, 1.1)) + (n - 0.5) * 0.45;
-    float pool = exp(-d * d * 2.6);
+    // size shrinks the pool around the pointer (its noisy edge shrinks with it),
+    // focus makes its centre brighter. Both are 1 on the dark theme.
+    float d = (length((p - m) * vec2(0.9, 1.1)) + (n - 0.5) * 0.45 * size) / size;
+    float pool = exp(-d * d * 2.6) * focus;
     float ambient = (1.0 - smoothstep(0.0, 1.35, length(p - vec2(aspect * 0.92, 1.1)))) * 0.55;
-    float light = clamp(pool * 0.95 + ambient * n * 1.2, 0.0, 1.0) * strength * fade;
+    // strength dims the wide ambient light, not the pool under the pointer, and
+    // focus also deepens the colour at the pool's centre. With both at 1 (the
+    // dark theme) this is the plain formula.
+    float light = clamp(pool * 0.95 + ambient * n * 1.2 * strength, 0.0, 1.0) * fade;
 
     vec3 color = mix(base, deep, smoothstep(0.02, 0.38, light));
     color = mix(color, mid, smoothstep(0.32, 0.8, light));
-    color = mix(color, high, smoothstep(0.78, 1.05, light) * 0.5);
+    color = mix(color, high, smoothstep(0.78, 1.05, light) * 0.5 * focus);
 
     // On light paper the pool alone reads like a soft shadow, so the noise that
     // is already computed is drawn into it as marbled veins. Dark palettes set
@@ -88,9 +95,9 @@ function parseHex(value, fallback) {
     return [((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255];
 }
 
-// Colours come from the palette's --lp-glow-* tokens. A palette without them
-// (for example an old one picked in the dev switcher) gets a light mixed from
-// its own background and accent, so the glow always matches the theme.
+// Colours, strength and the size of the pool under the pointer come from the
+// palette's --lp-glow-* tokens (palettes.css). Missing colours are mixed from
+// the palette's background and accent.
 function readPalette() {
     const css = getComputedStyle(document.documentElement);
     const read = (name) => css.getPropertyValue(name);
@@ -104,6 +111,8 @@ function readPalette() {
         high: parseHex(read('--lp-glow-high'), accent),
         strength: parseFloat(read('--lp-glow-strength')) || 1,
         veins: parseFloat(read('--lp-glow-veins')) || 0,
+        size: parseFloat(read('--lp-glow-size')) || 1,
+        focus: parseFloat(read('--lp-glow-focus')) || 1,
     };
 }
 
@@ -151,7 +160,7 @@ export default function HeroLight() {
         gl.enableVertexAttribArray(position);
         gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
         const uniform = Object.fromEntries(
-            ['resolution', 'time', 'pointer', 'fade', 'strength', 'veinAmount', 'base', 'deep', 'mid', 'high'].map((name) => [name, gl.getUniformLocation(program, name)]),
+            ['resolution', 'time', 'pointer', 'fade', 'strength', 'veinAmount', 'size', 'focus', 'base', 'deep', 'mid', 'high'].map((name) => [name, gl.getUniformLocation(program, name)]),
         );
 
         const pointer = { ...REST };
@@ -171,6 +180,8 @@ export default function HeroLight() {
             gl.uniform3fv(uniform.high, palette.high);
             gl.uniform1f(uniform.strength, palette.strength);
             gl.uniform1f(uniform.veinAmount, palette.veins);
+            gl.uniform1f(uniform.size, palette.size);
+            gl.uniform1f(uniform.focus, palette.focus);
         }
 
         function render() {

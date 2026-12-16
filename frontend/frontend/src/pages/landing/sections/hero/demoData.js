@@ -1,144 +1,91 @@
-// Example pages made only for the hero demo. They are not copies of the real
-// templates: the art is drawn in CSS and the fonts are the ones the landing
-// already loads, so the demo downloads nothing extra. Every style has a light
-// and a dark version that follows the landing's theme.
-//
-// `editorKey` is the real template closest to each example; the ticket after
-// publishing opens the editor with it (/editor/new/:templateKey).
+import { templateImage } from '../../../templates/assets';
 
-export const FONT_STACKS = {
-    serif: "'Instrument Serif', Georgia, serif",
-    grotesk: "'Bricolage Grotesque', 'Onest', system-ui, sans-serif",
-    mono: "'JetBrains Mono', ui-monospace, monospace",
-};
+// The hero demo shows three of PageCraft's real templates, trimmed to what
+// fits in the demo window. Texts, colours, fonts and corner styles come from
+// their definitions (src/pages/templates/*/definition.js); each example has
+// three of its presets. `darkStyle` is the preset shown first while the
+// landing is in its dark theme, so the demo matches the page around it.
+//
+// `editorKey` opens the same template in the editor (/editor/new/:templateKey).
 
 export const DEMOS = [
-    {
-        key: 'bakery',
-        label: 'Bakery',
-        editorKey: 'bistro',
-        name: 'Piekarnia Zakwas',
-        styles: [
-            {
-                name: 'Rye',
-                heading: 'serif',
-                radius: 1,
-                light: { bg: '#f7efe3', ink: '#2a1d14', accent: '#b4532a', soft: '#ead9c3' },
-                dark: { bg: '#1b1410', ink: '#f3e6d6', accent: '#e8925a', soft: '#2e231b' },
-            },
-            {
-                name: 'Oven',
-                heading: 'grotesk',
-                radius: 0.4,
-                light: { bg: '#fdf6ee', ink: '#1f1a17', accent: '#d2452a', soft: '#f6dccd' },
-                dark: { bg: '#141110', ink: '#f6eee6', accent: '#ff6b3d', soft: '#2a1d17' },
-            },
-            {
-                name: 'Market',
-                heading: 'mono',
-                radius: 1.6,
-                light: { bg: '#eef1e6', ink: '#1e2419', accent: '#4f6b2c', soft: '#dde4cf' },
-                dark: { bg: '#11150e', ink: '#e7eedb', accent: '#a7c66d', soft: '#1f2718' },
-            },
-        ],
-        content: {
-            links: ['Pieczywo', 'Godziny', 'Kontakt'],
-            tagline: 'Chleb na zakwasie, pieczony co rano',
-            button: 'Zamów na jutro',
-            menuHeading: 'Dziś w piecu',
-            menu: [
-                ['Żytni razowy', '14 zł'],
-                ['Pszenny z ziołami', '16 zł'],
-                ['Bułki maślane', '3 zł'],
-                ['Drożdżówka z serem', '7 zł'],
-            ],
-            hours: 'Pon–sob 7:00–15:00',
-            address: 'ul. Wschodnia 12, Łódź',
-        },
-    },
     {
         key: 'portfolio',
         label: 'Portfolio',
         editorKey: 'portfolio_minimal',
-        name: 'Ola Nowicka',
+        name: 'Julia Kowalska',
+        darkStyle: 2,
         styles: [
-            {
-                name: 'Ink',
-                heading: 'grotesk',
-                radius: 0.6,
-                light: { bg: '#f4f2ee', ink: '#151515', accent: '#e2483d', soft: '#e7e3dc' },
-                dark: { bg: '#121212', ink: '#f1efe9', accent: '#ff5a4e', soft: '#232220' },
-            },
-            {
-                name: 'Gallery',
-                heading: 'serif',
-                radius: 1.2,
-                light: { bg: '#f6f4fb', ink: '#1d1b2e', accent: '#4a3ec4', soft: '#e6e2f5' },
-                dark: { bg: '#0f0e1a', ink: '#ecebf8', accent: '#9d93ff', soft: '#1f1c33' },
-            },
-            {
-                name: 'Sketch',
-                heading: 'mono',
-                radius: 0,
-                light: { bg: '#fffdf5', ink: '#1f1f1f', accent: '#1f7a6d', soft: '#efeadb' },
-                dark: { bg: '#101413', ink: '#e8efec', accent: '#5fd0bd', soft: '#1c2321' },
-            },
+            { name: 'Paper and copper', theme: { primaryColor: '#b15f2c', backgroundColor: '#f3f2ee', textColor: '#16212f', font: 'Onest', headingFont: 'Instrument Serif', radius: 'soft' } },
+            { name: 'Monochrome', theme: { primaryColor: '#2b2b2b', backgroundColor: '#ffffff', textColor: '#111111', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
+            { name: 'Midnight ink', theme: { primaryColor: '#8fb3ff', backgroundColor: '#0f1420', textColor: '#e6e9f0', font: 'Onest', headingFont: 'Space Grotesk', radius: 'soft' } },
         ],
         content: {
-            links: ['Prace', 'O mnie', 'Kontakt'],
-            role: 'Ilustratorka, Łódź',
-            intro: 'Rysuję okładki, plakaty i etykiety dla małych marek.',
-            button: 'Zobacz prace',
-            worksHeading: 'Ostatnie prace',
-            works: [
-                { title: 'Okładka płyty', art: 'record' },
-                { title: 'Plakat festiwalu', art: 'poster' },
-                { title: 'Etykiety kawy', art: 'labels' },
+            links: ['O mnie', 'Wybrane projekty', 'Porozmawiajmy'],
+            eyebrow: 'Frontend Developer · Łódź',
+            intro: 'Projektuję i buduję szybkie, dostępne strony oraz aplikacje internetowe.',
+            buttons: ['Zobacz projekty', 'Porozmawiajmy'],
+            portrait: templateImage('portfolio_minimal/portrait.webp'),
+            projectsHeading: 'Wybrane projekty',
+            projects: [
+                { title: 'Bistro Pod Lipą', image: '/thumbnails/bistro.webp' },
+                { title: 'Studio Fryzur Lena', image: '/thumbnails/local_business.webp' },
+                { title: 'Anna & Michał', image: '/thumbnails/event_invite.webp' },
             ],
         },
     },
     {
-        key: 'event',
-        label: 'Event',
-        editorKey: 'event_invite',
-        name: 'Koncert w ogrodzie',
+        key: 'bistro',
+        label: 'Bistro',
+        editorKey: 'bistro',
+        name: 'Bistro Pod Lipą',
+        darkStyle: 2,
         styles: [
-            {
-                name: 'Garden',
-                heading: 'serif',
-                radius: 1.2,
-                light: { bg: '#f1f4ec', ink: '#1b2a1e', accent: '#2f7d4f', soft: '#dfe8d6' },
-                dark: { bg: '#0e1610', ink: '#e4efe5', accent: '#62c58b', soft: '#1a281d' },
-            },
-            {
-                name: 'Night',
-                heading: 'grotesk',
-                radius: 0.5,
-                light: { bg: '#fbf2f8', ink: '#2a1230', accent: '#c2187a', soft: '#f2dceb' },
-                dark: { bg: '#140a18', ink: '#f6e8f3', accent: '#ff4fb8', soft: '#28132f' },
-            },
-            {
-                name: 'Gold',
-                heading: 'mono',
-                radius: 0,
-                light: { bg: '#f8f5ee', ink: '#22201b', accent: '#a87b1d', soft: '#ece5d3' },
-                dark: { bg: '#12110d', ink: '#f2ecdd', accent: '#e3b448', soft: '#24211a' },
-            },
+            { name: 'Brick', theme: { primaryColor: '#9c3d2e', backgroundColor: '#fbf7f2', textColor: '#2b211c', font: 'Outfit', headingFont: 'Playfair Display', radius: 'soft' } },
+            { name: 'Olive grove', theme: { primaryColor: '#5b6b2f', backgroundColor: '#f6f3e8', textColor: '#23261b', font: 'Manrope', headingFont: 'Fraunces', radius: 'round' } },
+            { name: 'Evening', theme: { primaryColor: '#e0a458', backgroundColor: '#1c1714', textColor: '#f3e9dc', font: 'Outfit', headingFont: 'DM Serif Display', radius: 'soft' } },
         ],
         content: {
-            links: ['Program', 'Dojazd', 'Zapisy'],
-            eyebrow: 'Lato w parku, wieczór trzeci',
-            day: '14',
-            month: 'czerwca',
-            time: '19:00',
-            place: 'Park Źródliska, Łódź',
-            scheduleHeading: 'Program',
-            schedule: [
-                ['19:00', 'Otwarcie bram'],
-                ['19:30', 'Kwartet smyczkowy'],
-                ['21:00', 'Jazz pod gwiazdami'],
+            links: ['Menu', 'Gdzie jesteśmy'],
+            tagline: 'Kuchnia sezonowa w centrum Łodzi',
+            button: 'Zarezerwuj stolik',
+            image: templateImage('bistro/hero.webp'),
+            aboutHeading: 'Nasza kuchnia',
+            about: 'Gotujemy z produktów od lokalnych dostawców, dlatego karta zmienia się razem z porami roku.',
+        },
+    },
+    {
+        key: 'business',
+        label: 'Local business',
+        editorKey: 'local_business',
+        name: 'Studio Fryzur Lena',
+        darkStyle: 2,
+        styles: [
+            { name: 'Fresh mint', theme: { primaryColor: '#1f6f5c', backgroundColor: '#ffffff', textColor: '#18222d', font: 'Inter', headingFont: 'Outfit', radius: 'soft' } },
+            { name: 'Powder rose', theme: { primaryColor: '#b4566f', backgroundColor: '#fdf7f6', textColor: '#2a1d22', font: 'Manrope', headingFont: 'Fraunces', radius: 'round' } },
+            { name: 'Graphite gold', theme: { primaryColor: '#e2b64a', backgroundColor: '#17191c', textColor: '#eef0f2', font: 'Inter', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
+        ],
+        content: {
+            links: ['Usługi', 'Godziny', 'Kontakt'],
+            phone: '+48 600 123 456',
+            tagline: 'Fryzjer damski i męski · Łódź, Bałuty',
+            intro: 'Strzyżenie, koloryzacja i pielęgnacja włosów w spokojnej atmosferze.',
+            buttons: ['Zadzwoń i umów wizytę', 'Usługi i cennik'],
+            image: templateImage('local_business/hero.webp'),
+            servicesHeading: 'Usługi i cennik',
+            services: [
+                ['Strzyżenie damskie', 'Mycie, strzyżenie i modelowanie', 'od 90 zł'],
+                ['Strzyżenie męskie', 'Maszynka i nożyczki, mycie w cenie', '60 zł'],
             ],
-            button: 'Zapisz się',
         },
     },
 ];
+
+// The preset a page shows: the one picked in the demo, otherwise the first
+// one, or `darkStyle` on the dark landing theme.
+export function styleIndex(demo, picked, mode) {
+    if (picked !== null) {
+        return picked;
+    }
+    return mode === 'dark' ? demo.darkStyle : 0;
+}

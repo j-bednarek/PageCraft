@@ -1,6 +1,6 @@
 import { m } from 'motion/react';
 import { readableOn } from '../../../templates/themeOptions';
-import { FONT_STACKS } from './demoData';
+import { fontStack } from '../../../../assets/shared/fonts';
 import styles from './DemoPage.module.css';
 
 // All three example pages stay mounted and cross-fade. Switching only changes
@@ -18,6 +18,12 @@ const BLOCK = {
     hidden: { opacity: 0, y: 18, transition: { duration: 0.14 } },
     shown: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 240, damping: 24 } },
 };
+
+// Same corner scale as the templates (themeOptions.js).
+const RADIUS = { sharp: 0, soft: 1, round: 1.6 };
+
+// Display serifs that only come in one weight are set at 400.
+const SINGLE_WEIGHT = ['Instrument Serif', 'DM Serif Display'];
 
 // One section of the page. In a draft, hovering it shows an outline and its
 // name, the way sections look in the real editor.
@@ -38,135 +44,130 @@ function Title({ name, className }) {
     );
 }
 
-function Nav({ name, links, centred = false }) {
+// Photos are only requested once `load` is true: the first example at once,
+// the others a moment after the hero has appeared.
+function Photo({ src, load, className }) {
     return (
-        <Block label="Navigation" className={centred ? `${styles.nav} ${styles.navCentred}` : styles.nav}>
-            {!centred && <span className={styles.brand}>{name}</span>}
-            <span className={styles.links}>
-                {links.map((link) => <span key={link}>{link}</span>)}
-            </span>
-        </Block>
+        <span className={`${styles.photo} ${className}`}>
+            {load && <img src={src} alt="" decoding="async" />}
+        </span>
     );
 }
 
-function Bakery({ name, content }) {
+function Portfolio({ name, content, load }) {
     return (
         <>
-            <Nav name={name} links={content.links} />
-            <Block label="Hero" className={styles.split}>
-                <div>
-                    <p className={styles.kicker}>{content.tagline}</p>
-                    <Title name={name} className={styles.title} />
-                    <span className={styles.button}>{content.button}</span>
-                </div>
-                <div className={styles.loafArt}>
-                    <i className={styles.board} />
-                    <i className={styles.loaf} />
-                </div>
-            </Block>
-            <Block label="Products" className={styles.section}>
-                <h4 className={styles.heading}>{content.menuHeading}</h4>
-                <ul className={styles.menu}>
-                    {content.menu.map(([item, price]) => (
-                        <li key={item}>
-                            <span>{item}</span>
-                            <i />
-                            <span>{price}</span>
-                        </li>
-                    ))}
-                </ul>
-            </Block>
-            <Block label="Contact" className={styles.info}>
-                <span>{content.hours}</span>
-                <span>{content.address}</span>
-            </Block>
-        </>
-    );
-}
-
-function Portfolio({ name, content }) {
-    return (
-        <>
-            <Nav name={name} links={content.links} />
-            <Block label="Hero" className={styles.intro}>
-                <p className={styles.kicker}>{content.role}</p>
-                <Title name={name} className={`${styles.title} ${styles.titleLarge}`} />
-                <p className={styles.lead}>{content.intro}</p>
-                <span className={styles.button}>{content.button}</span>
-            </Block>
-            <Block label="Work" className={styles.section}>
-                <h4 className={styles.heading}>{content.worksHeading}</h4>
-                <div className={styles.works}>
-                    {content.works.map((work) => (
-                        <div key={work.title} className={styles.work}>
-                            <span className={styles.art} data-art={work.art}>
-                                <i />
-                                <i />
-                                <i />
-                            </span>
-                            <span className={styles.caption}>{work.title}</span>
-                        </div>
-                    ))}
-                </div>
-            </Block>
-        </>
-    );
-}
-
-function Event({ name, content }) {
-    return (
-        <>
-            <Nav name={name} links={content.links} centred />
-            <Block label="Hero" className={styles.eventHero}>
-                <span className={styles.rings}>
-                    <i />
-                    <i />
-                    <i />
+            <Block label="Navigation" className={styles.nav}>
+                <span className={styles.brand}>{name}</span>
+                <span className={styles.links}>
+                    {content.links.map((link) => <span key={link}>{link}</span>)}
                 </span>
-                <div className={styles.date}>
-                    <span className={styles.day}>{content.day}</span>
-                    <span className={styles.month}>{content.month}</span>
-                </div>
+            </Block>
+            <Block label="Hero" className={styles.folioHero}>
                 <div>
-                    <p className={styles.kicker}>{content.eyebrow}</p>
-                    <Title name={name} className={styles.title} />
-                    <p className={styles.meta}>{content.time}, {content.place}</p>
+                    <p className={styles.eyebrow}>{content.eyebrow}</p>
+                    <Title name={name} className={styles.folioTitle} />
+                    <p className={styles.lead}>{content.intro}</p>
+                    <span className={styles.buttons}>
+                        <span className={styles.button}>{content.buttons[0]}</span>
+                        <span className={styles.buttonGhost}>{content.buttons[1]}</span>
+                    </span>
                 </div>
+                <Photo src={content.portrait} load={load} className={styles.portrait} />
             </Block>
-            <Block label="Programme" className={styles.section}>
-                <h4 className={styles.heading}>{content.scheduleHeading}</h4>
-                <ul className={styles.schedule}>
-                    {content.schedule.map(([time, item]) => (
-                        <li key={time}>
-                            <span className={styles.time}>{time}</span>
-                            <span>{item}</span>
-                        </li>
+            <Block label="Projects" className={styles.section}>
+                <h4 className={styles.heading}>{content.projectsHeading}</h4>
+                <div className={styles.projects}>
+                    {content.projects.map((project) => (
+                        <span key={project.title} className={styles.project}>
+                            <Photo src={project.image} load={load} className={styles.projectImage} />
+                            <span className={styles.caption}>{project.title}</span>
+                        </span>
                     ))}
-                </ul>
-            </Block>
-            <Block label="Sign-up" className={styles.rsvp}>
-                <span className={styles.button}>{content.button}</span>
+                </div>
             </Block>
         </>
     );
 }
 
-const VIEWS = { bakery: Bakery, portfolio: Portfolio, event: Event };
+function Bistro({ name, content, load }) {
+    return (
+        <>
+            <div className={styles.bistroTop}>
+                <Photo src={content.image} load={load} className={styles.cover} />
+                <Block label="Navigation" className={`${styles.nav} ${styles.navOnPhoto}`}>
+                    <span className={styles.brand}>{name}</span>
+                    <span className={styles.links}>
+                        {content.links.map((link) => <span key={link}>{link}</span>)}
+                    </span>
+                </Block>
+                <Block label="Hero" className={styles.bistroHero}>
+                    <p className={styles.badge}>{content.tagline}</p>
+                    <Title name={name} className={styles.bistroTitle} />
+                    <span className={styles.buttonLight}>{content.button}</span>
+                </Block>
+            </div>
+            <Block label="About" className={styles.bistroAbout}>
+                <h4 className={styles.heading}>{content.aboutHeading}</h4>
+                <p className={styles.text}>{content.about}</p>
+            </Block>
+        </>
+    );
+}
 
-export default function DemoPage({ demo, style, mode, name, active, editing, delay }) {
-    const colors = style[mode === 'dark' ? 'dark' : 'light'];
+function Business({ name, content, load }) {
+    return (
+        <>
+            <Block label="Navigation" className={styles.nav}>
+                <span className={styles.brand}>{name}</span>
+                <span className={styles.links}>
+                    {content.links.map((link) => <span key={link}>{link}</span>)}
+                    <span className={styles.phone}>{content.phone}</span>
+                </span>
+            </Block>
+            <Block label="Hero" className={styles.bizHero}>
+                <div>
+                    <p className={styles.pill}>{content.tagline}</p>
+                    <Title name={name} className={styles.bizTitle} />
+                    <p className={styles.lead}>{content.intro}</p>
+                    <span className={styles.buttons}>
+                        <span className={styles.button}>{content.buttons[0]}</span>
+                        <span className={styles.buttonGhost}>{content.buttons[1]}</span>
+                    </span>
+                </div>
+                <Photo src={content.image} load={load} className={styles.bizImage} />
+            </Block>
+            <Block label="Services" className={styles.section}>
+                <h4 className={styles.heading}>{content.servicesHeading}</h4>
+                <div className={styles.services}>
+                    {content.services.map(([service, description, price]) => (
+                        <span key={service} className={styles.service}>
+                            <span>
+                                <strong>{service}</strong>
+                                <span className={styles.muted}>{description}</span>
+                            </span>
+                            <span className={styles.price}>{price}</span>
+                        </span>
+                    ))}
+                </div>
+            </Block>
+        </>
+    );
+}
+
+const VIEWS = { portfolio: Portfolio, bistro: Bistro, business: Business };
+
+export default function DemoPage({ demo, theme, name, active, editing, delay, loadImages }) {
     const View = VIEWS[demo.key];
     const vars = {
-        '--d-bg': colors.bg,
-        '--d-ink': colors.ink,
-        '--d-accent': colors.accent,
-        '--d-soft': colors.soft,
-        '--d-on-accent': readableOn(colors.accent),
-        '--d-heading': FONT_STACKS[style.heading],
-        '--d-heading-stretch': style.heading === 'grotesk' ? '82%' : '100%',
-        '--d-heading-weight': style.heading === 'serif' ? 400 : style.heading === 'mono' ? 600 : 720,
-        '--d-heading-tracking': style.heading === 'serif' ? '-0.01em' : '-0.025em',
-        '--d-r': style.radius,
+        '--d-bg': theme.backgroundColor,
+        '--d-ink': theme.textColor,
+        '--d-accent': theme.primaryColor,
+        '--d-on-accent': readableOn(theme.primaryColor),
+        '--d-heading': fontStack(theme.headingFont),
+        '--d-heading-weight': SINGLE_WEIGHT.includes(theme.headingFont) ? 400 : 650,
+        '--d-body': fontStack(theme.font),
+        '--d-r': RADIUS[theme.radius] ?? 1,
     };
 
     return (
@@ -181,7 +182,7 @@ export default function DemoPage({ demo, style, mode, name, active, editing, del
             animate={active ? 'shown' : 'hidden'}
             aria-hidden="true"
         >
-            <View name={name} content={demo.content} />
+            <View name={name} content={demo.content} load={loadImages} />
         </m.div>
     );
 }

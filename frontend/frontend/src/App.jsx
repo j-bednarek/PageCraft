@@ -26,8 +26,6 @@ function prefetchPages() {
   loadEditor()
 }
 
-const PaletteSwitcher = import.meta.env.DEV ? lazy(() => import('./dev/PaletteSwitcher')) : null
-
 function App() {
   useEffect(() => {
     if ('requestIdleCallback' in window) {
@@ -76,11 +74,6 @@ function App() {
             />
           </Routes>
         </Suspense>
-        {PaletteSwitcher && (
-          <Suspense fallback={null}>
-            <PaletteSwitcher />
-          </Suspense>
-        )}
       </BrowserRouter>
     </AuthProvider>
   )

@@ -70,13 +70,14 @@ animacje robi tylko Motion (`motion/react`, komponenty `m.*`), przewijanie Lenis
 |---|---|
 | `tokens.css` | typografia (clamp), krzywe ruchu, odstępy, promienie i obwódka fokusu; globalne, bo korzystają z nich też podstrony |
 | `palettes.css` | 2 motywy z pełnym zestawem zmiennych `--lp-*`: Graphite Ember (ciemny) i Harvest (jasny) |
-| `theme.js` | przełączanie motywu, zapis w `localStorage`, przejście View Transitions od miejsca kliknięcia |
-| `useTheme.js` | `usePalette()` dla nowych komponentów, `useTheme()` zgodny ze starym API |
+| `theme.js` | przełączanie motywu i przejście View Transitions od miejsca kliknięcia |
+| `useTheme.js` | `usePalette()` (paleta i tryb) oraz `useTheme()` (tylko jasny / ciemny i przełącznik) |
 | `ThemeToggle.jsx` | prosta ikonka Dark / Light w nawigacji |
-| `index.html` | skrypt ustawiający `data-palette` przed pierwszym malowaniem (bez mrugania) |
+| `index.html` | `<html data-palette="ember">`: strona od pierwszego malowania jest ciemna |
 
-Klucze w `localStorage`: `pagecraft-palette` (ember albo harvest) i `pagecraft-theme`
-(light/dark, zgodny ze starą wersją). Domyślny jest Graphite Ember. Harvest używa tej samej
+Każda wizyta zaczyna się w Graphite Ember (ciemnym). Przełącznik w nawigacji zmienia motyw
+do końca wizyty; wybór nie jest nigdzie zapisywany, a ustawienie systemu nie jest czytane.
+Harvest używa tej samej
 rodziny pomarańczy co Ember; drobny tekst i obwódki fokusu w kolorze akcentu korzystają
 z `--lp-accent-ink`, bo jasny pomarańcz na kremowym tle ma za mały kontrast.
 Grafiki: przy Harvest pokazywane są pliki `.webp`, przy Graphite Ember `-dark.webp`.
@@ -88,12 +89,16 @@ są wyśrodkowane, światło w Hero jest nieruchome, a zmiana motywu nie używa 
 
 ## Przykładowe strony w Hero
 
-Kreator w Hero pokazuje trzy własne strony (piekarnia, portfolio ilustratorki, koncert),
-zrobione tylko na potrzeby dema, a nie kopie szablonów z `/templates`:
+Kreator w Hero pokazuje miniatury trzech prawdziwych szablonów: Portfolio Minimal (na starcie),
+Bistro i Local Business. Teksty, kolory, czcionki i zaokrąglenia pochodzą z ich definicji
+(`src/pages/templates/*/definition.js`), każdy ma trzy swoje style (`demoData.js`):
 
-- grafika jest rysowana w CSS, a czcionki to te, które landing i tak ładuje,
-  więc demo niczego nie pobiera;
-- każdy styl ma wersję jasną i ciemną, zależną od motywu landingu;
+- dopóki nie wybierzesz stylu, przykład dopasowuje się do motywu landingu: w ciemnym
+  pokazuje ciemny wariant szablonu (`darkStyle`), w jasnym pierwszy jasny;
+- czcionki szablonów (`demoFonts.js`) wczytują się dopiero dla pokazywanego stylu,
+  jako mały podzbiór znaków (Google Fonts `text=`); trzy kroje ma już landing;
+- na starcie pobierane są tylko zdjęcia pierwszego przykładu, pozostałe 2,5 s później
+  albo przy pierwszym przełączeniu;
 - w szkicu najechanie na stronę pokazuje obrys i nazwę sekcji, jak w edytorze;
   po publikacji obrysy znikają;
 - wszystkie trzy strony są cały czas zamontowane i tylko się przenikają
@@ -134,6 +139,8 @@ podświetleń w `AccountTile.jsx` zmierzono z układu strony w chwili zrobienia 
 
 **Dwa poziomy: `full` i `lite`** (`lib/performance.js`, atrybut `data-perf` na `<html>`).
 
+- Światło pod kursorem ma w palecie rozmiar i siłę (`--lp-glow-size`, `--lp-glow-focus`).
+  W Harvest jest mniejsze i mocniejsze, bo szeroka plama na kremowym tle wygląda jak smuga.
 - Przy starcie strona tworzy kontekst WebGL z `failIfMajorPerformanceCaveat` i czyta nazwę
   renderera (`WEBGL_debug_renderer_info`). SwiftShader, llvmpipe, „Software”,
   „Microsoft Basic Render Driver” albo brak WebGL oznaczają renderowanie na procesorze: `lite`.

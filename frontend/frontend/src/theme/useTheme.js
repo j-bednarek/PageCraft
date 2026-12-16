@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { PALETTES, applyPalette, currentPalette, schemeOf, toggleTheme } from './theme';
+import { currentPalette, schemeOf, toggleTheme } from './theme';
 
+// The current palette ('ember' or 'harvest') and its scheme ('dark' or
+// 'light'). Components re-render when the theme switch changes it.
 export function usePalette() {
     const [palette, setPaletteState] = useState(currentPalette);
 
@@ -10,13 +12,12 @@ export function usePalette() {
         return () => window.removeEventListener('lp-palette', sync);
     }, []);
 
-    const setPalette = useCallback((id, origin) => applyPalette(id, { origin }), []);
     const toggle = useCallback((origin) => toggleTheme(origin), []);
 
-    return { palette, theme: schemeOf(palette), palettes: PALETTES, setPalette, toggleTheme: toggle };
+    return { palette, theme: schemeOf(palette), toggleTheme: toggle };
 }
 
-// Older components only need to know whether the page is light or dark.
+// Components that only need to know whether the page is light or dark.
 export default function useTheme() {
     const { theme, toggleTheme: toggle } = usePalette();
     return [theme, toggle];
