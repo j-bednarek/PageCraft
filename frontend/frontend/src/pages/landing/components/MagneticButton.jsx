@@ -7,8 +7,6 @@ import styles from './MagneticButton.module.css';
 const MotionLink = m.create(Link);
 const SPRING = { stiffness: 220, damping: 15, mass: 0.55 };
 
-// The button leans towards the cursor and the label follows a little further,
-// which reads as depth. Touch screens and reduced motion get a plain button.
 export default function MagneticButton({
     to,
     href,

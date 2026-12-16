@@ -1,3 +1,5 @@
+import { Plus, X } from 'lucide-react';
+
 export default function LinksField({ label, value, onChange }) {
     const links = value ?? [];
 
@@ -49,14 +51,14 @@ export default function LinksField({ label, value, onChange }) {
                             aria-label={`Remove link ${index + 1}`}
                             onClick={() => removeLink(index)}
                         >
-                            <i className="fa-solid fa-xmark"></i>
+                            <X size="1.2em" />
                         </button>
                     </div>
                 ))}
             </div>
 
             <button type="button" className="ed-add-button" onClick={addLink}>
-                <i className="fa-solid fa-plus"></i> Add link
+                <Plus size="1.2em" /> Add link
             </button>
         </div>
     );

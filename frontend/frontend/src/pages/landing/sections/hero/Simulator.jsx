@@ -24,9 +24,6 @@ const STEP_MS = [0, 480, 980];
 const PUBLISH_MS = 1500;
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-// `style` stays null until a preset is picked: until then the page follows
-// the landing theme (see styleIndex). `warm` lets the other examples load
-// their photos once the hero has appeared.
 function createState() {
     return {
         active: 0,
@@ -36,8 +33,6 @@ function createState() {
     };
 }
 
-// Editing a page that is live leaves it live, with changes waiting, like the
-// real editor does until "Update live page".
 function afterEdit(phase) {
     return phase === 'live' || phase === 'dirty' ? 'dirty' : phase;
 }
@@ -85,8 +80,6 @@ export default function Simulator({ onUseTemplate }) {
     const mode = theme === 'dark' ? 'dark' : 'light';
     const current = styleIndex(demo, page.style, mode);
     const style = demo.styles[current];
-    // Fonts of the presets on show, one per example (the landing already has
-    // some of them). The key is a string, so the effect runs only when it changes.
     const fontKey = DEMOS.map((item, index) => {
         const shown = item.styles[styleIndex(item, state.pages[index].style, mode)].theme;
         return `${shown.headingFont}|${shown.font}`;
@@ -96,7 +89,6 @@ export default function Simulator({ onUseTemplate }) {
         loadDemoFonts(fontKey.split(','));
     }, [fontKey]);
 
-    // Photos of the other examples load a moment after the hero has appeared.
     useEffect(() => {
         const timer = setTimeout(() => dispatch({ type: 'warm' }), 2500);
         return () => clearTimeout(timer);
@@ -124,7 +116,6 @@ export default function Simulator({ onUseTemplate }) {
             return;
         }
         dispatch({ type: 'publish' });
-        // The page re-sets: each section drops back into place, then a scan line passes.
         animate(`[data-page="${demo.key}"] [data-block]`, { y: [18, 0], opacity: [0.2, 1] }, { delay: stagger(0.12, { startDelay: 0.1 }), type: 'spring', stiffness: 260, damping: 18 });
         animate('[data-scan]', { y: ['-100%', '100%'], opacity: [0, 1, 1, 0] }, { duration: 1.25, ease: 'easeInOut' });
     }

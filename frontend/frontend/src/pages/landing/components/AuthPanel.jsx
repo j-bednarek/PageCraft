@@ -5,9 +5,9 @@ import { getErrorMessage } from '../../../api/errors';
 import { useAuth } from '../../../context/AuthContext';
 import ShaderGlow from './ShaderGlow';
 import Logo from './Logo';
-import { CloseIcon, EyeIcon, EyeOffIcon } from './Icons';
 import '../landing.css';
 import './auth.css';
+import { Eye, EyeOff, X } from 'lucide-react';
 
 const addresses = ['bistro-pod-lipa', 'studio-fryzur-lena', 'jan-kowalski', 'anna-i-michal'];
 const CLOSE_MS = 220;
@@ -36,7 +36,7 @@ function PasswordField({ id, label, ...props }) {
                     aria-label={visible ? 'Hide password' : 'Show password'}
                     onClick={() => setVisible(!visible)}
                 >
-                    {visible ? <EyeOffIcon /> : <EyeIcon />}
+                    {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
             </div>
         </div>
@@ -58,7 +58,6 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
         onCloseRef.current = onClose;
     }, [onClose]);
 
-    // Plays the closing animation first, then lets the parent unmount the panel.
     const requestClose = useCallback(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             onCloseRef.current();
@@ -159,7 +158,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
 
                 <div className="lp-auth-main">
                     <button type="button" className="lp-auth-close" aria-label="Close" onClick={requestClose}>
-                        <CloseIcon />
+                        <X size={18} />
                     </button>
                     <div className="lp-auth-switch" data-mode={mode}>
                         <span className="lp-auth-switch-pill" aria-hidden="true" />

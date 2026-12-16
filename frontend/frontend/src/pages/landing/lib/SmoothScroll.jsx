@@ -5,10 +5,6 @@ import { usePerformanceTier } from './performance';
 import { setLenis, useLenisInstance } from './lenisStore';
 import 'lenis/dist/lenis.css';
 
-// Lenis smooths wheel scrolling on desktops. It is loaded on demand and only
-// where it helps: a mouse or trackpad, full performance tier and no reduced
-// motion. Touch screens scroll natively, and the page itself never remounts
-// when Lenis comes or goes, because it is not a wrapper element.
 export default function SmoothScroll({ paused = false, children }) {
     const reduced = useReducedMotion();
     const finePointer = useMediaQuery(FINE_POINTER);

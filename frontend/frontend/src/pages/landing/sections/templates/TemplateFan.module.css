@@ -15,7 +15,6 @@
     transform-style: preserve-3d;
 }
 
-/* The button is only a slot in 3D space; .sheet is the card you see. */
 .card {
     position: absolute;
     left: 0;

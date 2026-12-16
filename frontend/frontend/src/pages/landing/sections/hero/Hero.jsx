@@ -12,9 +12,6 @@ import { usePerformanceTier } from '../../lib/performance';
 import { EASE_OUT } from '../../lib/motion';
 import styles from './Hero.module.css';
 
-// The flying template pages only exist on wide screens with the full tier.
-// Loaded on demand, so phones and the lite tier never download the component
-// or its five screenshots.
 const DepthField = lazy(() => import('../../components/DepthField'));
 const WIDE_HERO = '(min-width: 1081px)';
 

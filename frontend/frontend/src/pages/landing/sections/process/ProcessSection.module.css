@@ -14,15 +14,11 @@
     max-width: 12ch;
 }
 
-/* Pinned stage: the track gives the scroll distance, .sticky stays in view.
-   40vh of scrolling per step (it was 68vh) keeps the section brisk. */
-
 .track {
     position: relative;
     height: calc(var(--steps) * 40vh + 100vh);
 }
 
-/* The navigation stays on screen, so the stage centres in the space below it. */
 .sticky {
     position: sticky;
     top: 0;
@@ -142,8 +138,6 @@
     background: var(--lp-surface-2);
 }
 
-/* Later screens sit on top: going forward wipes the next one up,
-   going back wipes the current one down to uncover the previous. */
 .screen {
     position: absolute;
     inset: 0;
@@ -169,8 +163,6 @@
 .screen[data-state='past'] img {
     transform: scale(1);
 }
-
-/* Progress rail */
 
 .rail {
     position: relative;
@@ -235,8 +227,6 @@
     transform: scale(1.25);
 }
 
-/* Phones: one step at a time, picked from tiles or with the arrows */
-
 .stepper {
     display: grid;
     gap: 20px;
@@ -296,7 +286,6 @@
     letter-spacing: -0.028em;
 }
 
-/* Room for the longest description, so the arrows below do not jump. */
 .panelText {
     min-height: 4.7em;
     margin-top: 10px;
@@ -365,7 +354,6 @@
     }
 }
 
-/* Phones: heading and the current step's text centred. */
 @media (max-width: 760px) {
     .head {
         justify-items: center;

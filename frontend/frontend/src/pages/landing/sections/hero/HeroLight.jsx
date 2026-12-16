@@ -9,8 +9,6 @@ void main() {
 }
 `;
 
-// A pool of light that follows the pointer, broken up by domain-warped noise so
-// it reads like a lamp through textured glass rather than a flat gradient.
 const FRAGMENT = `
 precision mediump float;
 uniform vec2 resolution;
@@ -60,23 +58,15 @@ void main() {
     vec2 q = vec2(fbm(p * 1.4 + vec2(0.0, t)), fbm(p * 1.4 + vec2(5.2, -t)));
     float n = fbm(p * 2.0 + q * 2.2 + vec2(t * 0.6, -t * 0.4));
 
-    // size shrinks the pool around the pointer (its noisy edge shrinks with it),
-    // focus makes its centre brighter. Both are 1 on the dark theme.
     float d = (length((p - m) * vec2(0.9, 1.1)) + (n - 0.5) * 0.45 * size) / size;
     float pool = exp(-d * d * 2.6) * focus;
     float ambient = (1.0 - smoothstep(0.0, 1.35, length(p - vec2(aspect * 0.92, 1.1)))) * 0.55;
-    // strength dims the wide ambient light, not the pool under the pointer, and
-    // focus also deepens the colour at the pool's centre. With both at 1 (the
-    // dark theme) this is the plain formula.
     float light = clamp(pool * 0.95 + ambient * n * 1.2 * strength, 0.0, 1.0) * fade;
 
     vec3 color = mix(base, deep, smoothstep(0.02, 0.38, light));
     color = mix(color, mid, smoothstep(0.32, 0.8, light));
     color = mix(color, high, smoothstep(0.78, 1.05, light) * 0.5 * focus);
 
-    // On light paper the pool alone reads like a soft shadow, so the noise that
-    // is already computed is drawn into it as marbled veins. Dark palettes set
-    // veinAmount to 0 and keep the plain glow.
     float veins = smoothstep(0.4, 0.72, q.x * 0.55 + n * 0.75) * smoothstep(0.04, 0.45, light);
     color = mix(color, high, veins * veinAmount);
     color += (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 255.0;
@@ -95,9 +85,6 @@ function parseHex(value, fallback) {
     return [((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255];
 }
 
-// Colours, strength and the size of the pool under the pointer come from the
-// palette's --lp-glow-* tokens (palettes.css). Missing colours are mixed from
-// the palette's background and accent.
 function readPalette() {
     const css = getComputedStyle(document.documentElement);
     const read = (name) => css.getPropertyValue(name);
@@ -128,9 +115,6 @@ function compile(gl) {
     return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-// The WebGL light sits over a still CSS version of the same light. On the
-// lite tier (software rendering or slow frames) the loop stops and the canvas
-// fades out, leaving only the CSS layer.
 export default function HeroLight() {
     const canvasRef = useRef(null);
     const lite = usePerformanceTier() === 'lite';
@@ -149,8 +133,6 @@ export default function HeroLight() {
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        // Pixel ratio capped at 1.5 (1 on touch screens), then halved: the light
-        // is a soft blur, so extra pixels would cost GPU time and show nothing.
         const pixelRatio = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1) * 0.5;
         const buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -204,7 +186,6 @@ export default function HeroLight() {
             last = now;
             time += delta;
 
-            // With no pointer for a while the light drifts slowly around its rest spot.
             if (now - lastMove > 2500) {
                 target.x = REST.x + Math.sin(time * 0.31) * 0.09;
                 target.y = REST.y + Math.cos(time * 0.23) * 0.07;
@@ -220,8 +201,6 @@ export default function HeroLight() {
             frame = requestAnimationFrame(tick);
         }
 
-        // Touch screens have no pointer to follow, so they keep one still frame
-        // instead of running the loop (and the battery) the whole time.
         function start() {
             if (frame === null && visible && finePointer && !reduceMotion && !document.hidden) {
                 last = 0;

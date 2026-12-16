@@ -75,7 +75,6 @@
     font: 12px/1.4 var(--lx-mono);
 }
 
-/* Phones: logo, description, links and the bottom line all centred. */
 @media (max-width: 760px) {
     .inner {
         grid-template-columns: minmax(0, 1fr);

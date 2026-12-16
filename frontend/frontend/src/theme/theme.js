@@ -1,9 +1,3 @@
-// Two site themes. The colours live in palettes.css; `bg` here only feeds
-// the <meta name="theme-color"> tag.
-//
-// Every visit starts in the dark theme: <html data-palette="ember"> is set in
-// index.html. The switch in the navigation changes the theme for the rest of
-// the visit; nothing is stored, and the system setting is not read.
 export const PALETTES = [
     { id: 'ember', name: 'Graphite Ember', scheme: 'dark', bg: '#0E0D0C' },
     { id: 'harvest', name: 'Harvest', scheme: 'light', bg: '#FFFAF2' },
@@ -12,6 +6,7 @@ export const PALETTES = [
 export const DARK_PALETTE = 'ember';
 export const LIGHT_PALETTE = 'harvest';
 export const DEFAULT_PALETTE = DARK_PALETTE;
+const STORAGE_KEY = 'pagecraft-theme';
 
 export function paletteById(id) {
     return PALETTES.find((palette) => palette.id === id) ?? null;
@@ -33,8 +28,6 @@ export function currentTheme() {
     return schemeOf(currentPalette());
 }
 
-// Accepts a pointer event, a keyboard-triggered click or a plain { x, y } point
-// and returns the point the theme transition should grow from.
 export function originFrom(source) {
     if (!source) {
         return null;
@@ -58,14 +51,22 @@ function syncThemeColor(id) {
     }
 }
 
+function remember(id) {
+    try {
+        localStorage.setItem(STORAGE_KEY, schemeOf(id));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 function commit(id) {
     document.documentElement.dataset.palette = id;
     syncThemeColor(id);
+    remember(id);
     window.dispatchEvent(new Event('lp-palette'));
 }
 
-// The circular reveal snapshots the whole page; on phones a plain colour
-// change is cheaper and reads just as well.
 function skipReveal() {
     return window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches;
 }

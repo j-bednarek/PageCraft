@@ -7,8 +7,6 @@ import Landing from './pages/landing/Landing'
 import PageLoader from './assets/components/PageLoader'
 import './App.css'
 
-// The shared layout of the other pages (their nav and footer) is not needed on
-// the landing, so it loads with them instead of in the first bundle.
 const loadLayout = () => import('./assets/components/AppLayout')
 const loadAccount = () => import('./pages/account/Account')
 const loadEditor = () => import('./pages/editor/EditorPage')

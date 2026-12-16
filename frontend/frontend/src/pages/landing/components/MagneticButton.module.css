@@ -12,7 +12,6 @@
     transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
 }
 
-/* A wider, invisible hit area: the pull starts just before the cursor arrives. */
 .button::before {
     content: '';
     position: absolute;

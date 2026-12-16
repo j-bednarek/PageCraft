@@ -3,9 +3,6 @@ import { m, useMotionValue, useScroll, useSpring, useTransform } from 'motion/re
 import { trackPointer } from '../../lib/motion';
 import styles from './TemplateFan.module.css';
 
-// Cards left of the centre share one angle and cards right of it share the
-// mirrored angle, each step further back. Planes on one side stay parallel,
-// so the cards overlap without ever cutting through each other in 3D.
 const SIDE_ANGLE = 26;
 const SPACING = 0.58;
 const DEPTH = 80;
@@ -15,8 +12,6 @@ const PUSH = { stiffness: 220, damping: 28 };
 const TILT = { stiffness: 150, damping: 18 };
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-// Positions come from motion values (spread, card width, lift, push), so
-// scrolling and hovering move the cards without re-rendering React.
 function FanCard({ template, index, count, spread, cardWidth, width, selected, onSelect, register }) {
     const offset = index - (count - 1) / 2;
     const side = Math.sign(offset);
@@ -32,8 +27,6 @@ function FanCard({ template, index, count, spread, cardWidth, width, selected, o
     }, [isSelected, selected, index, width, lift, push]);
 
     const x = useTransform([spread, cardWidth, push], ([s, w, p]) => offset * SPACING * w * s + p);
-    // The lifted card always ends at the same depth in front of the fan, also
-    // the outermost ones; otherwise a tilted neighbour could cut through them.
     const z = useTransform([spread, lift], ([s, l]) => -Math.abs(offset) * (DEPTH * s + 10 * (1 - s)) * (1 - l) + l * 170);
     const y = useTransform([spread, lift], ([s, l]) => Math.abs(offset) * 6 * (1 - s) - l * 24);
     const rotateY = useTransform([spread, lift], ([s, l]) => -side * SIDE_ANGLE * s * (1 - l));

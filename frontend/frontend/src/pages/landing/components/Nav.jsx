@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
@@ -13,19 +13,23 @@ import { EASE_IN_OUT, EASE_OUT } from '../lib/motion';
 import styles from './Nav.module.css';
 
 const SECTIONS = [
-    { id: 'templates', label: 'Templates' },
+    { id: 'templates', label: 'Templates', page: '/templates' },
     { id: 'process', label: 'How it works' },
-    { id: 'account', label: 'Your account' },
+    { id: 'account', label: 'Your account', page: '/account', private: true },
     { id: 'pricing', label: 'Pricing' },
 ];
 
 const OBSERVED = ['top', ...SECTIONS.map((section) => section.id)];
+const NONE = [];
 
 export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const onLanding = pathname === '/';
     const scrollTo = useScrollTo();
-    const active = useActiveSection(OBSERVED);
+    const visible = useActiveSection(onLanding ? OBSERVED : NONE);
+    const active = onLanding ? visible : SECTIONS.find((section) => section.page === pathname)?.id;
     const { scrollY, scrollYProgress } = useScroll();
     const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 36, restDelta: 0.0005 });
     const [scrolled, setScrolled] = useState(false);
@@ -35,8 +39,6 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
     const wasOpen = useRef(false);
     useIndicator(linksRef, SECTIONS.findIndex((section) => section.id === active), 'a');
 
-    // The bar stays in place the whole time; once the page moves it gets a
-    // backdrop so it reads over any section.
     useMotionValueEvent(scrollY, 'change', (current) => {
         setScrolled(current > 24);
     });
@@ -60,11 +62,27 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
         return () => document.removeEventListener('keydown', onKeyDown);
     }, [menuOpen, onMenuChange]);
 
-    function jumpTo(id) {
+    function hrefFor(section) {
+        if (onLanding) {
+            return `#${section.id}`;
+        }
+        if (section.page && (!section.private || user)) {
+            return section.page;
+        }
+        return `/#${section.id}`;
+    }
+
+    function follow(href) {
         return (event) => {
             event.preventDefault();
             onMenuChange(false);
-            scrollTo(id === 'top' ? 0 : `#${id}`);
+            if (href === '#top') {
+                scrollTo(0);
+            } else if (href.startsWith('#')) {
+                scrollTo(href);
+            } else {
+                navigate(href);
+            }
         };
     }
 
@@ -83,7 +101,12 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
         <header className={styles.wrap} data-scrolled={scrolled || menuOpen || undefined}>
             <div className={styles.bar}>
                 <nav className={`lx-shell ${styles.nav}`} aria-label="Main">
-                    <a href="#top" className={styles.logo} aria-label="PageCraft, back to the top" onClick={jumpTo('top')}>
+                    <a
+                        href={onLanding ? '#top' : '/'}
+                        className={styles.logo}
+                        aria-label={onLanding ? 'PageCraft, back to the top' : 'PageCraft home'}
+                        onClick={follow(onLanding ? '#top' : '/')}
+                    >
                         <Logo />
                     </a>
 
@@ -92,10 +115,10 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                             {SECTIONS.map((section) => (
                                 <li key={section.id}>
                                     <a
-                                        href={`#${section.id}`}
+                                        href={hrefFor(section)}
                                         className={styles.link}
                                         aria-current={active === section.id ? 'true' : undefined}
-                                        onClick={jumpTo(section.id)}
+                                        onClick={follow(hrefFor(section))}
                                     >
                                         {section.label}
                                     </a>
@@ -131,7 +154,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                         </button>
                     </div>
                 </nav>
-                <m.span className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />
+                {onLanding && <m.span className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />}
             </div>
 
             <AnimatePresence>
@@ -149,8 +172,8 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                             {SECTIONS.map((section, index) => (
                                 <li key={section.id} className={styles.sheetItem}>
                                     <m.a
-                                        href={`#${section.id}`}
-                                        onClick={jumpTo(section.id)}
+                                        href={hrefFor(section)}
+                                        onClick={follow(hrefFor(section))}
                                         initial={{ y: '110%' }}
                                         animate={{ y: '0%' }}
                                         exit={{ y: '110%' }}

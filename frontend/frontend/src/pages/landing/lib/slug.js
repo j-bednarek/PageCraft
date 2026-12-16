@@ -1,8 +1,3 @@
-// Same rules as the app and the API, so the landing never promises an address
-// the backend would reject:
-//   slugify()      mirrors src/pages/editor/PublishModal.jsx
-//   SLUG_REGEX and RESERVED_SLUGS mirror backend/src/utils/slugs.js
-
 export const SITE_DOMAIN = 'pg-craft.com';
 
 const SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
@@ -26,8 +21,6 @@ export function slugify(text) {
         .replace(/-+$/, '');
 }
 
-// Lighter clean-up for an address typed by hand: keeps a trailing hyphen so the
-// visitor can keep typing "studio-" without the field fighting back.
 export function tidySlug(text) {
     return text
         .toLowerCase()

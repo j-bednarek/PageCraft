@@ -11,15 +11,14 @@ import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import useIndicator from '../landing/lib/useIndicator';
 import '../landing/landing.css';
 import './account.css';
+import { FileText, Gem, Settings } from 'lucide-react';
 
 const TABS = [
-    { key: 'pages', label: 'My pages', icon: 'fa-regular fa-file-lines' },
-    { key: 'plan', label: 'Plan & billing', icon: 'fa-regular fa-gem' },
-    { key: 'settings', label: 'Account settings', icon: 'fa-solid fa-gear' },
+    { key: 'pages', label: 'My pages', icon: FileText },
+    { key: 'plan', label: 'Plan & billing', icon: Gem },
+    { key: 'settings', label: 'Account settings', icon: Settings },
 ];
 
-// The highlight behind the active tab is one element that glides between
-// tabs; useIndicator writes the active tab's position into CSS variables.
 function AccountTabs({ activeTab, onSelect }) {
     const tabsRef = useRef(null);
     useIndicator(tabsRef, TABS.findIndex((tab) => tab.key === activeTab), '.account-tab');
@@ -36,7 +35,7 @@ function AccountTabs({ activeTab, onSelect }) {
                     className={activeTab === tab.key ? 'account-tab active' : 'account-tab'}
                     onClick={() => onSelect(tab.key)}
                 >
-                    <i className={tab.icon}></i>
+                    <tab.icon size="1.2em" />
                     {tab.label}
                 </button>
             ))}
@@ -90,7 +89,6 @@ function AccountSkeleton({ activeTab, onSelect }) {
         </div>
     );
 }
-
 
 export default function Account() {
     const { login } = useAuth();

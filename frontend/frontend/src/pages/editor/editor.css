@@ -1,11 +1,3 @@
-/*
- * Editor chrome: top bar, side panel with the fields, the canvas around the
- * preview and the publish dialog. Colours come only from the site palettes
- * (--lp-*), type from the site tokens (--lx-*), so both themes work.
- * The preview itself (PreviewFrame, an iframe) is the user's template and is
- * not styled here.
- */
-
 .ed {
   position: fixed;
   inset: 0;
@@ -58,8 +50,6 @@
   background: var(--lp-accent);
   color: var(--lp-on-accent);
 }
-
-/* Top bar */
 
 .ed-topbar {
   grid-area: top;
@@ -139,8 +129,6 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-/* Where supported, the title field is as wide as the title, leaving room
-   for the save status next to it. */
 @supports (field-sizing: content) {
   .ed-title-input {
     field-sizing: content;
@@ -170,8 +158,6 @@
   letter-spacing: 0;
 }
 
-/* Save status: a coloured dot says the state at a glance, the text says it
-   in words (and is cut short when the bar runs out of room). */
 .ed-save {
   display: block;
   min-width: 0;
@@ -219,14 +205,22 @@
   background: var(--lp-danger);
 }
 
+.ed-spin {
+  animation: ed-spin 0.8s linear infinite;
+}
+
+@keyframes ed-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes ed-pulse {
   50% {
     opacity: 0.35;
   }
 }
 
-/* Desktop / Mobile: a segmented switch with one gliding highlight
-   (useIndicator in Editor.jsx). */
 .ed-devices {
   position: relative;
   display: inline-flex;
@@ -294,7 +288,6 @@
   background: var(--lp-surface-2);
 }
 
-/* Buttons: accent for the main action (Publish), outline for the rest. */
 .ed-button-primary,
 .ed-button-secondary {
   display: inline-flex;
@@ -335,8 +328,6 @@
 .ed-button-secondary:hover:not(:disabled) {
   box-shadow: inset 0 0 0 1px var(--lp-fg);
 }
-
-/* Side panel */
 
 .ed-sidebar {
   grid-area: side;
@@ -400,13 +391,13 @@
   display: none;
 }
 
-.ed-section-title i {
-  font-size: 0.72rem;
+.ed-section-title svg {
+  font-size: 1rem;
   color: var(--lp-muted);
   transition: transform 0.25s var(--lx-ease-out);
 }
 
-.ed-section[open] .ed-section-title i {
+.ed-section[open] .ed-section-title svg {
   transform: rotate(180deg);
 }
 
@@ -421,8 +412,6 @@
   padding: 1rem 1rem 1.15rem;
   border-top: 1px solid var(--lp-line);
 }
-
-/* Fields */
 
 .ed-field {
   display: flex;
@@ -572,8 +561,6 @@
   color: var(--lp-muted);
 }
 
-/* Style presets */
-
 .ed-presets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -646,8 +633,6 @@
   text-overflow: ellipsis;
 }
 
-/* Choice: a segmented switch */
-
 .ed-choice {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -679,8 +664,6 @@
   color: var(--lp-fg);
   box-shadow: 0 0 0 1px var(--lp-line-strong), 0 4px 12px -6px rgba(var(--lp-shadow-rgb), 0.5);
 }
-
-/* Image */
 
 .ed-image {
   display: flex;
@@ -751,8 +734,6 @@
   font-size: 0.8rem;
   color: var(--lp-danger);
 }
-
-/* Links and lists */
 
 .ed-links {
   display: flex;
@@ -887,8 +868,6 @@
   border-top: 1px solid var(--lp-line);
 }
 
-/* Canvas around the preview: a quiet dotted board */
-
 .ed-canvas {
   grid-area: canvas;
   display: flex;
@@ -914,7 +893,6 @@
   border-radius: 14px;
 }
 
-/* Phone: the same dark bezel in both themes, outlined so it shows on dark. */
 .ed-frame-mobile {
   width: 390px;
   max-width: 100%;
@@ -929,8 +907,6 @@
   height: 100%;
   border: 0;
 }
-
-/* Messages in the side panel and full-page states */
 
 .ed-save-alert {
   margin: 0 1.25rem 1rem;
@@ -973,8 +949,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-
-/* Publish dialog */
 
 .ed-modal-overlay {
   position: fixed;
@@ -1134,7 +1108,7 @@
   color: var(--lp-success-fg);
 }
 
-.ed-modal-success i {
+.ed-modal-success svg {
   margin-top: 0.15rem;
 }
 
@@ -1144,8 +1118,6 @@
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
-
-/* Loading skeleton */
 
 .ed-sk-head {
   display: flex;
@@ -1193,7 +1165,6 @@
   }
 }
 
-/* Edit / Preview switch: only on phones (see below). */
 .ed-panes {
   display: none;
 }
@@ -1209,12 +1180,6 @@
   }
 }
 
-/*
- * Phones. The top bar takes two rows (page on top, actions below), and the
- * fields and the preview share one area: the switch at the bottom shows one
- * of them. The hidden one only becomes invisible, so the fields keep their
- * scroll position and the preview is not reloaded.
- */
 @media (max-width: 760px) {
   .ed {
     grid-template-columns: minmax(0, 1fr);
@@ -1283,7 +1248,6 @@
     border-radius: 12px;
   }
 
-  /* 16px text in fields: iOS zooms the page into smaller inputs. */
   .ed-input,
   .ed-title-input,
   .ed-slug {

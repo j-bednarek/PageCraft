@@ -10,8 +10,6 @@ import styles from './Bento.module.css';
 
 export default function BentoSection() {
     const { theme } = usePalette();
-    // On phones the section keeps three simpler tiles; the drafts limit moves
-    // into the account tile's text and the effects demo is left out.
     const compact = useMediaQuery(COMPACT);
 
     return (

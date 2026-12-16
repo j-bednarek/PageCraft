@@ -12,5 +12,4 @@ export default function useMediaQuery(query) {
 
 export const FINE_POINTER = '(hover: hover) and (pointer: fine)';
 export const WIDE = '(min-width: 960px)';
-// Phones: sections show less detail.
 export const COMPACT = '(max-width: 760px)';

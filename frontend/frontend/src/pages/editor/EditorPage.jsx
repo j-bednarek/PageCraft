@@ -7,6 +7,7 @@ import Editor from './Editor';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import '../landing/landing.css';
 import './editor.css';
+import { ArrowLeft } from 'lucide-react';
 function EditorMessage({ children }) {
     return (
         <div className="ed-message">
@@ -21,7 +22,7 @@ function EditorSkeleton() {
             <header className="ed-topbar">
                 <div className="ed-topbar-left">
                     <Link to="/account" className="ed-back">
-                        <i className="fa-solid fa-arrow-left"></i>
+                        <ArrowLeft size="1.2em" />
                         <span>My pages</span>
                     </Link>
                     <span className="ed-divider" aria-hidden="true"></span>

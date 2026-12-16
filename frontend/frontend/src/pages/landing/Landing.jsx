@@ -9,9 +9,6 @@ import { watchFrames } from './lib/performance';
 import Nav from './components/Nav';
 import Hero from './sections/hero/Hero';
 
-// Only the navigation and the hero are in the first bundle. Everything below
-// the fold, the footer and the login panel arrive as separate files; the
-// sections start downloading as soon as the landing renders.
 const TemplatesSection = lazy(() => import('./sections/templates/TemplatesSection'));
 const ProcessSection = lazy(() => import('./sections/process/ProcessSection'));
 const BentoSection = lazy(() => import('./sections/bento/BentoSection'));
@@ -20,8 +17,6 @@ const Closing = lazy(() => import('./sections/closing/Closing'));
 const Footer = lazy(() => import('./components/Footer'));
 const AuthPanel = lazy(() => import('./components/AuthPanel'));
 
-// Motion's animation features (domAnimation) load after the first render;
-// m.* components only carry the small core until then.
 const loadMotionFeatures = () => import('./lib/motionFeatures').then((module) => module.default);
 
 const AUTH_MODES = ['login', 'register'];
@@ -30,8 +25,6 @@ function safePath(path) {
     return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : null;
 }
 
-// Links such as /#pricing from other pages land on the right section. The
-// sections load separately, so it waits (up to 4 s) for the target to exist.
 function HashScroll() {
     const { hash } = useLocation();
     const scrollTo = useScrollTo();
@@ -115,8 +108,6 @@ export default function Landing() {
         return () => document.body.classList.remove('light-page', 'lx-page');
     }, []);
 
-    // Times the first frames after loading and switches to the lite tier if
-    // this device cannot keep up (see lib/performance.js).
     useEffect(() => watchFrames(), []);
 
     return (

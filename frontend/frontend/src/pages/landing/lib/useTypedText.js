@@ -8,8 +8,6 @@ function sharedPrefix(a, b) {
     return index;
 }
 
-// Moves from the current text to the target like someone editing an address
-// bar: deletes back to the shared prefix, then types the rest.
 export default function useTypedText(target, { speed = 24, instant = false } = {}) {
     const [text, setText] = useState(target);
     const textRef = useRef(target);

@@ -1,6 +1,7 @@
 import TextField from './TextField';
 import TextareaField from './TextareaField';
 import ImageField from './ImageField';
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 
 const SUBFIELDS = {
     text: TextField,
@@ -61,7 +62,7 @@ export default function ListField({ label, value, onChange, field }) {
                                     disabled={index === 0}
                                     onClick={(e) => { e.preventDefault(); moveItem(index, -1); }}
                                 >
-                                    <i className="fa-solid fa-arrow-up"></i>
+                                    <ArrowUp size="1.2em" />
                                 </button>
                                 <button
                                     type="button"
@@ -70,7 +71,7 @@ export default function ListField({ label, value, onChange, field }) {
                                     disabled={index === items.length - 1}
                                     onClick={(e) => { e.preventDefault(); moveItem(index, 1); }}
                                 >
-                                    <i className="fa-solid fa-arrow-down"></i>
+                                    <ArrowDown size="1.2em" />
                                 </button>
                                 <button
                                     type="button"
@@ -78,7 +79,7 @@ export default function ListField({ label, value, onChange, field }) {
                                     aria-label={`Remove ${itemLabel} ${index + 1}`}
                                     onClick={(e) => { e.preventDefault(); removeItem(index); }}
                                 >
-                                    <i className="fa-solid fa-xmark"></i>
+                                    <X size="1.2em" />
                                 </button>
                             </span>
                         </summary>
@@ -102,7 +103,7 @@ export default function ListField({ label, value, onChange, field }) {
             </div>
 
             <button type="button" className="ed-add-button" onClick={addItem}>
-                <i className="fa-solid fa-plus"></i> Add {itemLabel.toLowerCase()}
+                <Plus size="1.2em" /> Add {itemLabel.toLowerCase()}
             </button>
         </div>
     );

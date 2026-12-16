@@ -1,6 +1,3 @@
-// The five templates and their four style presets, as defined in
-// frontend/frontend/src/pages/templates/*/definition.js. `key` is the
-// template key the editor route expects: /editor/new/:templateKey.
 export const TEMPLATES = [
     {
         key: 'bistro',

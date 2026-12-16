@@ -1,13 +1,7 @@
-/*
- * Site tokens: type, spacing and motion, shared by the landing and the app
- * views (account, templates, editor). Colours come from the palettes
- * (--lp-*) in palettes.css.
- */
 :root {
     --lx-font: 'Bricolage Grotesque', 'Onest', system-ui, sans-serif;
     --lx-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-    /* Fluid type scale. Display sizes run tight: -0.04em tracking, 0.94 leading. */
     --lx-hero: clamp(3.35rem, 1rem + 6.6vw, 8.4rem);
     --lx-h2: clamp(2.6rem, 1.3rem + 4.5vw, 6.4rem);
     --lx-h3: clamp(1.65rem, 1.2rem + 1.6vw, 2.7rem);
@@ -17,8 +11,6 @@
     --lx-small: 0.9375rem;
     --lx-label: 0.75rem;
 
-    /* Bricolage at large optical sizes is already tightly spaced, so the
-       display cut stays a little wider than the brief's -0.04em suggests. */
     --lx-display-wdth: 88%;
     --lx-display-weight: 720;
     --lx-display-tracking: -0.012em;
@@ -35,7 +27,6 @@
     --lx-r-m: 14px;
     --lx-r-l: 22px;
 
-    /* Forms and controls in the app views (account, templates, editor). */
     --lx-r-field: 12px;
     --lx-ring: 0 0 0 3px rgba(var(--lp-accent-rgb), 0.2);
 }

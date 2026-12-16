@@ -12,17 +12,16 @@ import ThemeToggle from '../../theme/ThemeToggle';
 import useIndicator from '../landing/lib/useIndicator';
 import '../landing/landing.css';
 import './editor.css';
+import { ArrowLeft, Eye, Monitor, SlidersHorizontal, Smartphone } from 'lucide-react';
 
 const DEVICES = [
-    { key: 'desktop', label: 'Desktop', icon: 'fa-solid fa-desktop' },
-    { key: 'mobile', label: 'Mobile', icon: 'fa-solid fa-mobile-screen' },
+    { key: 'desktop', label: 'Desktop', icon: Monitor },
+    { key: 'mobile', label: 'Mobile', icon: Smartphone },
 ];
 
-// On phones the fields and the preview do not fit side by side: a switch at
-// the bottom shows one of them at a time (see the 760px media query).
 const PANES = [
-    { key: 'edit', label: 'Edit', icon: 'fa-solid fa-sliders' },
-    { key: 'preview', label: 'Preview', icon: 'fa-regular fa-eye' },
+    { key: 'edit', label: 'Edit', icon: SlidersHorizontal },
+    { key: 'preview', label: 'Preview', icon: Eye },
 ];
 
 const SAVE_LABELS = {
@@ -35,7 +34,6 @@ const SAVE_LABELS = {
 
 export default function Editor({ page, template }) {
     const [device, setDevice] = useState('desktop');
-    // The highlight in the Desktop / Mobile switch glides between the buttons.
     const devicesRef = useRef(null);
     useIndicator(devicesRef, DEVICES.findIndex((d) => d.key === device), '.ed-device');
     const [pane, setPane] = useState('edit');
@@ -89,7 +87,7 @@ export default function Editor({ page, template }) {
                 <header className="ed-topbar">
                     <div className="ed-topbar-left">
                         <Link to="/account" className="ed-back">
-                            <i className="fa-solid fa-arrow-left"></i>
+                            <ArrowLeft size="1.2em" />
                             <span>My pages</span>
                         </Link>
                         <span className="ed-divider" aria-hidden="true"></span>
@@ -116,7 +114,7 @@ export default function Editor({ page, template }) {
                                 aria-pressed={device === d.key}
                                 onClick={() => setDevice(d.key)}
                             >
-                                <i className={d.icon}></i>
+                                <d.icon size="1.2em" />
                                 <span>{d.label}</span>
                             </button>
                         ))}
@@ -179,7 +177,7 @@ export default function Editor({ page, template }) {
                             aria-pressed={pane === p.key}
                             onClick={() => setPane(p.key)}
                         >
-                            <i className={p.icon} aria-hidden="true"></i>
+                            <p.icon size="1.2em" />
                             {p.label}
                         </button>
                     ))}

@@ -6,7 +6,6 @@
     border-top: 1px solid var(--lp-line);
 }
 
-/* A lamp that follows the pointer across the last section. */
 .closing::before {
     content: '';
     position: absolute;

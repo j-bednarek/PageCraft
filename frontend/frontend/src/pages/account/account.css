@@ -1,9 +1,3 @@
-/*
- * Account page (/account). Same palette (--lp-*) and type (--lx-*) as the
- * landing, but calmer: 1px borders, flat surfaces, motion only where it shows
- * what changed (the active tab highlight, hover and focus states).
- */
-
 .account-page {
   min-height: 100vh;
   padding: calc(var(--lx-nav-h) + clamp(40px, 5vw, 72px)) var(--lx-gutter) clamp(72px, 8vw, 120px);
@@ -21,7 +15,6 @@
   margin: 0 auto;
 }
 
-/* Headings: the landing's display cut of Bricolage Grotesque. */
 .account-header h1,
 .acc-section-head h2,
 .acc-current-plan-name,
@@ -42,7 +35,6 @@
   letter-spacing: -0.02em;
 }
 
-/* Big numbers (usage, price): narrow and heavy, with figures of equal width. */
 .acc-usage-value strong,
 .acc-current-plan-price strong {
   color: var(--lp-heading);
@@ -53,8 +45,6 @@
   line-height: 0.85;
   letter-spacing: -0.045em;
 }
-
-/* Header */
 
 .account-header {
   display: flex;
@@ -114,8 +104,6 @@
   background: var(--lp-accent);
 }
 
-/* Layout: tabs on the left, the open tab on the right */
-
 .account-body {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
@@ -150,9 +138,10 @@
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.account-tab i {
+.account-tab svg {
+  flex: none;
   width: 16px;
-  text-align: center;
+  height: 16px;
   transition: color 0.2s ease;
 }
 
@@ -168,12 +157,10 @@
   color: var(--lp-fg);
 }
 
-.account-tab.active i {
+.account-tab.active svg {
   color: var(--lp-accent-ink);
 }
 
-/* The highlight behind the active tab. useIndicator (Account.jsx) writes the
-   tab's box into --ind-*; transitions start after the first placement. */
 .account-tab-pill {
   position: absolute;
   top: 0;
@@ -188,7 +175,6 @@
   pointer-events: none;
 }
 
-/* A short accent mark on the left edge of the active tab. */
 .account-tab-pill::before {
   content: '';
   position: absolute;
@@ -239,8 +225,6 @@
   color: var(--lp-muted);
 }
 
-/* Cards */
-
 .acc-card {
   padding: clamp(20px, 2.2vw, 28px);
   border: 1px solid var(--lp-line);
@@ -248,7 +232,6 @@
   background: var(--lp-surface);
 }
 
-/* Small labels above values, in the landing's mono. */
 .acc-label {
   display: block;
   font: 500 12px/1.3 var(--lx-mono);
@@ -266,10 +249,6 @@
 .acc-form-foot {
   justify-content: flex-end;
 }
-
-/* Buttons. Solid for form actions, accent for the one main action of a tab
-   (the button next to its heading, or in an empty state), outline for
-   secondary ones. */
 
 .acc-btn {
   display: inline-flex;
@@ -354,8 +333,6 @@
   background: rgba(var(--lp-danger-rgb), 0.1);
 }
 
-/* Messages */
-
 .acc-message {
   padding: 13px 16px;
   border-radius: 14px;
@@ -387,8 +364,6 @@
   box-shadow: inset 0 0 0 1px var(--lp-line-strong);
   color: var(--lp-fg);
 }
-
-/* Status pills */
 
 .acc-pill {
   display: inline-flex;
@@ -422,8 +397,6 @@
   box-shadow: none;
   color: var(--lp-error-fg);
 }
-
-/* My pages: usage */
 
 .acc-usage-grid {
   display: grid;
@@ -476,8 +449,6 @@
   color: var(--lp-muted);
 }
 
-/* My pages: empty state */
-
 .acc-empty {
   display: flex;
   flex-direction: column;
@@ -508,8 +479,6 @@
   font-size: 22px;
   color: var(--lp-accent-ink);
 }
-
-/* My pages: the list */
 
 .acc-card.acc-list {
   display: flex;
@@ -570,7 +539,6 @@
   white-space: nowrap;
 }
 
-/* Page addresses in mono, as everywhere on the landing. */
 .acc-address {
   font: 12.5px/1.3 var(--lx-mono);
   letter-spacing: 0;
@@ -594,8 +562,6 @@
   padding: 0 14px;
   font-size: 13.5px;
 }
-
-/* Plan & billing */
 
 .acc-current-plan {
   display: flex;
@@ -716,8 +682,6 @@
   flex: 1 1 20rem;
 }
 
-/* Account settings: forms */
-
 .acc-form {
   display: flex;
   flex-direction: column;
@@ -812,8 +776,6 @@
   display: none;
 }
 
-/* Loading skeletons */
-
 .acc-sk-head {
   display: flex;
   flex-direction: column;
@@ -842,7 +804,6 @@
     gap: 24px;
   }
 
-  /* Tabs become one scrollable row; the highlight glides sideways. */
   .account-tabs {
     position: relative;
     top: auto;
@@ -871,7 +832,6 @@
     padding: 18px;
   }
 
-  /* 16px text in fields: iOS zooms the page into smaller inputs. */
   .acc-field input {
     font-size: 16px;
   }

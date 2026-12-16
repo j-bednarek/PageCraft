@@ -3,8 +3,6 @@ import { m, useInView } from 'motion/react';
 import { EASE_OUT } from '../lib/motion';
 import styles from './RevealText.module.css';
 
-// Masked word reveal: every word rises from behind its own clipping box.
-// Screen readers get the plain sentence; the animated words are hidden from them.
 export default function RevealText({
     as: Tag = 'h2',
     text,

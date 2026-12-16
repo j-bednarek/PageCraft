@@ -12,6 +12,7 @@ import AuthPanel from '../landing/components/AuthPanel';
 import FadeImage from '../../assets/components/FadeImage';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import useIndicator from '../landing/lib/useIndicator';
+import { X } from 'lucide-react';
 const CATEGORY_LABELS = {
     all: 'All',
     portfolio: 'Portfolio',
@@ -40,7 +41,6 @@ function TemplateThumb({ template }) {
         </div>
     );
 }
-
 
 function GallerySkeleton() {
     return (
@@ -107,7 +107,7 @@ function PreviewModal({ template, onClose, onUse }) {
                             Use template
                         </button>
                         <button type="button" className="tg-close" aria-label="Close preview" onClick={onClose}>
-                            <i className="fa-solid fa-xmark"></i>
+                            <X size="1.2em" />
                         </button>
                     </div>
                 </header>
@@ -129,13 +129,10 @@ const [previewed, setPreviewed] = useState(null);
 const categories = templates ? ['all', ...new Set(templates.map((t) => t.category))] : [];
 const visible = templates ? templates.filter((t) => t.category === category || category === 'all') : [];
 
-
 const navigate = useNavigate();
 const { user } = useAuth();
 const [pendingKey, setPendingKey] = useState(null);
 const [authMode, setAuthMode] = useState(null);
-// The highlight behind the chosen category glides between the buttons. It
-// is placed once the templates (and so the buttons) have loaded.
 const filtersRef = useRef(null);
 useIndicator(filtersRef, templates ? categories.indexOf(category) : -1, '.tg-filter');
     useEffect(() => {

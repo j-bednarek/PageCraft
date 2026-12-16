@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 
-// Returns the id of the section that crosses the middle of the viewport.
-// Sections below the hero load separately, so ids that are not in the page
-// yet are picked up as soon as they appear.
 export default function useActiveSection(ids) {
     const [active, setActive] = useState(null);
     const key = ids.join(',');
 
     useEffect(() => {
+        if (!key) {
+            return undefined;
+        }
         const wanted = key.split(',');
         const watched = new Set();
         const observer = new IntersectionObserver((entries) => {

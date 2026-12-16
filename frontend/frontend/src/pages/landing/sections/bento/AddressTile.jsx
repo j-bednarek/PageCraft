@@ -9,8 +9,6 @@ import styles from './Bento.module.css';
 const CHECK_DELAY = 450;
 const SUGGESTIONS = ['studio-fryzur-lena', 'anna-i-michal', 'admin'];
 
-// Guests get the same format rules as the API; signed-in visitors also get a
-// real availability check, because /api/slugs/check needs a session.
 function describe({ slug, problem, signedIn, result }) {
     if (!slug) {
         return { tone: 'idle', text: 'Type the address you would like.' };
@@ -57,7 +55,6 @@ export default function AddressTile({ compact = false }) {
                 })
                 .catch((error) => {
                     if (!ignore) {
-                        // 401: the session has expired, so answer as for a guest.
                         setResult(error.response?.status === 401 ? { slug, guest: true } : { slug, failed: true });
                     }
                 });

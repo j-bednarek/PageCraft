@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
 import { SITE_HOST, SITE_URL } from '../../site';
+import { CircleCheck, ExternalLink, LoaderCircle, X } from 'lucide-react';
 
 const CHECK_DELAY = 400;
 const MIN_BUSY_MS = 700;
@@ -119,13 +120,13 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                 <header className="ed-modal-head">
                     <h2 id="publish-title">{publication.status ? 'Your page is live' : 'Publish your page'}</h2>
                     <button type="button" className="ed-icon-button" aria-label="Close" onClick={onClose}>
-                        <i className="fa-solid fa-xmark"></i>
+                        <X size="1.2em" />
                     </button>
                 </header>
 
                 {liveUrl && (
                     <a className="ed-live-link" href={liveUrl} target="_blank" rel="noreferrer">
-                        {liveUrl} <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                        {liveUrl} <ExternalLink size="1.2em" />
                     </a>
                 )}
 
@@ -153,7 +154,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
 
                 {notice && (
                     <p className="ed-modal-success" role="status">
-                        <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <CircleCheck size="1.2em" />
                         {notice}
                     </p>
                 )}
@@ -172,7 +173,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                         </button>
                     )}
                     <button type="button" className="ed-button-primary" onClick={publish} disabled={!canPublish} aria-busy={isBusy}>
-                        {isBusy && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>}
+                        {isBusy && <LoaderCircle size="1.2em" className="ed-spin" />}
                         {isBusy ? (publication.status ? 'Updating…' : 'Publishing…') : publication.status ? 'Update live page' : 'Publish'}
                     </button>
                 </div>

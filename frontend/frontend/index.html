@@ -4,9 +4,20 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script src="https://kit.fontawesome.com/329a8fa17a.js" crossorigin="anonymous" defer></script>
     <meta name="description" content="PageCraft lets small businesses build and publish a one-page website from a ready template." />
     <meta name="theme-color" content="#0E0D0C" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('pagecraft-theme') === 'light') {
+            document.documentElement.dataset.palette = 'harvest';
+            document.querySelector('meta[name="theme-color"]').content = '#FFFAF2';
+          }
+        } catch (error) {
+          document.documentElement.dataset.palette = 'ember';
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Instrument+Serif&family=JetBrains+Mono:wght@400..600&family=Onest:wght@400..700&display=swap" />
