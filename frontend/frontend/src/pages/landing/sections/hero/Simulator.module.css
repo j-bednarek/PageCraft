@@ -21,8 +21,6 @@
     transition: background-color 0.4s ease, border-color 0.4s ease;
 }
 
-/* Header: template tabs and the page status */
-
 .head {
     display: flex;
     align-items: center;
@@ -61,7 +59,6 @@
     opacity: 0.45;
 }
 
-/* One pill for the whole tab list; useIndicator writes the selected tab's box into --ind-*. */
 .tabPill {
     position: absolute;
     left: 0;
@@ -125,8 +122,6 @@
     background: var(--lp-accent-2);
 }
 
-/* Canvas: the address bar and the page itself */
-
 .canvas {
     padding: 10px;
 }
@@ -185,8 +180,6 @@
         transparent 100%
     );
 }
-
-/* Panel: name, style and publish */
 
 .panel {
     display: grid;
@@ -321,8 +314,6 @@
     color: var(--lp-error-fg);
     font: 12px/1.4 var(--lx-mono);
 }
-
-/* The slot under the window: hint, publishing steps, then the ticket */
 
 .slot {
     display: flex;

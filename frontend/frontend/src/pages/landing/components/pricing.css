@@ -1,8 +1,3 @@
-/*
- * Plan cards (PlanCard), used on the Plan & billing tab of /account. Same
- * look as the landing's pricing section: 1px borders, the recommended plan
- * lit from the top with the accent, prices in the narrow heavy cut.
- */
 .lp-plans {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -40,7 +35,6 @@
     border-color: rgba(var(--lp-accent-rgb), 0.8);
 }
 
-/* The plan you have: a 2px edge in the text colour (accent on the featured card). */
 .lp-plan.is-current {
     border-color: var(--lp-fg);
     box-shadow: inset 0 0 0 1px var(--lp-fg);

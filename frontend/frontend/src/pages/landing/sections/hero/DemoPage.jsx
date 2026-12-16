@@ -3,8 +3,6 @@ import { readableOn } from '../../../templates/themeOptions';
 import { fontStack } from '../../../../assets/shared/fonts';
 import styles from './DemoPage.module.css';
 
-// All three example pages stay mounted and cross-fade. Switching only changes
-// the animation target, so fast clicking can never leave the preview empty.
 const PAGE = {
     hidden: { opacity: 0, transition: { duration: 0.18 }, transitionEnd: { visibility: 'hidden' } },
     shown: (delay) => ({
@@ -19,14 +17,10 @@ const BLOCK = {
     shown: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 240, damping: 24 } },
 };
 
-// Same corner scale as the templates (themeOptions.js).
 const RADIUS = { sharp: 0, soft: 1, round: 1.6 };
 
-// Display serifs that only come in one weight are set at 400.
 const SINGLE_WEIGHT = ['Instrument Serif', 'DM Serif Display'];
 
-// One section of the page. In a draft, hovering it shows an outline and its
-// name, the way sections look in the real editor.
 function Block({ label, className = '', children }) {
     return (
         <m.div data-block data-label={label} className={`${styles.block} ${className}`} variants={BLOCK}>
@@ -35,7 +29,6 @@ function Block({ label, className = '', children }) {
     );
 }
 
-// The name flashes when it changes, to show the field and the page are linked.
 function Title({ name, className }) {
     return (
         <h3 className={className}>
@@ -44,8 +37,6 @@ function Title({ name, className }) {
     );
 }
 
-// Photos are only requested once `load` is true: the first example at once,
-// the others a moment after the hero has appeared.
 function Photo({ src, load, className }) {
     return (
         <span className={`${styles.photo} ${className}`}>

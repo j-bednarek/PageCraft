@@ -3,6 +3,7 @@ import axios from 'axios';
 import api from '../../../api/client';
 import { getErrorMessage } from '../../../api/errors';
 import { useEditorContext } from '../editorContext';
+import { ImageIcon } from 'lucide-react';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_INPUT_BYTES = 15 * 1024 * 1024;
@@ -80,7 +81,7 @@ return (
         <span className="ed-label">{label}</span>
         <div className="ed-image">
             <div className="ed-image-preview">
-                {url ? <img src={url} alt="" loading="lazy" decoding="async" /> : <i className="fa-regular fa-image" aria-hidden="true"></i>}
+                {url ? <img src={url} alt="" loading="lazy" decoding="async" /> : <ImageIcon size="1.2em" />}
             </div>
             <div className="ed-image-body">
     <input

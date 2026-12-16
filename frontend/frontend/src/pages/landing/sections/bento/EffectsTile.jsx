@@ -4,8 +4,6 @@ import Tile, { TileHead } from './Tile';
 import Segmented from './Segmented';
 import styles from './Bento.module.css';
 
-// The same three choices the editor offers under "Effects"
-// (EFFECT_FIELDS in src/pages/templates/themeOptions.js).
 const GROUPS = [
     { key: 'radius', label: 'Corners', options: [['sharp', 'Sharp'], ['soft', 'Soft'], ['round', 'Round']] },
     { key: 'motion', label: 'Animations', options: [['none', 'None'], ['subtle', 'Subtle'], ['lively', 'Lively']] },

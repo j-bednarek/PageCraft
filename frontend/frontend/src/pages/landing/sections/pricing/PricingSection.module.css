@@ -32,7 +32,6 @@
     background: var(--lp-surface);
 }
 
-/* The recommended plan is taller, lit from the top and carries the accent. */
 .card[data-featured] {
     margin-block: -16px;
     padding-block: calc(clamp(24px, 2.4vw, 34px) + 16px);
@@ -153,7 +152,6 @@
     }
 }
 
-/* Phones: heading, cards and the note centred. */
 @media (max-width: 760px) {
     .head {
         justify-items: center;

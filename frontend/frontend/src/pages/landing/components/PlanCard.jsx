@@ -1,8 +1,6 @@
-import { CheckIcon } from './Icons';
 import './pricing.css';
+import { Check } from 'lucide-react';
 
-// One plan on the Plan & billing tab of /account. Purely presentational: the
-// button that changes the plan comes in as children from PlanTab.
 export default function PlanCard({ name, description, price, features = [], featured = false, current = false, index = 0, children }) {
     const className = ['lp-plan', featured && 'lp-plan-featured', current && 'is-current'].filter(Boolean).join(' ');
 
@@ -20,7 +18,7 @@ export default function PlanCard({ name, description, price, features = [], feat
                 </p>
                 <ul className="lp-plan-features">
                     {features.map((feature) => (
-                        <li key={feature}><CheckIcon />{feature}</li>
+                        <li key={feature}><Check size={16} strokeWidth={2.2} />{feature}</li>
                     ))}
                 </ul>
                 {children}

@@ -1,9 +1,3 @@
-/*
- * Base layer for the landing. Everything is scoped to .lx so the rest of the
- * app keeps its own styles. Component styles live in CSS Modules and load
- * after this file, so a single class there overrides these resets.
- */
-
 .lx {
     position: relative;
     min-height: 100vh;
@@ -21,6 +15,10 @@
     transition: background-color 0.4s ease, color 0.4s ease;
 }
 
+.lx-chrome {
+    min-height: 0;
+}
+
 .lx :where(h1, h2, h3, h4, p, ul, ol, li, figure, blockquote, dl, dt, dd) {
     margin: 0;
     padding: 0;
@@ -34,8 +32,6 @@
     list-style: none;
 }
 
-/* Colour stays at low specificity so a component class (a button variant
-   rendered as a link, like "My pages") can set its own text colour. */
 .lx :where(a) {
     color: inherit;
 }
@@ -76,8 +72,6 @@
     background: var(--lp-accent);
     color: var(--lp-on-accent);
 }
-
-/* Layout and type primitives shared by the sections */
 
 .lx-shell {
     width: 100%;
@@ -134,10 +128,6 @@
     border: 0;
 }
 
-/*
- * Cursor spotlight for cards: a soft glow under the pointer and a lit 1px
- * edge. trackPointer() in lib/motion.js writes --mx / --my on pointer move.
- */
 .lx-spot {
     position: relative;
     isolation: isolate;
@@ -176,7 +166,6 @@
     }
 }
 
-/* Paper grain over the whole page. Static, so it costs one rasterisation. */
 .lx-grain {
     position: fixed;
     inset: 0;
@@ -188,13 +177,10 @@
     filter: invert(var(--lp-grain-invert, 0));
 }
 
-/* Lite tier (software rendering or slow frames, see lib/performance.js):
-   a fixed layer over the whole page is composited on every scrolled frame. */
 html[data-perf='lite'] .lx-grain {
     display: none;
 }
 
-/* Keeps the page roughly its height while the sections below the hero load. */
 .lx-pending {
     min-height: 200vh;
 }

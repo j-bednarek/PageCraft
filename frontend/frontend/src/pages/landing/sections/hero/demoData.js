@@ -1,15 +1,5 @@
 import { templateImage } from '../../../templates/assets';
 
-// The hero demo shows three of PageCraft's real templates, trimmed to what
-// fits in the demo window. Texts, colours, fonts and corner styles come from
-// their definitions (src/pages/templates/*/definition.js); each example has
-// three of its presets. Until one is picked, an example starts with
-// `lightStyle` (the first preset if not set) on the light landing theme and
-// `darkStyle` on the dark one. Portfolio starts in Monochrome in both, the
-// template's own default look.
-//
-// `editorKey` opens the same template in the editor (/editor/new/:templateKey).
-
 export const DEMOS = [
     {
         key: 'portfolio',
@@ -84,8 +74,6 @@ export const DEMOS = [
     },
 ];
 
-// The preset a page shows: the one picked in the demo, otherwise the
-// example's starting preset for the current landing theme.
 export function styleIndex(demo, picked, mode) {
     if (picked !== null) {
         return picked;

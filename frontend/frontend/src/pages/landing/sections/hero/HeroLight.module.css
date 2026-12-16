@@ -1,5 +1,3 @@
-/* Still CSS version of the light. It is always there, under the canvas, and
-   is all that remains on the lite tier or without WebGL. */
 .fallback {
     position: absolute;
     inset: 0;
@@ -24,7 +22,6 @@
     opacity: 1;
 }
 
-/* Lite tier switched on, or WebGL failed: fade to the CSS light. */
 .canvas[data-off],
 .canvas[data-failed='true'] {
     opacity: 0;

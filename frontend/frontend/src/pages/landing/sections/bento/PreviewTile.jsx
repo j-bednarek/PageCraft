@@ -11,7 +11,6 @@ const DEVICES = [
     { value: 'mobile', label: 'Mobile', icon: <Smartphone size={14} strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
-// Copy from the Local Business template (Studio Fryzur Lena).
 export default function PreviewTile({ compact = false }) {
     const [headline, setHeadline] = useState('Studio Fryzur Lena');
     const [device, setDevice] = useState('desktop');
@@ -33,7 +32,6 @@ export default function PreviewTile({ compact = false }) {
                         onChange={(event) => setHeadline(event.target.value)}
                     />
                 </label>
-                {/* A phone already shows the narrow layout, so the size switch is left out there. */}
                 {!compact && (
                     <Segmented label="Preview size" options={DEVICES} value={device} onChange={setDevice} />
                 )}

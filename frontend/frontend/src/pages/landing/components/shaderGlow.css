@@ -1,5 +1,3 @@
-/* Canvas of ShaderGlow (the login panel's moving light). Before, these rules
-   lived in pricing.css, so the panel depended on the plan cards' styles. */
 .sg {
     display: block;
     width: 100%;

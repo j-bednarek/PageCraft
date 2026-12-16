@@ -13,7 +13,6 @@ import styles from './ProcessSection.module.css';
 const COUNT = processSteps.length;
 const pad = (value) => String(value).padStart(2, '0');
 
-// Content slides out in the direction of travel: up when scrolling down, down when scrolling back.
 const roll = {
     enter: (direction) => ({ y: direction > 0 ? '105%' : '-105%' }),
     center: { y: '0%' },
@@ -156,7 +155,6 @@ function PinnedSteps({ theme }) {
     );
 }
 
-// Short names for the step tiles on phones (the full titles stay in data.js).
 const SHORT_LABELS = ['Visit', 'Sign up', 'Template', 'Edit', 'Plan', 'Go live'];
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
@@ -166,8 +164,6 @@ const slide = {
     exit: (direction) => ({ opacity: 0, x: direction * -28 }),
 };
 
-// Phones: one step at a time. Tiles jump straight to a step, the arrows walk
-// through them in order, and only the visible screenshot is downloaded.
 function SteppedSteps({ theme }) {
     const [view, setView] = useState({ active: 0, direction: 1 });
     const tabRefs = useRef([]);

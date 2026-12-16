@@ -60,3 +60,7 @@ body.light-page {
 @media (max-width: 480px) {
   p { font-size: 1.15rem; }
 }
+svg.lucide {
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}

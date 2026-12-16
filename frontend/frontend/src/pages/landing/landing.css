@@ -1,9 +1,3 @@
-/*
- * Shared base for the app pages that sit inside .lp-shell: /templates,
- * /account, their navigation and footer, and the login panel. Colours come
- * from theme/palettes.css, type and radii from theme/tokens.css.
- */
-
 .lp-shell {
     color: var(--lp-fg);
     font-family: var(--lx-font);

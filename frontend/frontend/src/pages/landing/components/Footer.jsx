@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useInView } from 'motion/react';
 import { useAuth } from '../../../context/AuthContext';
 import { AnimatedLogo } from './Logo';
@@ -8,15 +8,23 @@ import styles from './Footer.module.css';
 
 export default function Footer({ onLogin, onRegister }) {
     const { user } = useAuth();
+    const navigate = useNavigate();
+    const onLanding = useLocation().pathname === '/';
     const scrollTo = useScrollTo();
     const logoRef = useRef(null);
-    // The logo draws itself once, when it comes into view.
     const logoInView = useInView(logoRef, { once: true, margin: '0px 0px -10% 0px' });
 
-    function jump(id) {
-        return (event) => {
-            event.preventDefault();
-            scrollTo(`#${id}`);
+    function sectionLink(id) {
+        return {
+            href: onLanding ? `#${id}` : `/#${id}`,
+            onClick: (event) => {
+                event.preventDefault();
+                if (onLanding) {
+                    scrollTo(`#${id}`);
+                } else {
+                    navigate(`/#${id}`);
+                }
+            },
         };
     }
 
@@ -32,9 +40,9 @@ export default function Footer({ onLogin, onRegister }) {
                     <div>
                         <h2 className={styles.columnTitle}>Product</h2>
                         <ul>
-                            <li><a href="#process" onClick={jump('process')}>How it works</a></li>
+                            <li><a {...sectionLink('process')}>How it works</a></li>
                             <li><Link to="/templates">Templates</Link></li>
-                            <li><a href="#pricing" onClick={jump('pricing')}>Pricing</a></li>
+                            <li><a {...sectionLink('pricing')}>Pricing</a></li>
                         </ul>
                     </div>
                     <div>

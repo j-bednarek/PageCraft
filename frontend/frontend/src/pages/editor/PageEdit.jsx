@@ -1,5 +1,6 @@
 import fieldTypes from './fields/fieldTypes';
 import { getIn } from './contentState';
+import { ChevronDown } from 'lucide-react';
 
 export default function PageEdit({ fields, content, dispatch }) {
     const sections = [...new Set(fields.map((f) => f.section))];
@@ -10,7 +11,7 @@ export default function PageEdit({ fields, content, dispatch }) {
                 <details key={section} className="ed-section" open={index < 2}>
                     <summary className="ed-section-title">
                         <span>{section}</span>
-                        <i className="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        <ChevronDown size="1.2em" />
                     </summary>
 
                     <div className="ed-section-body">

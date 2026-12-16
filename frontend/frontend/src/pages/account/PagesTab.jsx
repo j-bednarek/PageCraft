@@ -6,6 +6,7 @@ import { formatDate } from './format';
 import FadeImage from '../../assets/components/FadeImage';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import { SITE_HOST } from '../../site';
+import { File, FileText } from 'lucide-react';
 
 function PagesSkeleton() {
     return (
@@ -106,7 +107,7 @@ export default function PagesTab({ usage }) {
             {pages && pages.length === 0 && (
                 <div className="acc-card acc-empty">
                     <div className="acc-empty-icon">
-                        <i className="fa-regular fa-file-lines"></i>
+                        <FileText size="1.2em" />
                     </div>
                     <h3>You don't have any pages yet</h3>
                     <p className="acc-subtle">
@@ -125,7 +126,7 @@ export default function PagesTab({ usage }) {
                             <div className="acc-thumb sk-host" aria-hidden="true">
                                 {page.templates?.thumbnail_url
                                     ? <FadeImage src={page.templates.thumbnail_url} alt="" width="64" height="44" />
-                                    : <i className="fa-regular fa-file"></i>}
+                                    : <File size="1.2em" />}
                             </div>
                             <div className="acc-list-main">
                                 <strong>{page.title}</strong>

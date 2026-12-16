@@ -4,8 +4,6 @@ import styles from './Bento.module.css';
 
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-// A radio group drawn as a segmented control. One pill glides to the chosen
-// option (useIndicator writes its position, CSS animates it).
 export default function Segmented({ label, options, value, onChange }) {
     const groupRef = useRef(null);
     const refs = useRef([]);

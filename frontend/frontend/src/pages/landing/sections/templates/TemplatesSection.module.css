@@ -5,7 +5,6 @@
     isolation: isolate;
 }
 
-/* The selected template tints the whole section, very faintly. */
 .ambient {
     position: absolute;
     inset: 0;
@@ -13,7 +12,6 @@
     pointer-events: none;
 }
 
-/* Lite tier: a 70 px blur over a full-width image is expensive without a GPU. */
 :global(html[data-perf='lite']) .ambient {
     display: none;
 }
@@ -60,8 +58,6 @@
 .stage {
     margin-top: clamp(40px, 6vw, 88px);
 }
-
-/* Details strip under the fan, like the spec line on a proof sheet */
 
 .details {
     display: grid;
@@ -173,8 +169,6 @@
     transform: scaleX(1);
 }
 
-/* Narrow screens: one card snapped to the centre, neighbours peeking in */
-
 .carousel {
     --card: min(78vw, 360px);
     margin-inline: calc(var(--lx-gutter) * -1);
@@ -272,7 +266,6 @@
         justify-self: start;
     }
 
-    /* The details sit right under the centred card. */
     .stage {
         margin-top: 36px;
     }
@@ -285,7 +278,6 @@
     }
 }
 
-/* Phones: heading and details centred under the centred card. */
 @media (max-width: 760px) {
     .head {
         justify-items: center;

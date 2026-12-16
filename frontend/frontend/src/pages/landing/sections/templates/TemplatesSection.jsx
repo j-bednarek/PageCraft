@@ -9,8 +9,6 @@ import useMediaQuery, { WIDE } from '../../lib/useMediaQuery';
 import { EASE_OUT } from '../../lib/motion';
 import styles from './TemplatesSection.module.css';
 
-// Narrow screens: a carousel with one card snapped to the centre. Whatever card
-// sits in the centre is the selected one, so the details below always match it.
 function TemplateCarousel({ selected, onSelect }) {
     const railRef = useRef(null);
     const cardRefs = useRef([]);
@@ -24,7 +22,6 @@ function TemplateCarousel({ selected, onSelect }) {
         return card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
     }
 
-    // Start with the selected card in the centre, without animating there.
     useEffect(() => {
         const rail = railRef.current;
         const card = cardRefs.current[firstSelected.current];
