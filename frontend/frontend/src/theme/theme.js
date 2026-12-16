@@ -1,27 +1,96 @@
-export const THEME_KEY = 'pagecraft-theme';
-export const PALETTES = { light: 'graphite', dark: 'graphite-night' };
+// Two site themes. The colours live in palettes.css; `bg` here only feeds
+// the <meta name="theme-color"> tag.
+//
+// Every visit starts in the dark theme: <html data-palette="ember"> is set in
+// index.html. The switch in the navigation changes the theme for the rest of
+// the visit; nothing is stored, and the system setting is not read.
+export const PALETTES = [
+    { id: 'ember', name: 'Graphite Ember', scheme: 'dark', bg: '#0E0D0C' },
+    { id: 'harvest', name: 'Harvest', scheme: 'light', bg: '#FFFAF2' },
+];
+
+export const DARK_PALETTE = 'ember';
+export const LIGHT_PALETTE = 'harvest';
+export const DEFAULT_PALETTE = DARK_PALETTE;
+
+export function paletteById(id) {
+    return PALETTES.find((palette) => palette.id === id) ?? null;
+}
+
+export function currentPalette() {
+    return document.documentElement.dataset.palette ?? DEFAULT_PALETTE;
+}
+
+export function schemeOf(id) {
+    const palette = paletteById(id);
+    if (palette) {
+        return palette.scheme;
+    }
+    return paletteById(DEFAULT_PALETTE).scheme;
+}
 
 export function currentTheme() {
-    return document.documentElement.dataset.palette === PALETTES.dark ? 'dark' : 'light';
+    return schemeOf(currentPalette());
 }
 
-export function savedTheme() {
-    try {
-        return localStorage.getItem(THEME_KEY);
-    } catch {
+// Accepts a pointer event, a keyboard-triggered click or a plain { x, y } point
+// and returns the point the theme transition should grow from.
+export function originFrom(source) {
+    if (!source) {
         return null;
     }
+    if (typeof source.x === 'number' && typeof source.y === 'number' && !('clientX' in source)) {
+        return source;
+    }
+    const fromKeyboard = source.detail === 0 || (source.clientX === 0 && source.clientY === 0);
+    if (!fromKeyboard && typeof source.clientX === 'number') {
+        return { x: source.clientX, y: source.clientY };
+    }
+    const rect = source.currentTarget?.getBoundingClientRect?.();
+    return rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null;
 }
 
-export function applyTheme(theme, persist = true) {
-    document.documentElement.dataset.palette = PALETTES[theme] ?? PALETTES.light;
-    if (persist) {
-        try {
-            localStorage.setItem(THEME_KEY, theme);
-        } catch {
-            window.dispatchEvent(new Event('lp-palette'));
-            return;
-        }
+function syncThemeColor(id) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const palette = paletteById(id);
+    if (meta && palette) {
+        meta.setAttribute('content', palette.bg);
     }
+}
+
+function commit(id) {
+    document.documentElement.dataset.palette = id;
+    syncThemeColor(id);
     window.dispatchEvent(new Event('lp-palette'));
+}
+
+// The circular reveal snapshots the whole page; on phones a plain colour
+// change is cheaper and reads just as well.
+function skipReveal() {
+    return window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches;
+}
+
+export function applyPalette(id, { origin = null } = {}) {
+    const palette = paletteById(id) ?? paletteById(DEFAULT_PALETTE);
+    if (palette.id === currentPalette()) {
+        return;
+    }
+
+    const point = originFrom(origin);
+    const root = document.documentElement;
+    if (point && typeof document.startViewTransition === 'function' && !skipReveal()) {
+        root.style.setProperty('--vt-x', `${Math.round(point.x)}px`);
+        root.style.setProperty('--vt-y', `${Math.round(point.y)}px`);
+        root.dataset.vt = 'palette';
+        const transition = document.startViewTransition(() => commit(palette.id));
+        transition.finished.finally(() => {
+            delete root.dataset.vt;
+        });
+        return;
+    }
+    commit(palette.id);
+}
+
+export function toggleTheme(origin = null) {
+    applyPalette(currentTheme() === 'dark' ? LIGHT_PALETTE : DARK_PALETTE, { origin });
 }

@@ -1,4 +1,7 @@
-.lp.lp-auth {
+/* .lp-shell (landing.css) gives the panel its text colour, type and resets. */
+.lp-shell.lp-auth {
+    font-size: 16px;
+    line-height: 1.5;
     position: fixed;
     inset: 0;
     z-index: 100;
@@ -51,15 +54,17 @@
 
 .lp-auth-quote {
     max-width: 9em;
-    font-family: var(--lp-display);
+    font-family: var(--lx-font);
     font-size: clamp(36px, 4vw, 50px);
-    font-weight: 400;
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
     line-height: 1.02;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.028em;
     text-shadow: 0 2px 24px rgba(var(--lp-shadow-rgb), 0.45);
 }
 
 .lp-auth-address {
+    font-family: var(--lx-mono);
     display: inline-flex;
     align-items: center;
     gap: 2px;
@@ -171,11 +176,12 @@
 }
 
 .lp-auth-title {
-    font-family: var(--lp-display);
+    font-family: var(--lx-font);
     font-size: 38px;
-    font-weight: 400;
+    font-stretch: var(--lx-display-wdth);
+    font-weight: 720;
     line-height: 1.05;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.028em;
 }
 
 .lp-auth-subtitle {
@@ -363,8 +369,24 @@
     to { opacity: 1; transform: none; }
 }
 
+.lp-shell.lp-auth.is-closing {
+    animation: lp-auth-fade-out 0.22s ease both;
+}
+
+.lp-shell.lp-auth.is-closing .lp-auth-panel {
+    animation: lp-auth-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes lp-auth-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes lp-auth-out {
+    to { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+
 @media (max-width: 780px) {
-    .lp.lp-auth {
+    .lp-shell.lp-auth {
         align-items: flex-start;
         padding: 12px;
     }
@@ -411,10 +433,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lp.lp-auth,
+    .lp-shell.lp-auth,
     .lp-auth-panel,
     .lp-auth-body,
-    .lp-auth-slug {
+    .lp-auth-slug,
+    .lp-shell.lp-auth.is-closing,
+    .lp-shell.lp-auth.is-closing .lp-auth-panel {
         animation: none;
     }
 }

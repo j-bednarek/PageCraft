@@ -1,3 +1,4 @@
+/* Footer of the app pages, in the style of the landing's footer. */
 .lp-footer {
     background: var(--lp-bg);
     border-top: 1px solid var(--lp-line);
@@ -5,9 +6,9 @@
 
 .lp-footer-inner,
 .lp-footer-bottom {
-    max-width: 1200px;
+    max-width: var(--lx-max);
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 var(--lx-gutter);
     box-sizing: border-box;
 }
 
@@ -15,25 +16,31 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: flex-end;
     gap: 40px;
-    padding-top: 64px;
+    padding-top: 56px;
     padding-bottom: 48px;
+}
+
+.lp-footer-brand {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
 }
 
 .lp-footer-logo {
     font-size: 19px;
-    color: var(--lp-fg);
+    color: var(--lp-logo);
 }
 
 .lp-footer-logo:hover {
-    color: var(--lp-fg);
+    color: var(--lp-logo);
 }
 
 .lp-footer-brand p {
-    max-width: 260px;
-    margin-top: 14px;
-    font-size: 14px;
-    line-height: 1.6;
+    max-width: 34ch;
+    font-size: 15px;
+    line-height: 1.55;
     color: var(--lp-muted);
 }
 
@@ -45,8 +52,9 @@
 
 .lp-footer-title {
     margin-bottom: 14px;
-    font-size: 14px;
-    font-weight: 600;
+    color: var(--lp-muted);
+    font: 500 12px/1 var(--lx-mono);
+    letter-spacing: 0;
 }
 
 .lp-footer-cols ul {
@@ -56,13 +64,14 @@
 }
 
 .lp-footer-cols a {
-    font-size: 14px;
-    color: var(--lp-muted);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--lp-fg);
     transition: color 0.2s ease;
 }
 
 .lp-footer-cols a:hover {
-    color: var(--lp-fg);
+    color: var(--lp-accent-ink);
 }
 
 .lp-footer-bottom {
@@ -73,6 +82,28 @@
     padding-top: 20px;
     padding-bottom: 28px;
     border-top: 1px solid var(--lp-line);
-    font-size: 13px;
     color: var(--lp-muted);
+    font: 12px/1.4 var(--lx-mono);
+    letter-spacing: 0;
+}
+
+/* Phones: everything centred, like the landing's footer. */
+@media (max-width: 760px) {
+    .lp-footer-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .lp-footer-brand {
+        justify-items: center;
+    }
+
+    .lp-footer-cols {
+        justify-content: center;
+    }
+
+    .lp-footer-bottom {
+        justify-content: center;
+    }
 }

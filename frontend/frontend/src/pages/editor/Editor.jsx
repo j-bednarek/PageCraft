@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import useAutosave from './useAutosave';
@@ -9,12 +9,20 @@ import PageEdit from './PageEdit';
 import { GOOGLE_FONTS_URL } from '../../assets/shared/fonts';
 import PublishModal from './PublishModal';
 import ThemeToggle from '../../theme/ThemeToggle';
+import useIndicator from '../landing/lib/useIndicator';
 import '../landing/landing.css';
 import './editor.css';
 
 const DEVICES = [
     { key: 'desktop', label: 'Desktop', icon: 'fa-solid fa-desktop' },
     { key: 'mobile', label: 'Mobile', icon: 'fa-solid fa-mobile-screen' },
+];
+
+// On phones the fields and the preview do not fit side by side: a switch at
+// the bottom shows one of them at a time (see the 760px media query).
+const PANES = [
+    { key: 'edit', label: 'Edit', icon: 'fa-solid fa-sliders' },
+    { key: 'preview', label: 'Preview', icon: 'fa-regular fa-eye' },
 ];
 
 const SAVE_LABELS = {
@@ -27,6 +35,12 @@ const SAVE_LABELS = {
 
 export default function Editor({ page, template }) {
     const [device, setDevice] = useState('desktop');
+    // The highlight in the Desktop / Mobile switch glides between the buttons.
+    const devicesRef = useRef(null);
+    useIndicator(devicesRef, DEVICES.findIndex((d) => d.key === device), '.ed-device');
+    const [pane, setPane] = useState('edit');
+    const panesRef = useRef(null);
+    useIndicator(panesRef, PANES.findIndex((p) => p.key === pane), '.ed-pane');
     const [title, setTitle] = useState(page.title || 'Untitled page');
     const [publication, setPublication] = useState({ status: page.status, slug: page.slug });
     const [isPublishOpen, setIsPublishOpen] = useState(false);
@@ -71,7 +85,7 @@ export default function Editor({ page, template }) {
 
     return (
         <EditorContext.Provider value={editorContext}>
-            <div className="ed">
+            <div className="ed" data-pane={pane}>
                 <header className="ed-topbar">
                     <div className="ed-topbar-left">
                         <Link to="/account" className="ed-back">
@@ -92,7 +106,8 @@ export default function Editor({ page, template }) {
                         </div>
                     </div>
 
-                    <div className="ed-devices" role="group" aria-label="Preview size">
+                    <div ref={devicesRef} className="ed-devices" role="group" aria-label="Preview size">
+                        <span className="ed-devices-pill" aria-hidden="true" />
                         {DEVICES.map((d) => (
                             <button
                                 key={d.key}
@@ -153,6 +168,22 @@ export default function Editor({ page, template }) {
                         </PreviewFrame>
                     </div>
                 </main>
+
+                <div ref={panesRef} className="ed-panes" role="group" aria-label="Editor view">
+                    <span className="ed-panes-pill" aria-hidden="true" />
+                    {PANES.map((p) => (
+                        <button
+                            key={p.key}
+                            type="button"
+                            className={pane === p.key ? 'ed-pane active' : 'ed-pane'}
+                            aria-pressed={pane === p.key}
+                            onClick={() => setPane(p.key)}
+                        >
+                            <i className={p.icon} aria-hidden="true"></i>
+                            {p.label}
+                        </button>
+                    ))}
+                </div>
                 {isPublishOpen && (
                     <PublishModal
                         pageId={pageId}

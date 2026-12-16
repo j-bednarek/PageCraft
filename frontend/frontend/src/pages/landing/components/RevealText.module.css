@@ -1,0 +1,13 @@
+/* The padding lets descenders and accents show through the clip;
+   the matching negative margin keeps the line box unchanged. */
+.mask {
+    display: inline-block;
+    overflow: hidden;
+    padding: 0.08em 0.04em 0.16em;
+    margin: -0.08em -0.04em -0.16em;
+    vertical-align: top;
+}
+
+.word {
+    display: inline-block;
+}

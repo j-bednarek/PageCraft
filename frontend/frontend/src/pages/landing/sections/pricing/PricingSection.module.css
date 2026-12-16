@@ -1,0 +1,174 @@
+.section {
+    padding: clamp(110px, 12vw, 180px) 0 clamp(110px, 12vw, 170px);
+    border-top: 1px solid var(--lp-line);
+}
+
+.head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 32px 64px;
+    margin-bottom: clamp(48px, 6vw, 88px);
+}
+
+.heading {
+    max-width: 12ch;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: clamp(24px, 2.4vw, 34px);
+    border: 1px solid var(--lp-line);
+    border-radius: var(--lx-r-l);
+    background: var(--lp-surface);
+}
+
+/* The recommended plan is taller, lit from the top and carries the accent. */
+.card[data-featured] {
+    margin-block: -16px;
+    padding-block: calc(clamp(24px, 2.4vw, 34px) + 16px);
+    border-color: rgba(var(--lp-accent-rgb), 0.55);
+    background:
+        radial-gradient(120% 55% at 50% 0%, rgba(var(--lp-accent-rgb), 0.13), transparent 62%),
+        var(--lp-surface);
+    box-shadow: 0 0 0 1px rgba(var(--lp-accent-rgb), 0.12), 0 50px 90px -50px rgba(var(--lp-accent-rgb), 0.45);
+}
+
+.cardHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.name {
+    color: var(--lp-heading);
+    font-size: 1.4rem;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--lp-accent);
+    color: var(--lp-on-accent);
+    font: 500 11.5px/1 var(--lx-mono);
+}
+
+.description {
+    min-height: 3em;
+    color: var(--lp-muted);
+    font-size: var(--lx-small);
+}
+
+.price {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 8px 0 20px;
+    border-bottom: 1px solid var(--lp-line);
+}
+
+.amount {
+    color: var(--lp-heading);
+    font-size: clamp(3.4rem, 2.2rem + 3vw, 5rem);
+    font-stretch: 78%;
+    font-weight: 780;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+}
+
+.card[data-featured] .amount {
+    color: var(--lp-accent-ink);
+}
+
+.unit {
+    display: grid;
+    gap: 3px;
+    padding-bottom: 4px;
+    color: var(--lp-muted);
+    font: 12.5px/1.2 var(--lx-mono);
+}
+
+.unit b {
+    color: var(--lp-fg);
+    font-weight: 500;
+}
+
+.features {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 11px;
+    font-size: var(--lx-small);
+}
+
+.features li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+}
+
+.features svg {
+    margin-top: 3px;
+    color: var(--lp-accent-ink);
+}
+
+.cta {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.note {
+    margin-top: 40px;
+    color: var(--lp-muted);
+    font: 12.5px/1.5 var(--lx-mono);
+}
+
+@media (max-width: 960px) {
+    .head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .plans {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 540px;
+    }
+
+    .card[data-featured] {
+        margin-block: 0;
+        padding-block: clamp(24px, 2.4vw, 34px);
+    }
+}
+
+/* Phones: heading, cards and the note centred. */
+@media (max-width: 760px) {
+    .head {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .heading {
+        max-width: none;
+    }
+
+    .plans {
+        margin-inline: auto;
+    }
+
+    .note {
+        text-align: center;
+    }
+}

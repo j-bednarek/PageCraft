@@ -1,0 +1,144 @@
+/*
+ * Site palettes: Graphite Ember (dark, default) and Harvest (light).
+ * Every palette defines the full --lp-* token set, because the account page,
+ * the template gallery, the editor chrome and the auth panel all read the
+ * same tokens. The no-flash script in index.html sets data-palette on <html>
+ * before the first paint; theme.js changes it afterwards.
+ *
+ * Tokens added for the new landing:
+ *   --lp-accent-ink  accent for text and focus rings (dark enough on light paper)
+ *   --lp-accent-2    second accent (status sparks, "changes not live")
+ *   --lp-surface-3   third surface step
+ *   --lp-glow-*      the WebGL light in the hero: colours, strength, marbled veins,
+ *                    and the size and brightness of the pool under the pointer
+ *   --lp-grain-*     film grain strength, and whether to invert it on paper
+ */
+
+:root[data-palette='ember'] {
+    color-scheme: dark;
+    --lp-bg: #0e0d0c;
+    --lp-bg-rgb: 14, 13, 12;
+    --lp-field: #1c1a18;
+    --lp-fg: #f2ece6;
+    --lp-fg-rgb: 242, 236, 230;
+    --lp-fg-hover: #ffffff;
+    --lp-muted: #a39890;
+    --lp-faint: #615853;
+    --lp-surface: #171514;
+    --lp-surface-2: #1f1c1a;
+    --lp-surface-3: #282420;
+    --lp-band: #121110;
+    --lp-line: #262321;
+    --lp-line-strong: #36312e;
+    --lp-accent: #ff7a3d;
+    --lp-accent-rgb: 255, 122, 61;
+    --lp-accent-ink: #ff7a3d;
+    --lp-accent-2: #ffd166;
+    --lp-on-accent: #1a0a03;
+    --lp-heading: #f7f2ec;
+    --lp-dark: #141210;
+    --lp-on-dark: #f2ece6;
+    --lp-on-dark-muted: #a39890;
+    --lp-logo: #f2ece6;
+    --lp-logo-inverted: #ff7a3d;
+    --lp-auth-base: #12100f;
+    --lp-auth-deep: #3a1a0b;
+    --lp-auth-glow: #b8501f;
+    --lp-auth-highlight: #ff9a66;
+    --lp-shadow-rgb: 0, 0, 0;
+    --lp-success-bg: #1c2a1c;
+    --lp-success-fg: #9ee2a6;
+    --lp-error-bg: #3a1612;
+    --lp-error-fg: #ffb3a6;
+    --lp-live: #ff7a3d;
+    --lp-danger: #ff6b5b;
+    --lp-danger-rgb: 255, 107, 91;
+    --lp-glow-deep: #2a1308;
+    --lp-glow-mid: #8a3a14;
+    --lp-glow-high: #ff7a3d;
+    --lp-glow-strength: 1;
+    --lp-glow-veins: 0;
+    --lp-glow-size: 1;
+    --lp-glow-focus: 1;
+    --lp-grain-opacity: 0.075;
+    --lp-grain-invert: 0;
+}
+
+/*
+ * Harvest: the warm light counterpart of Graphite Ember. Cream paper and the
+ * Harvest orange, with warm graphite ink instead of navy so both modes read as
+ * one family. The orange is too light for small text on cream (about 2.8:1),
+ * so text and focus rings use --lp-accent-ink (about 5:1), and buttons put
+ * dark ink on the orange (about 6:1), the same way Graphite Ember does.
+ */
+:root[data-palette='harvest'] {
+    color-scheme: light;
+    --lp-bg: #fffaf2;
+    --lp-bg-rgb: 255, 250, 242;
+    --lp-field: #ffffff;
+    --lp-fg: #1c1714;
+    --lp-fg-rgb: 28, 23, 20;
+    --lp-fg-hover: #3a302a;
+    --lp-muted: #6b5d52;
+    --lp-faint: #b3a596;
+    --lp-surface: #ffffff;
+    --lp-surface-2: #fff1e0;
+    --lp-surface-3: #fde7c8;
+    --lp-band: #fff4e6;
+    --lp-line: #f1e2cf;
+    --lp-line-strong: #e2c9a8;
+    --lp-accent: #f3722c;
+    --lp-accent-rgb: 243, 114, 44;
+    --lp-accent-ink: #b5491a;
+    --lp-accent-2: #f9a826;
+    --lp-on-accent: #1c1714;
+    --lp-heading: #1c1714;
+    --lp-dark: #1c1714;
+    --lp-on-dark: #fffaf2;
+    --lp-on-dark-muted: #c2b4a6;
+    --lp-logo: #1c1714;
+    --lp-logo-inverted: #f3722c;
+    --lp-auth-base: #1c1714;
+    --lp-auth-deep: #5a2a12;
+    --lp-auth-glow: #f3722c;
+    --lp-auth-highlight: #f9c74f;
+    --lp-shadow-rgb: 60, 40, 24;
+    --lp-success-bg: #e8f2e1;
+    --lp-success-fg: #2f6b3a;
+    --lp-error-bg: #fbe5dc;
+    --lp-error-fg: #a3301f;
+    --lp-live: #f3722c;
+    --lp-danger: #c0392b;
+    --lp-danger-rgb: 192, 57, 43;
+    --lp-glow-deep: #fbe3c9;
+    --lp-glow-mid: #f7bd8f;
+    --lp-glow-high: #e8692c;
+    --lp-glow-strength: 0.85;
+    --lp-glow-veins: 0.5;
+    /* On paper a wide pool reads as a smudge, so the light under the pointer
+       is a little smaller and brighter than on the dark theme. */
+    --lp-glow-size: 0.75;
+    --lp-glow-focus: 1.2;
+    --lp-grain-opacity: 0.06;
+    --lp-grain-invert: 1;
+}
+
+/* Theme change: the new palette grows as a circle from the click point. */
+:root[data-vt='palette']::view-transition-old(root),
+:root[data-vt='palette']::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+:root[data-vt='palette']::view-transition-new(root) {
+    animation: lp-palette-reveal 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@keyframes lp-palette-reveal {
+    from {
+        clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+    to {
+        clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+    }
+}

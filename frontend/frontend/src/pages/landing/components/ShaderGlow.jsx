@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import './shaderGlow.css';
 
 const VERTEX = `
 attribute vec2 position;

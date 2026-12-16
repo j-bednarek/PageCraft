@@ -1,0 +1,90 @@
+.button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-family: var(--lx-font);
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    isolation: isolate;
+    transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* A wider, invisible hit area: the pull starts just before the cursor arrives. */
+.button::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border-radius: inherit;
+}
+
+.button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    transition: transform 0.45s var(--lx-ease-out);
+}
+
+.button:hover .icon {
+    transform: translate(2px, -2px);
+}
+
+.sm {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+}
+
+.md {
+    height: 50px;
+    padding: 0 24px;
+    font-size: 15.5px;
+}
+
+.lg {
+    height: 62px;
+    padding: 0 32px;
+    font-size: 17px;
+}
+
+.primary {
+    background: var(--lp-accent);
+    color: var(--lp-on-accent);
+    box-shadow: 0 0 0 0 rgba(var(--lp-accent-rgb), 0);
+}
+
+.primary:hover {
+    box-shadow: 0 0 0 6px rgba(var(--lp-accent-rgb), 0.14), 0 18px 50px -18px rgba(var(--lp-accent-rgb), 0.75);
+}
+
+.solid {
+    background: var(--lp-fg);
+    color: var(--lp-bg);
+}
+
+.solid:hover {
+    background: var(--lp-fg-hover);
+}
+
+.ghost {
+    background: transparent;
+    color: var(--lp-fg);
+    box-shadow: inset 0 0 0 1px var(--lp-line-strong);
+}
+
+.ghost:hover {
+    box-shadow: inset 0 0 0 1px var(--lp-fg);
+}

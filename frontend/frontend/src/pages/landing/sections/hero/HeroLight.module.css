@@ -1,0 +1,32 @@
+/* Still CSS version of the light. It is always there, under the canvas, and
+   is all that remains on the lite tier or without WebGL. */
+.fallback {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(30% 38% at 74% 40%, color-mix(in srgb, var(--lp-glow-high) 45%, transparent), transparent 75%),
+        radial-gradient(60% 68% at 70% 45%, var(--lp-glow-mid), transparent 72%),
+        radial-gradient(80% 80% at 92% -10%, var(--lp-glow-deep), transparent 70%),
+        var(--lp-bg);
+}
+
+.canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.4s ease 0.1s;
+}
+
+.canvas[data-ready='true'] {
+    opacity: 1;
+}
+
+/* Lite tier switched on, or WebGL failed: fade to the CSS light. */
+.canvas[data-off],
+.canvas[data-failed='true'] {
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}

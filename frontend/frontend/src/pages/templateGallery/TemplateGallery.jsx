@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
 import { getTemplate } from '../templates/registry';
@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import AuthPanel from '../landing/components/AuthPanel';
 import FadeImage from '../../assets/components/FadeImage';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
+import useIndicator from '../landing/lib/useIndicator';
 const CATEGORY_LABELS = {
     all: 'All',
     portfolio: 'Portfolio',
@@ -133,6 +134,10 @@ const navigate = useNavigate();
 const { user } = useAuth();
 const [pendingKey, setPendingKey] = useState(null);
 const [authMode, setAuthMode] = useState(null);
+// The highlight behind the chosen category glides between the buttons. It
+// is placed once the templates (and so the buttons) have loaded.
+const filtersRef = useRef(null);
+useIndicator(filtersRef, templates ? categories.indexOf(category) : -1, '.tg-filter');
     useEffect(() => {
         document.body.classList.add('light-page');
         return () => document.body.classList.remove('light-page');
@@ -183,7 +188,8 @@ function handleAuthSuccess() {
             {!error && templates === null && <GallerySkeleton />}
 
            {categories.length > 0 && (
-            <div className="tg-filters" role="group" aria-label="Filter by category">
+            <div ref={filtersRef} className="tg-filters" role="group" aria-label="Filter by category">
+            <span className="tg-filter-pill" aria-hidden="true" />
             {categories.map((c) => (
             <button
                 key={c}
@@ -198,9 +204,9 @@ function handleAuthSuccess() {
     </div>
 )}
 
-<div className="tg-grid">
-    {visible.map((template) => (
-        <article className="tg-card" key={template.id}>
+<div className="tg-grid" key={category}>
+    {visible.map((template, index) => (
+        <article className="tg-card" key={template.id} style={{ '--i': index }}>
             
 <button type="button" className="tg-card-preview" onClick={() => setPreviewed(template)}>
                 <TemplateThumb template={template} />
