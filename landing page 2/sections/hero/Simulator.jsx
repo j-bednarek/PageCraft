@@ -1,10 +1,11 @@
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, motion, stagger, useAnimate } from 'motion/react';
 import { ArrowUpRight, Check, Lock } from 'lucide-react';
-import MiniSite from './MiniSite';
+import { usePalette } from '@app/theme/useTheme';
+import DemoPage from './DemoPage';
+import { DEMOS } from './demoData';
 import CropMarks from '../../components/CropMarks';
-import useTemplateFonts from './useTemplateFonts';
-import { SIM_TEMPLATES } from './simData';
+import useMediaQuery, { FINE_POINTER } from '../../lib/useMediaQuery';
 import { SITE_DOMAIN, slugProblem, slugify } from '../../lib/slug';
 import { EASE_IN_OUT, EASE_OUT, SPRING_BOUNCY, SPRING_SNAPPY } from '../../lib/motion';
 import styles from './Simulator.module.css';
@@ -25,7 +26,7 @@ function createState() {
     return {
         active: 0,
         switched: false,
-        pages: SIM_TEMPLATES.map((template) => ({ preset: 0, name: template.name, phase: 'draft', liveSlug: null })),
+        pages: DEMOS.map((demo) => ({ style: 0, name: demo.name, phase: 'draft', liveSlug: null })),
     };
 }
 
@@ -42,8 +43,8 @@ function reducer(state, action) {
     switch (action.type) {
         case 'select':
             return action.index === state.active ? state : { ...state, active: action.index, switched: true };
-        case 'preset':
-            return { ...state, pages: update(state.active, { preset: action.index, phase: afterEdit(page.phase) }) };
+        case 'style':
+            return { ...state, pages: update(state.active, { style: action.index, phase: afterEdit(page.phase) }) };
         case 'rename':
             return { ...state, pages: update(state.active, { name: action.name, phase: afterEdit(page.phase) }) };
         case 'publish':
@@ -63,14 +64,16 @@ export default function Simulator({ onUseTemplate }) {
     const [state, dispatch] = useReducer(reducer, null, createState);
     const [step, setStep] = useState(0);
     const [scope, animate] = useAnimate();
+    const { theme } = usePalette();
+    const finePointer = useMediaQuery(FINE_POINTER);
     const tabRefs = useRef([]);
-    const presetRefs = useRef([]);
+    const styleRefs = useRef([]);
     const uid = useId();
-    useTemplateFonts();
 
-    const template = SIM_TEMPLATES[state.active];
+    const demo = DEMOS[state.active];
     const page = state.pages[state.active];
-    const preset = template.presets[page.preset];
+    const style = demo.styles[page.style];
+    const mode = theme === 'dark' ? 'dark' : 'light';
     const publishing = page.phase === 'publishing';
     const published = page.liveSlug !== null;
     const draftSlug = slugify(page.name);
@@ -95,7 +98,7 @@ export default function Simulator({ onUseTemplate }) {
         }
         dispatch({ type: 'publish' });
         // The page re-sets: each section drops back into place, then a scan line passes.
-        animate('[data-block]', { y: [18, 0], opacity: [0.2, 1] }, { delay: stagger(0.12, { startDelay: 0.1 }), type: 'spring', stiffness: 260, damping: 18 });
+        animate(`[data-page="${demo.key}"] [data-block]`, { y: [18, 0], opacity: [0.2, 1] }, { delay: stagger(0.12, { startDelay: 0.1 }), type: 'spring', stiffness: 260, damping: 18 });
         animate('[data-scan]', { y: ['-100%', '100%'], opacity: [0, 1, 1, 0] }, { duration: 1.25, ease: 'easeInOut' });
     }
 
@@ -104,19 +107,19 @@ export default function Simulator({ onUseTemplate }) {
             return;
         }
         event.preventDefault();
-        const next = nextIndex(index, event.key, SIM_TEMPLATES.length);
+        const next = nextIndex(index, event.key, DEMOS.length);
         dispatch({ type: 'select', index: next });
         tabRefs.current[next]?.focus();
     }
 
-    function onPresetKey(event, index) {
+    function onStyleKey(event, index) {
         if (!(event.key in ARROWS)) {
             return;
         }
         event.preventDefault();
-        const next = nextIndex(index, event.key, template.presets.length);
-        dispatch({ type: 'preset', index: next });
-        presetRefs.current[next]?.focus();
+        const next = nextIndex(index, event.key, demo.styles.length);
+        dispatch({ type: 'style', index: next });
+        styleRefs.current[next]?.focus();
     }
 
     const buttonLabel = publishing
@@ -144,8 +147,8 @@ export default function Simulator({ onUseTemplate }) {
                     transition={{ delay: 0.45, duration: 1.1, ease: EASE_IN_OUT }}
                 >
                     <div className={styles.head}>
-                        <div className={styles.tabs} role="tablist" aria-label="Template">
-                            {SIM_TEMPLATES.map((item, index) => {
+                        <div className={styles.tabs} role="tablist" aria-label="Example page">
+                            {DEMOS.map((item, index) => {
                                 const selected = index === state.active;
                                 return (
                                     <button
@@ -176,19 +179,29 @@ export default function Simulator({ onUseTemplate }) {
                         </span>
                     </div>
 
-                    <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${template.key}`} className={styles.canvas}>
+                    <div id={`${uid}-panel`} role="tabpanel" aria-labelledby={`${uid}-tab-${demo.key}`} className={styles.canvas}>
                         <div className={styles.address} data-live={published || undefined}>
                             <Lock size={11} strokeWidth={2} aria-hidden="true" />
                             <span className={styles.domain}>{SITE_DOMAIN}/</span>
                             <span className={styles.slug}>{slug || 'your-name'}</span>
                         </div>
+                        <p className="lx-sr">{`Preview of ${page.name || 'your page'}, ${demo.label.toLowerCase()} example in the ${style.name} style.`}</p>
                         <div ref={scope} className={styles.viewport}>
-                            <MiniSite
-                                template={template}
-                                preset={preset}
-                                name={page.name}
-                                delay={state.switched ? 0.05 : 1.05}
-                            />
+                            {DEMOS.map((item, index) => {
+                                const itemPage = state.pages[index];
+                                return (
+                                    <DemoPage
+                                        key={item.key}
+                                        demo={item}
+                                        style={item.styles[itemPage.style]}
+                                        mode={mode}
+                                        name={itemPage.name}
+                                        active={index === state.active}
+                                        editing={itemPage.phase === 'draft' || itemPage.phase === 'dirty'}
+                                        delay={state.switched ? 0.05 : 1.05}
+                                    />
+                                );
+                            })}
                             <span className={styles.scan} data-scan aria-hidden="true" />
                         </div>
                     </div>
@@ -208,13 +221,13 @@ export default function Simulator({ onUseTemplate }) {
                         </label>
                         <div className={styles.controls}>
                             <div className={styles.presets} role="radiogroup" aria-label="Style">
-                                {template.presets.map((item, index) => {
-                                    const checked = index === page.preset;
+                                {demo.styles.map((item, index) => {
+                                    const checked = index === page.style;
                                     return (
                                         <button
                                             key={item.name}
                                             ref={(node) => {
-                                                presetRefs.current[index] = node;
+                                                styleRefs.current[index] = node;
                                             }}
                                             type="button"
                                             role="radio"
@@ -224,13 +237,13 @@ export default function Simulator({ onUseTemplate }) {
                                             tabIndex={checked ? 0 : -1}
                                             disabled={publishing}
                                             className={styles.swatch}
-                                            style={{ '--swatch-bg': item.theme.backgroundColor, '--swatch-accent': item.theme.primaryColor }}
-                                            onClick={() => dispatch({ type: 'preset', index })}
-                                            onKeyDown={(event) => onPresetKey(event, index)}
+                                            style={{ '--swatch-bg': item[mode].bg, '--swatch-accent': item[mode].accent }}
+                                            onClick={() => dispatch({ type: 'style', index })}
+                                            onKeyDown={(event) => onStyleKey(event, index)}
                                         />
                                     );
                                 })}
-                                <span className={styles.presetName} aria-hidden="true">{preset.name}</span>
+                                <span className={styles.presetName} aria-hidden="true">{style.name}</span>
                             </div>
                             <button
                                 type="button"
@@ -281,8 +294,8 @@ export default function Simulator({ onUseTemplate }) {
                                 <span className={styles.ticketLead}>Your page is live at</span>
                                 <span className={styles.ticketUrl}>{address}</span>
                             </span>
-                            <button type="button" className={styles.claim} onClick={() => onUseTemplate(template.editorKey)}>
-                                Claim it for real
+                            <button type="button" className={styles.claim} onClick={() => onUseTemplate(demo.editorKey)}>
+                                Build yours
                                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
                             </button>
                         </motion.div>
@@ -295,7 +308,8 @@ export default function Simulator({ onUseTemplate }) {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3, ease: EASE_OUT, delay: state.switched ? 0 : 1.6 }}
                         >
-                            Try it: switch the template, pick a style, rename the page and press Publish.
+                            Try it: switch the example, pick a style, rename the page and press Publish.
+                            {finePointer && ' Hover the page to see its sections.'}
                         </motion.p>
                     )}
                 </AnimatePresence>

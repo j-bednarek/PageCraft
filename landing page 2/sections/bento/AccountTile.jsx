@@ -34,7 +34,7 @@ const SPOTS = [
     },
 ];
 
-export default function AccountTile({ theme }) {
+export default function AccountTile({ theme, compact = false }) {
     const [active, setActive] = useState('pages');
     const frameRef = useRef(null);
     const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] });
@@ -47,6 +47,7 @@ export default function AccountTile({ theme }) {
         <Tile area="account" className={styles.account} labelledBy="bento-account">
             <TileHead id="bento-account" title="Manage every page from one list">
                 Which pages are live, which are drafts and how much of your plan you use.
+                {compact && ' Every plan keeps up to five drafts.'}
             </TileHead>
 
             <motion.figure ref={frameRef} className={styles.shotFrame} style={{ y }}>
@@ -63,17 +64,19 @@ export default function AccountTile({ theme }) {
                         loading="lazy"
                         decoding="async"
                     />
-                    <motion.span
-                        className={styles.highlight}
-                        aria-hidden="true"
-                        initial={false}
-                        animate={{ left: `${spot.area.x}%`, top: `${spot.area.y}%`, width: `${spot.area.w}%`, height: `${spot.area.h}%` }}
-                        transition={SPRING_SNAPPY}
-                    />
+                    {!compact && (
+                        <motion.span
+                            className={styles.highlight}
+                            aria-hidden="true"
+                            initial={false}
+                            animate={{ left: `${spot.area.x}%`, top: `${spot.area.y}%`, width: `${spot.area.w}%`, height: `${spot.area.h}%` }}
+                            transition={SPRING_SNAPPY}
+                        />
+                    )}
                 </div>
             </motion.figure>
 
-            <div className={styles.spotBar}>
+            {!compact && <div className={styles.spotBar}>
                 <div className={styles.spotList} role="group" aria-label="Parts of the account page">
                     {SPOTS.map((item) => (
                         <button
@@ -90,7 +93,7 @@ export default function AccountTile({ theme }) {
                     ))}
                 </div>
                 <p className={styles.spotText} aria-live="polite">{spot.text}</p>
-            </div>
+            </div>}
         </Tile>
     );
 }

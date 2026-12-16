@@ -12,7 +12,7 @@ const DEVICES = [
 ];
 
 // Copy from the Local Business template (Studio Fryzur Lena).
-export default function PreviewTile() {
+export default function PreviewTile({ compact = false }) {
     const [headline, setHeadline] = useState('Studio Fryzur Lena');
     const [device, setDevice] = useState('desktop');
 
@@ -33,7 +33,10 @@ export default function PreviewTile() {
                         onChange={(event) => setHeadline(event.target.value)}
                     />
                 </label>
-                <Segmented label="Preview size" options={DEVICES} value={device} onChange={setDevice} layoutId="lx-preview-device" />
+                {/* A phone already shows the narrow layout, so the size switch is left out there. */}
+                {!compact && (
+                    <Segmented label="Preview size" options={DEVICES} value={device} onChange={setDevice} layoutId="lx-preview-device" />
+                )}
             </div>
 
             <div className={styles.previewStage}>
@@ -41,7 +44,7 @@ export default function PreviewTile() {
                     className={styles.device}
                     data-device={device}
                     initial={false}
-                    animate={{ width: device === 'desktop' ? '100%' : '42%' }}
+                    animate={{ width: compact || device === 'desktop' ? '100%' : '42%' }}
                     transition={SPRING_SOFT}
                 >
                     <div className={styles.devicePage}>

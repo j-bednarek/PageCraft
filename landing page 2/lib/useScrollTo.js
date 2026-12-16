@@ -23,7 +23,13 @@ export default function useScrollTo() {
 
     return useCallback((target, { offset = 0, immediate = false } = {}) => {
         if (lenis) {
-            // force: the mobile menu may still hold Lenis stopped while it closes.
+            // The mobile menu keeps Lenis stopped while it is open. Starting it
+            // here matters: when React restarts it a moment later, start()
+            // resets Lenis and would cancel this scroll. Already running, that
+            // later call does nothing.
+            if (lenis.isStopped) {
+                lenis.start();
+            }
             lenis.scrollTo(target, { offset, immediate, force: true, duration: 1.3, easing: EASE_OUT_QUART });
             return;
         }

@@ -72,6 +72,7 @@
     --lp-glow-mid: #8a3a14;
     --lp-glow-high: #ff7a3d;
     --lp-glow-strength: 1;
+    --lp-glow-veins: 0;
     --lp-grain-opacity: 0.075;
     --lp-grain-invert: 0;
 }
@@ -138,10 +139,11 @@
     --lp-blob-4: #90be6d;
     --lp-blob-5: #43aa8b;
     --lp-blob-alpha: 0.38;
-    --lp-glow-deep: #fdebd6;
-    --lp-glow-mid: #fbc899;
-    --lp-glow-high: #f3722c;
-    --lp-glow-strength: 0.75;
+    --lp-glow-deep: #fbe3c9;
+    --lp-glow-mid: #f7bd8f;
+    --lp-glow-high: #e8692c;
+    --lp-glow-strength: 0.85;
+    --lp-glow-veins: 0.5;
     --lp-grain-opacity: 0.06;
     --lp-grain-invert: 1;
 }

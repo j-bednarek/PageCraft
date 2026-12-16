@@ -1,5 +1,6 @@
 import { usePalette } from '@app/theme/useTheme';
 import RevealText from '../../components/RevealText';
+import useMediaQuery, { COMPACT } from '../../lib/useMediaQuery';
 import AccountTile from './AccountTile';
 import AddressTile from './AddressTile';
 import PreviewTile from './PreviewTile';
@@ -9,6 +10,9 @@ import styles from './Bento.module.css';
 
 export default function BentoSection() {
     const { theme } = usePalette();
+    // On phones the section keeps three simpler tiles; the drafts limit moves
+    // into the account tile's text and the effects demo is left out.
+    const compact = useMediaQuery(COMPACT);
 
     return (
         <section id="account" className={styles.section} aria-labelledby="account-title">
@@ -21,11 +25,11 @@ export default function BentoSection() {
                 </header>
 
                 <div className={styles.grid}>
-                    <AccountTile theme={theme} />
-                    <AddressTile />
-                    <PreviewTile />
-                    <DraftsTile />
-                    <EffectsTile />
+                    <AccountTile theme={theme} compact={compact} />
+                    <AddressTile compact={compact} />
+                    <PreviewTile compact={compact} />
+                    {!compact && <DraftsTile />}
+                    {!compact && <EffectsTile />}
                 </div>
             </div>
         </section>

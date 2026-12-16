@@ -48,7 +48,7 @@ components/
   RevealText.jsx            odsłanianie słów spod maski
   CropMarks.jsx, Footer.jsx
 sections/
-  hero/                     HeroLight (shader WebGL), Simulator, MiniSite, simData
+  hero/                     HeroLight (shader WebGL), Simulator, DemoPage, demoData (własne przykładowe strony)
   templates/                wachlarz 3D (TemplateFan) i panel szczegółów
   process/                  przypięty scrollytelling: 6 kroków ze zrzutami
   bento/                    kafelki: konto, adres, podgląd na żywo, szkice, efekty
@@ -77,6 +77,21 @@ Grafiki: przy Harvest pokazywane są pliki `.webp`, przy Graphite Ember `-dark.w
 
 Na telefonie galeria szablonów to karuzela z jedną wyśrodkowaną kartą (szczegóły pod nią
 zawsze dotyczą tej karty), a proces pokazuje jeden krok naraz z kafelkami i strzałkami.
+Sekcja konta ma tam trzy prostsze kafelki (bez szkiców i efektów), nagłówki sekcji i stopka
+są wyśrodkowane, światło w Hero jest nieruchome, a zmiana motywu nie używa animacji koła.
+
+## Przykładowe strony w Hero
+
+Kreator w Hero pokazuje trzy własne strony (piekarnia, portfolio ilustratorki, koncert),
+zrobione tylko na potrzeby dema, a nie kopie szablonów z `/templates`:
+
+- grafika jest rysowana w CSS, a czcionki to te, które landing i tak ładuje,
+  więc demo niczego nie pobiera;
+- każdy styl ma wersję jasną i ciemną, zależną od motywu landingu;
+- w szkicu najechanie na stronę pokazuje obrys i nazwę sekcji, jak w edytorze;
+  po publikacji obrysy znikają;
+- wszystkie trzy strony są cały czas zamontowane i tylko się przenikają
+  (warianty Motion), więc szybkie przełączanie nigdy nie zostawia pustego podglądu.
 
 ## Decyzje, które odbiegają od briefu
 
@@ -91,7 +106,7 @@ zawsze dotyczą tej karty), a proces pokazuje jeden krok naraz z kafelkami i str
   odstępy, dlatego display ma `-0.012em` zamiast `-0.04em` z briefu: przy `-0.04em` litery
   na siebie nachodziły.
 - **Symulator nie kopiuje linku:** adres z dema nie istnieje, więc zamiast „Copy link” jest
-  „Claim it for real”, które prowadzi do edytora z tym szablonem (`/editor/new/:key`).
+  „Build yours”, które otwiera edytor z najbliższym prawdziwym szablonem (`/editor/new/:key`).
 
 ## Dostępność
 

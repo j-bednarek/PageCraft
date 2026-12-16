@@ -75,8 +75,10 @@ function commit(id) {
     window.dispatchEvent(new Event('lp-palette'));
 }
 
-function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The circular reveal snapshots the whole page; on phones a plain colour
+// change is cheaper and reads just as well.
+function skipReveal() {
+    return window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches;
 }
 
 export function applyPalette(id, { persist = true, origin = null } = {}) {
@@ -91,7 +93,7 @@ export function applyPalette(id, { persist = true, origin = null } = {}) {
 
     const point = originFrom(origin);
     const root = document.documentElement;
-    if (point && typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
+    if (point && typeof document.startViewTransition === 'function' && !skipReveal()) {
         root.style.setProperty('--vt-x', `${Math.round(point.x)}px`);
         root.style.setProperty('--vt-y', `${Math.round(point.y)}px`);
         root.dataset.vt = 'palette';

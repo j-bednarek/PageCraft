@@ -364,3 +364,20 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Phones: heading and the current step's text centred. */
+@media (max-width: 760px) {
+    .head {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .heading {
+        max-width: none;
+    }
+
+    .panelTitle,
+    .panelText {
+        text-align: center;
+    }
+}

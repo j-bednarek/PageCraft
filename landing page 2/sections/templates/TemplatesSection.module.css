@@ -280,12 +280,37 @@
     }
 }
 
-@media (max-width: 560px) {
+/* Phones: heading and details centred under the centred card. */
+@media (max-width: 760px) {
+    .head {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .title {
+        max-width: none;
+    }
+
+    .lead {
+        justify-self: center;
+    }
+
     .detailsGrid {
         grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+    }
+
+    .identity {
+        justify-items: center;
+    }
+
+    .presets ul {
+        justify-content: center;
     }
 
     .actions {
         flex-wrap: wrap;
+        justify-content: center;
     }
 }

@@ -17,6 +17,7 @@ uniform float time;
 uniform vec2 pointer;
 uniform float fade;
 uniform float strength;
+uniform float veinAmount;
 uniform vec3 base;
 uniform vec3 deep;
 uniform vec3 mid;
@@ -64,6 +65,12 @@ void main() {
     vec3 color = mix(base, deep, smoothstep(0.02, 0.38, light));
     color = mix(color, mid, smoothstep(0.32, 0.8, light));
     color = mix(color, high, smoothstep(0.78, 1.05, light) * 0.5);
+
+    // On light paper the pool alone reads like a soft shadow, so the noise that
+    // is already computed is drawn into it as marbled veins. Dark palettes set
+    // veinAmount to 0 and keep the plain glow.
+    float veins = smoothstep(0.4, 0.72, q.x * 0.55 + n * 0.75) * smoothstep(0.04, 0.45, light);
+    color = mix(color, high, veins * veinAmount);
     color += (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 255.0;
     gl_FragColor = vec4(color, 1.0);
 }
@@ -95,6 +102,7 @@ function readPalette() {
         mid: parseHex(read('--lp-glow-mid'), towardsAccent(0.42)),
         high: parseHex(read('--lp-glow-high'), accent),
         strength: parseFloat(read('--lp-glow-strength')) || 1,
+        veins: parseFloat(read('--lp-glow-veins')) || 0,
     };
 }
 
@@ -132,7 +140,7 @@ export default function HeroLight({ className = '' }) {
         gl.enableVertexAttribArray(position);
         gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
         const uniform = Object.fromEntries(
-            ['resolution', 'time', 'pointer', 'fade', 'strength', 'base', 'deep', 'mid', 'high'].map((name) => [name, gl.getUniformLocation(program, name)]),
+            ['resolution', 'time', 'pointer', 'fade', 'strength', 'veinAmount', 'base', 'deep', 'mid', 'high'].map((name) => [name, gl.getUniformLocation(program, name)]),
         );
 
         const pointer = { ...REST };
@@ -151,6 +159,7 @@ export default function HeroLight({ className = '' }) {
             gl.uniform3fv(uniform.mid, palette.mid);
             gl.uniform3fv(uniform.high, palette.high);
             gl.uniform1f(uniform.strength, palette.strength);
+            gl.uniform1f(uniform.veinAmount, palette.veins);
         }
 
         function render() {
@@ -190,8 +199,10 @@ export default function HeroLight({ className = '' }) {
             frame = requestAnimationFrame(tick);
         }
 
+        // Touch screens have no pointer to follow, so they keep one still frame
+        // instead of running the loop (and the battery) the whole time.
         function start() {
-            if (frame === null && visible && !reduceMotion && !document.hidden) {
+            if (frame === null && visible && finePointer && !reduceMotion && !document.hidden) {
                 last = 0;
                 frame = requestAnimationFrame(tick);
             }

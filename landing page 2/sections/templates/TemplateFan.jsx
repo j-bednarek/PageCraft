@@ -32,7 +32,9 @@ function FanCard({ template, index, count, spread, cardWidth, width, selected, o
     }, [isSelected, selected, index, width, lift, push]);
 
     const x = useTransform([spread, cardWidth, push], ([s, w, p]) => offset * SPACING * w * s + p);
-    const z = useTransform([spread, lift], ([s, l]) => -Math.abs(offset) * (DEPTH * s + 10 * (1 - s)) + l * 150);
+    // The lifted card always ends at the same depth in front of the fan, also
+    // the outermost ones; otherwise a tilted neighbour could cut through them.
+    const z = useTransform([spread, lift], ([s, l]) => -Math.abs(offset) * (DEPTH * s + 10 * (1 - s)) * (1 - l) + l * 170);
     const y = useTransform([spread, lift], ([s, l]) => Math.abs(offset) * 6 * (1 - s) - l * 24);
     const rotateY = useTransform([spread, lift], ([s, l]) => -side * SIDE_ANGLE * s * (1 - l));
     const rotateZ = useTransform([spread, lift], ([s, l]) => offset * 2.6 * (1 - s) * (1 - l));

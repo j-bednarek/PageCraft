@@ -25,7 +25,7 @@ const TOKENS = [
     'pro-base', 'pro-deep', 'pro-glow', 'pro-highlight', 'pro-text', 'pro-muted', 'pro-accent', 'pro-button-text',
     'heading', 'on-accent', 'shadow-rgb', 'success-bg', 'success-fg', 'error-bg', 'error-fg',
     'blob-1', 'blob-2', 'blob-3', 'blob-4', 'blob-5', 'blob-alpha',
-    'glow-deep', 'glow-mid', 'glow-high', 'glow-strength', 'grain-opacity', 'grain-invert',
+    'glow-deep', 'glow-mid', 'glow-high', 'glow-strength', 'glow-veins', 'grain-opacity', 'grain-invert',
 ];
 
 function toRgb(hex) {

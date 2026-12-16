@@ -35,7 +35,7 @@ function describe({ slug, problem, signedIn, result }) {
         : { tone: 'error', text: 'Someone already uses this address.' };
 }
 
-export default function AddressTile() {
+export default function AddressTile({ compact = false }) {
     const { user } = useAuth();
     const [value, setValue] = useState('bistro-pod-lipa');
     const [result, setResult] = useState(null);
@@ -105,14 +105,16 @@ export default function AddressTile() {
                 </AnimatePresence>
             </div>
 
-            <div className={styles.suggestions}>
-                <span className="lx-label">Try</span>
-                {SUGGESTIONS.map((suggestion) => (
-                    <button key={suggestion} type="button" className={styles.suggestion} onClick={() => setValue(suggestion)}>
-                        {suggestion}
-                    </button>
-                ))}
-            </div>
+            {!compact && (
+                <div className={styles.suggestions}>
+                    <span className="lx-label">Try</span>
+                    {SUGGESTIONS.map((suggestion) => (
+                        <button key={suggestion} type="button" className={styles.suggestion} onClick={() => setValue(suggestion)}>
+                            {suggestion}
+                        </button>
+                    ))}
+                </div>
+            )}
         </Tile>
     );
 }
