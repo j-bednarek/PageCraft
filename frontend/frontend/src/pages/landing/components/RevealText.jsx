@@ -1,5 +1,5 @@
 import { Fragment, useRef } from 'react';
-import { motion, useInView } from 'motion/react';
+import { m, useInView } from 'motion/react';
 import { EASE_OUT } from '../lib/motion';
 import styles from './RevealText.module.css';
 
@@ -27,14 +27,14 @@ export default function RevealText({
                 {words.map((word, index) => (
                     <Fragment key={`${word}-${index}`}>
                         <span className={styles.mask}>
-                            <motion.span
+                            <m.span
                                 className={styles.word}
                                 initial={{ y: '118%' }}
                                 animate={{ y: show ? '0%' : '118%' }}
                                 transition={{ duration, ease: EASE_OUT, delay: delay + index * stagger }}
                             >
                                 {word}
-                            </motion.span>
+                            </m.span>
                         </span>
                         {index < words.length - 1 && ' '}
                     </Fragment>

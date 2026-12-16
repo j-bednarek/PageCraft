@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import Tile, { TileHead } from './Tile';
 import Segmented from './Segmented';
 import styles from './Bento.module.css';
@@ -30,13 +30,13 @@ function Sample({ level }) {
 
     return (
         <div className={styles.sampleCard}>
-            <motion.div className={styles.sampleImage} {...item(0)} />
-            <motion.p className={styles.sampleTitle} {...item(1)}>Koloryzacja</motion.p>
-            <motion.p className={styles.sampleText} {...item(2)}>Farbowanie jednolite z konsultacją koloru</motion.p>
-            <motion.div className={styles.sampleRow} {...item(3)}>
+            <m.div className={styles.sampleImage} {...item(0)} />
+            <m.p className={styles.sampleTitle} {...item(1)}>Koloryzacja</m.p>
+            <m.p className={styles.sampleText} {...item(2)}>Farbowanie jednolite z konsultacją koloru</m.p>
+            <m.div className={styles.sampleRow} {...item(3)}>
                 <span className={styles.samplePrice}>od 180 zł</span>
                 <span className={styles.sampleButton}>Umów wizytę</span>
-            </motion.div>
+            </m.div>
         </div>
     );
 }
@@ -67,7 +67,6 @@ export default function EffectsTile() {
                                 options={group.options.map(([value, label]) => ({ value, label }))}
                                 value={effects[group.key]}
                                 onChange={(value) => choose(group.key, value)}
-                                layoutId={`lx-effect-${group.key}`}
                             />
                         </div>
                     ))}

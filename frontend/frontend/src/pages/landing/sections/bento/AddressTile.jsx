@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import api from '../../../../api/client';
 import { useAuth } from '../../../../context/AuthContext';
 import Tile, { TileHead } from './Tile';
@@ -93,7 +93,7 @@ export default function AddressTile({ compact = false }) {
             <div id="bento-address-status" className={styles.addressStatus} data-tone={status.tone} aria-live="polite">
                 <i aria-hidden="true" />
                 <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
+                    <m.span
                         key={status.text}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -101,7 +101,7 @@ export default function AddressTile({ compact = false }) {
                         transition={{ duration: 0.18 }}
                     >
                         {status.text}
-                    </motion.span>
+                    </m.span>
                 </AnimatePresence>
             </div>
 

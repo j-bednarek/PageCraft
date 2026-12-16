@@ -1,13 +1,14 @@
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
-import { AnimatePresence, motion, stagger, useAnimate } from 'motion/react';
+import { AnimatePresence, m, stagger, useAnimate } from 'motion/react';
 import { ArrowUpRight, Check, Lock } from 'lucide-react';
 import { usePalette } from '../../../../theme/useTheme';
 import DemoPage from './DemoPage';
 import { DEMOS } from './demoData';
 import CropMarks from '../../components/CropMarks';
 import useMediaQuery, { FINE_POINTER } from '../../lib/useMediaQuery';
+import useIndicator from '../../lib/useIndicator';
 import { SITE_DOMAIN, slugProblem, slugify } from '../../lib/slug';
-import { EASE_IN_OUT, EASE_OUT, SPRING_BOUNCY, SPRING_SNAPPY } from '../../lib/motion';
+import { EASE_IN_OUT, EASE_OUT, SPRING_BOUNCY } from '../../lib/motion';
 import styles from './Simulator.module.css';
 
 const STATUS = {
@@ -67,6 +68,8 @@ export default function Simulator({ onUseTemplate }) {
     const { theme } = usePalette();
     const finePointer = useMediaQuery(FINE_POINTER);
     const tabRefs = useRef([]);
+    const tabsRef = useRef(null);
+    useIndicator(tabsRef, state.active, 'button');
     const styleRefs = useRef([]);
     const uid = useId();
 
@@ -140,14 +143,15 @@ export default function Simulator({ onUseTemplate }) {
         <div className={styles.simulator}>
             <div className={styles.frame}>
                 <CropMarks />
-                <motion.div
+                <m.div
                     className={styles.window}
                     initial={{ clipPath: 'inset(0% 0% 100% 0% round 18px)' }}
                     animate={{ clipPath: 'inset(0% 0% 0% 0% round 18px)' }}
                     transition={{ delay: 0.45, duration: 1.1, ease: EASE_IN_OUT }}
                 >
                     <div className={styles.head}>
-                        <div className={styles.tabs} role="tablist" aria-label="Example page">
+                        <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Example page">
+                            <span className={styles.tabPill} aria-hidden="true" />
                             {DEMOS.map((item, index) => {
                                 const selected = index === state.active;
                                 return (
@@ -167,7 +171,6 @@ export default function Simulator({ onUseTemplate }) {
                                         onClick={() => dispatch({ type: 'select', index })}
                                         onKeyDown={(event) => onTabKey(event, index)}
                                     >
-                                        {selected && <motion.span layoutId={`${uid}-tab-pill`} className={styles.tabPill} transition={SPRING_SNAPPY} />}
                                         <span className={styles.tabLabel}>{item.label}</span>
                                     </button>
                                 );
@@ -264,13 +267,13 @@ export default function Simulator({ onUseTemplate }) {
                             </p>
                         )}
                     </div>
-                </motion.div>
+                </m.div>
             </div>
 
             <div className={styles.slot}>
                 <AnimatePresence mode="wait" initial={false}>
                     {publishing ? (
-                        <motion.p
+                        <m.p
                             key={`step-${step}`}
                             className={styles.steps}
                             initial={{ opacity: 0, y: 6 }}
@@ -280,9 +283,9 @@ export default function Simulator({ onUseTemplate }) {
                         >
                             <span className={styles.stepCount}>{step + 1}/{STEPS.length}</span>
                             {STEPS[step]}…
-                        </motion.p>
+                        </m.p>
                     ) : published ? (
-                        <motion.div
+                        <m.div
                             key={`ticket-${state.active}`}
                             className={styles.ticket}
                             initial={{ opacity: 0, y: -14, scale: 0.94, rotate: -1.5 }}
@@ -298,9 +301,9 @@ export default function Simulator({ onUseTemplate }) {
                                 Build yours
                                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
                             </button>
-                        </motion.div>
+                        </m.div>
                     ) : (
-                        <motion.p
+                        <m.p
                             key="hint"
                             className={styles.hint}
                             initial={{ opacity: 0 }}
@@ -310,7 +313,7 @@ export default function Simulator({ onUseTemplate }) {
                         >
                             Try it: switch the example, pick a style, rename the page and press Publish.
                             {finePointer && ' Hover the page to see its sections.'}
-                        </motion.p>
+                        </m.p>
                     )}
                 </AnimatePresence>
             </div>

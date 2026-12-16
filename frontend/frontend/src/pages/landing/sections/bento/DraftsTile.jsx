@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { Plus } from 'lucide-react';
 import Tile, { TileHead } from './Tile';
 import { SPRING_BOUNCY } from '../../lib/motion';
@@ -29,7 +29,7 @@ export default function DraftsTile() {
                     <li key={thumb} className={styles.slot}>
                         <AnimatePresence>
                             {index < drafts && (
-                                <motion.img
+                                <m.img
                                     src={thumb}
                                     alt=""
                                     loading="lazy"

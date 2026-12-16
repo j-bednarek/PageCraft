@@ -34,17 +34,22 @@ albo kliknięcie.
 ## Struktura
 
 ```
-Landing.jsx                 wejście: logowanie (?auth=login|register&next=), Lenis, sekcje
+Landing.jsx                 wejście: logowanie (?auth=login|register&next=), LazyMotion, Lenis,
+                            sekcje pod Hero ładowane leniwie (React.lazy + Suspense)
 styles/tokens.css           typografia (clamp), krzywe ruchu, odstępy
 styles/base.css             reset w zakresie .lx, prymitywy (.lx-display, .lx-spot), ziarno
 lib/
-  SmoothScroll.jsx          Lenis (root) + pauza, gdy otwarty jest panel logowania albo menu
+  SmoothScroll.jsx          Lenis ładowany dynamicznie (tylko mysz + tryb full) + pauza przy panelu i menu
+  lenisStore.js             instancja Lenis dostępna dla hooków (useSyncExternalStore)
   useScrollTo.js            przewijanie do sekcji (Lenis albo natywnie)
+  performance.js            poziom wydajności full / lite: test GPU i strażnik klatek
+  motionFeatures.js         domAnimation, doładowywane przez <LazyMotion>
+  useIndicator.js           przesuwany wskaźnik (kropka w nawigacji, pigułki przełączników) w CSS
   motion.js                 wspólne krzywe i sprężyny, trackPointer() dla podświetlenia
   slug.js                   slugify() i reguły adresu skopiowane z aplikacji i backendu
   useMediaQuery.js, useActiveSection.js, useTypedText.js
 components/
-  Nav.jsx                   nawigacja: chowanie przy scrollu, wskaźnik layoutId, menu mobilne
+  Nav.jsx                   nawigacja: pasek postępu, kropka aktywnej sekcji, menu mobilne
   MagneticButton.jsx        przycisk przyciągany przez kursor (sprężyny Motion)
   RevealText.jsx            odsłanianie słów spod maski
   CropMarks.jsx, Footer.jsx
@@ -58,7 +63,7 @@ sections/
 ```
 
 Style komponentów są w CSS Modules, kolory w zmiennych CSS. Nie ma Tailwinda ani GSAP:
-animacje robi tylko Motion (`motion/react`), przewijanie Lenis.
+animacje robi tylko Motion (`motion/react`, komponenty `m.*`), przewijanie Lenis.
 
 ## Motywy (frontend/frontend/src/theme)
 
@@ -93,6 +98,47 @@ zrobione tylko na potrzeby dema, a nie kopie szablonów z `/templates`:
   po publikacji obrysy znikają;
 - wszystkie trzy strony są cały czas zamontowane i tylko się przenikają
   (warianty Motion), więc szybkie przełączanie nigdy nie zostawia pustego podglądu.
+
+## Wydajność
+
+**Dwa poziomy: `full` i `lite`** (`lib/performance.js`, atrybut `data-perf` na `<html>`).
+
+- Przy starcie strona tworzy kontekst WebGL z `failIfMajorPerformanceCaveat` i czyta nazwę
+  renderera (`WEBGL_debug_renderer_info`). SwiftShader, llvmpipe, „Software”,
+  „Microsoft Basic Render Driver” albo brak WebGL oznaczają renderowanie na procesorze: `lite`.
+- Strażnik klatek: 1,5 s po załadowaniu mierzy do 45 klatek (najwyżej 2 s). Jeśli mediana
+  przekracza 28 ms (poniżej ~35 fps) albo w 2 s zmieściło się mniej niż 5 klatek, strona
+  przechodzi na `lite`. Wynik zostaje w `sessionStorage` do końca wizyty.
+- `lite` wyłącza: shader w Hero (płótno znika, zostaje ten sam blask w CSS), latające
+  miniatury, Lenis, ziarno, rozmycie pod paskiem nawigacji, rozmyte tło galerii szablonów
+  i dryf zrzutu konta. Treść i interakcje są te same.
+- Shader: rozdzielczość płótna to połowa ekranu, przy DPR ograniczonym do 1,5 (1 na dotyku);
+  pętla stoi, gdy Hero jest poza ekranem albo karta jest ukryta.
+
+**Paczka JS**
+
+- Komponenty `m.*` z `<LazyMotion features={…} strict>`: funkcje animacji (`domAnimation`)
+  przychodzą osobnym plikiem po pierwszym renderze. Przesuwane wskaźniki działają na zmiennych
+  CSS (`useIndicator`) zamiast `layoutId`, więc większy pakiet `domMax` nie jest potrzebny.
+- Sekcje pod Hero, stopka, panel logowania, pole miniatur, Lenis i układ pozostałych stron
+  (`AppLayout`) to osobne pliki. Linki typu `/#pricing` czekają, aż sekcja się pojawi.
+- Czcionki Google są jednym żądaniem w `index.html`, a skrypt Font Awesome ma `defer`.
+
+Pomiar przed i po (`npm run build`, początkowy JS = wejście + modulepreload):
+
+| | Przed | Po |
+|---|---|---|
+| Początkowy JS | 556,7 KB (189,5 KB gzip) | 460,5 KB (160,0 KB gzip) |
+
+Płynność przewijania (rAF w headless Edge, 1440×900). Przed zmianami renderowanie na
+procesorze (SwiftShader) dawało 5–16 fps w zależności od sekcji.
+
+| Sekcja | GPU (`full`) | Procesor (`lite`) |
+|---|---|---|
+| Hero | 144 fps | 41 fps |
+| Szablony | 144 fps | 52 fps |
+| Proces | 144 fps | 46 fps |
+| Konto | 140 fps | 52 fps |
 
 ## Decyzje, które odbiegają od briefu
 

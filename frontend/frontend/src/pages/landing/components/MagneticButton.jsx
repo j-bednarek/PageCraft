@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import useMediaQuery, { FINE_POINTER } from '../lib/useMediaQuery';
 import styles from './MagneticButton.module.css';
 
-const MotionLink = motion.create(Link);
+const MotionLink = m.create(Link);
 const SPRING = { stiffness: 220, damping: 15, mass: 0.55 };
 
 // The button leans towards the cursor and the label follows a little further,
@@ -45,7 +45,7 @@ export default function MagneticButton({
         y.set(0);
     }
 
-    const Component = to ? MotionLink : href ? motion.a : motion.button;
+    const Component = to ? MotionLink : href ? m.a : m.button;
     const target = to ? { to } : href ? { href } : { type: 'button' };
     const classes = [styles.button, styles[variant], styles[size], className].filter(Boolean).join(' ');
 
@@ -59,10 +59,10 @@ export default function MagneticButton({
             onPointerMove={onPointerMove}
             onPointerLeave={release}
         >
-            <motion.span className={styles.label} style={{ x: labelX, y: labelY }}>
+            <m.span className={styles.label} style={{ x: labelX, y: labelY }}>
                 {children}
                 {icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
-            </motion.span>
+            </m.span>
         </Component>
     );
 }

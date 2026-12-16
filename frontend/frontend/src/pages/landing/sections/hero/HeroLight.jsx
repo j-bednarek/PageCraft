@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { usePerformanceTier } from '../../lib/performance';
 import styles from './HeroLight.module.css';
 
 const VERTEX = `
@@ -118,20 +119,30 @@ function compile(gl) {
     return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
 }
 
-export default function HeroLight({ className = '' }) {
+// The WebGL light sits over a still CSS version of the same light. On the
+// lite tier (software rendering or slow frames) the loop stops and the canvas
+// fades out, leaving only the CSS layer.
+export default function HeroLight() {
     const canvasRef = useRef(null);
+    const lite = usePerformanceTier() === 'lite';
 
     useEffect(() => {
+        if (lite) {
+            return undefined;
+        }
         const canvas = canvasRef.current;
         const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' });
         const program = gl && compile(gl);
         if (!program) {
-            canvas.dataset.fallback = 'true';
+            canvas.dataset.failed = 'true';
             return undefined;
         }
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        // Pixel ratio capped at 1.5 (1 on touch screens), then halved: the light
+        // is a soft blur, so extra pixels would cost GPU time and show nothing.
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1) * 0.5;
         const buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -170,9 +181,8 @@ export default function HeroLight({ className = '' }) {
         }
 
         function resize() {
-            const ratio = Math.min(window.devicePixelRatio || 1, 1.5) * 0.5;
-            canvas.width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-            canvas.height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+            canvas.width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
+            canvas.height = Math.max(1, Math.round(canvas.clientHeight * pixelRatio));
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.uniform2f(uniform.resolution, canvas.width, canvas.height);
             render();
@@ -241,7 +251,7 @@ export default function HeroLight({ className = '' }) {
         function onContextLost(event) {
             event.preventDefault();
             stop();
-            canvas.dataset.fallback = 'true';
+            canvas.dataset.failed = 'true';
         }
 
         const resizeObserver = new ResizeObserver(resize);
@@ -274,7 +284,12 @@ export default function HeroLight({ className = '' }) {
             gl.deleteBuffer(buffer);
             gl.deleteProgram(program);
         };
-    }, []);
+    }, [lite]);
 
-    return <canvas ref={canvasRef} className={`${styles.canvas} ${className}`.trim()} aria-hidden="true" />;
+    return (
+        <>
+            <span className={styles.fallback} aria-hidden="true" />
+            <canvas ref={canvasRef} className={styles.canvas} data-off={lite || undefined} aria-hidden="true" />
+        </>
+    );
 }

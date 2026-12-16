@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
 import { Lock } from 'lucide-react';
 import Tile, { TileHead } from './Tile';
 import { SPRING_SNAPPY } from '../../lib/motion';
+import { usePerformanceTier } from '../../lib/performance';
 import styles from './Bento.module.css';
 
 // Areas are percentages of the account screenshot (same values as the
@@ -40,7 +41,10 @@ export default function AccountTile({ theme, compact = false }) {
     const { scrollYProgress } = useScroll({ target: frameRef, offset: ['start end', 'end start'] });
     // The whole window drifts a few pixels against the tile. The screenshot
     // itself is never cropped, so the highlighted areas always line up.
+    // On the lite tier the window stays put: without a GPU, moving it means
+    // repainting the whole screenshot on every scrolled frame.
     const y = useTransform(scrollYProgress, [0, 1], [12, -12]);
+    const lite = usePerformanceTier() === 'lite';
     const spot = SPOTS.find((item) => item.id === active);
 
     return (
@@ -50,7 +54,7 @@ export default function AccountTile({ theme, compact = false }) {
                 {compact && ' Every plan keeps up to five drafts.'}
             </TileHead>
 
-            <motion.figure ref={frameRef} className={styles.shotFrame} style={{ y }}>
+            <m.figure ref={frameRef} className={styles.shotFrame} style={lite ? undefined : { y }}>
                 <div className={styles.shotBar}>
                     <Lock size={11} strokeWidth={2} aria-hidden="true" />
                     <span>pg-craft.com/account</span>
@@ -65,7 +69,7 @@ export default function AccountTile({ theme, compact = false }) {
                         decoding="async"
                     />
                     {!compact && (
-                        <motion.span
+                        <m.span
                             className={styles.highlight}
                             aria-hidden="true"
                             initial={false}
@@ -74,7 +78,7 @@ export default function AccountTile({ theme, compact = false }) {
                         />
                     )}
                 </div>
-            </motion.figure>
+            </m.figure>
 
             {!compact && <div className={styles.spotBar}>
                 <div className={styles.spotList} role="group" aria-label="Parts of the account page">

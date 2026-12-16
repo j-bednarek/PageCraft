@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, m, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import Logo from './Logo';
@@ -8,7 +8,8 @@ import ThemeToggle from '../../../theme/ThemeToggle';
 import MagneticButton from './MagneticButton';
 import useScrollTo from '../lib/useScrollTo';
 import useActiveSection from '../lib/useActiveSection';
-import { EASE_IN_OUT, EASE_OUT, SPRING_SNAPPY } from '../lib/motion';
+import useIndicator from '../lib/useIndicator';
+import { EASE_IN_OUT, EASE_OUT } from '../lib/motion';
 import styles from './Nav.module.css';
 
 const SECTIONS = [
@@ -30,7 +31,9 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
     const [scrolled, setScrolled] = useState(false);
     const menuButtonRef = useRef(null);
     const sheetRef = useRef(null);
+    const linksRef = useRef(null);
     const wasOpen = useRef(false);
+    useIndicator(linksRef, SECTIONS.findIndex((section) => section.id === active), 'a');
 
     // The bar stays in place the whole time; once the page moves it gets a
     // backdrop so it reads over any section.
@@ -84,23 +87,23 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                         <Logo />
                     </a>
 
-                    <ul className={styles.links}>
-                        {SECTIONS.map((section) => (
-                            <li key={section.id}>
-                                <a
-                                    href={`#${section.id}`}
-                                    className={styles.link}
-                                    aria-current={active === section.id ? 'true' : undefined}
-                                    onClick={jumpTo(section.id)}
-                                >
-                                    {section.label}
-                                    {active === section.id && (
-                                        <motion.span layoutId="lx-nav-active" className={styles.dot} transition={SPRING_SNAPPY} />
-                                    )}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
+                    <div ref={linksRef} className={styles.links}>
+                        <ul>
+                            {SECTIONS.map((section) => (
+                                <li key={section.id}>
+                                    <a
+                                        href={`#${section.id}`}
+                                        className={styles.link}
+                                        aria-current={active === section.id ? 'true' : undefined}
+                                        onClick={jumpTo(section.id)}
+                                    >
+                                        {section.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        <span className={styles.dot} aria-hidden="true" />
+                    </div>
 
                     <div className={styles.actions}>
                         <ThemeToggle className={styles.theme} />
@@ -128,12 +131,12 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                         </button>
                     </div>
                 </nav>
-                <motion.span className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />
+                <m.span className={styles.progress} style={{ scaleX: progress }} aria-hidden="true" />
             </div>
 
             <AnimatePresence>
                 {menuOpen && (
-                    <motion.div
+                    <m.div
                         id="lx-menu"
                         ref={sheetRef}
                         className={styles.sheet}
@@ -145,7 +148,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                         <ul className={styles.sheetLinks}>
                             {SECTIONS.map((section, index) => (
                                 <li key={section.id} className={styles.sheetItem}>
-                                    <motion.a
+                                    <m.a
                                         href={`#${section.id}`}
                                         onClick={jumpTo(section.id)}
                                         initial={{ y: '110%' }}
@@ -154,7 +157,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                                         transition={{ delay: 0.14 + index * 0.06, duration: 0.6, ease: EASE_OUT }}
                                     >
                                         {section.label}
-                                    </motion.a>
+                                    </m.a>
                                 </li>
                             ))}
                         </ul>
@@ -171,7 +174,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                                 </>
                             )}
                         </div>
-                    </motion.div>
+                    </m.div>
                 )}
             </AnimatePresence>
         </header>

@@ -188,6 +188,17 @@
     filter: invert(var(--lp-grain-invert, 0));
 }
 
+/* Lite tier (software rendering or slow frames, see lib/performance.js):
+   a fixed layer over the whole page is composited on every scrolled frame. */
+html[data-perf='lite'] .lx-grain {
+    display: none;
+}
+
+/* Keeps the page roughly its height while the sections below the hero load. */
+.lx-pending {
+    min-height: 200vh;
+}
+
 /* The auth panel is portalled to <body>; on the landing it takes the landing type. */
 body.lx-page .lp-auth-title,
 body.lx-page .lp-auth-quote {

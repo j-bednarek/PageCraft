@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import TemplateFan from './TemplateFan';
 import { TEMPLATES } from './templateData';
 import RevealText from '../../components/RevealText';
@@ -103,7 +103,7 @@ function Details({ template, onUseTemplate }) {
     return (
         <div className={styles.details}>
             <AnimatePresence mode="wait" initial={false}>
-                <motion.div
+                <m.div
                     key={template.key}
                     className={styles.detailsGrid}
                     initial={{ opacity: 0, y: 10 }}
@@ -135,7 +135,7 @@ function Details({ template, onUseTemplate }) {
                             ))}
                         </ul>
                     </div>
-                </motion.div>
+                </m.div>
             </AnimatePresence>
             <div className={styles.actions}>
                 <MagneticButton onClick={() => onUseTemplate(template.key)}>Use this template</MagneticButton>

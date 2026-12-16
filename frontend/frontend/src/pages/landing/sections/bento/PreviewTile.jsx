@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { Monitor, Smartphone } from 'lucide-react';
 import Tile, { TileHead } from './Tile';
 import Segmented from './Segmented';
@@ -35,12 +35,12 @@ export default function PreviewTile({ compact = false }) {
                 </label>
                 {/* A phone already shows the narrow layout, so the size switch is left out there. */}
                 {!compact && (
-                    <Segmented label="Preview size" options={DEVICES} value={device} onChange={setDevice} layoutId="lx-preview-device" />
+                    <Segmented label="Preview size" options={DEVICES} value={device} onChange={setDevice} />
                 )}
             </div>
 
             <div className={styles.previewStage}>
-                <motion.div
+                <m.div
                     className={styles.device}
                     data-device={device}
                     initial={false}
@@ -56,7 +56,7 @@ export default function PreviewTile({ compact = false }) {
                         <p className={styles.deviceText}>Strzyżenie, koloryzacja i pielęgnacja włosów w spokojnej atmosferze.</p>
                         <span className={styles.deviceButton}>Zadzwoń i umów wizytę</span>
                     </div>
-                </motion.div>
+                </m.div>
             </div>
         </Tile>
     );

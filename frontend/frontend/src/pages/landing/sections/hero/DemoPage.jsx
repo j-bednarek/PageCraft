@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { readableOn } from '../../../templates/themeOptions';
 import { FONT_STACKS } from './demoData';
 import styles from './DemoPage.module.css';
@@ -23,9 +23,9 @@ const BLOCK = {
 // name, the way sections look in the real editor.
 function Block({ label, className = '', children }) {
     return (
-        <motion.div data-block data-label={label} className={`${styles.block} ${className}`} variants={BLOCK}>
+        <m.div data-block data-label={label} className={`${styles.block} ${className}`} variants={BLOCK}>
             {children}
-        </motion.div>
+        </m.div>
     );
 }
 
@@ -170,7 +170,7 @@ export default function DemoPage({ demo, style, mode, name, active, editing, del
     };
 
     return (
-        <motion.div
+        <m.div
             data-page={demo.key}
             data-editing={editing || undefined}
             className={styles.site}
@@ -182,6 +182,6 @@ export default function DemoPage({ demo, style, mode, name, active, editing, del
             aria-hidden="true"
         >
             <View name={name} content={demo.content} />
-        </motion.div>
+        </m.div>
     );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
+import { m, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import { trackPointer } from '../../lib/motion';
 import styles from './TemplateFan.module.css';
 
@@ -53,7 +53,7 @@ function FanCard({ template, index, count, spread, cardWidth, width, selected, o
     }
 
     return (
-        <motion.button
+        <m.button
             ref={register}
             type="button"
             role="radio"
@@ -68,12 +68,12 @@ function FanCard({ template, index, count, spread, cardWidth, width, selected, o
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
         >
-            <motion.span className={styles.sheet} style={{ rotateX: tiltX, rotateY: tiltY }} data-selected={isSelected || undefined}>
+            <m.span className={styles.sheet} style={{ rotateX: tiltX, rotateY: tiltY }} data-selected={isSelected || undefined}>
                 <img src={template.image} alt="" loading="lazy" decoding="async" draggable="false" />
                 <span className={styles.glare} aria-hidden="true" />
                 <span className={styles.caption} aria-hidden="true">{template.name}</span>
-            </motion.span>
-        </motion.button>
+            </m.span>
+        </m.button>
     );
 }
 
@@ -128,7 +128,7 @@ export default function TemplateFan({ templates, selected, onSelect, sectionRef 
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
         >
-            <motion.div
+            <m.div
                 className={styles.fan}
                 style={{ rotateX: tiltX, rotateY: tiltY }}
                 role="radiogroup"
@@ -151,7 +151,7 @@ export default function TemplateFan({ templates, selected, onSelect, sectionRef 
                         }}
                     />
                 ))}
-            </motion.div>
+            </m.div>
         </div>
     );
 }

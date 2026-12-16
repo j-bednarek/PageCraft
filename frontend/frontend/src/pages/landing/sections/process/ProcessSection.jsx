@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, m, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { processSteps } from '../../data';
 import { usePalette } from '../../../../theme/useTheme';
@@ -31,7 +31,7 @@ function Counter({ value, direction }) {
             <span className={styles.digits} aria-hidden="true">
                 <span className={styles.digitBox}>
                     <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-                        <motion.span
+                        <m.span
                             key={value}
                             custom={direction}
                             variants={roll}
@@ -41,7 +41,7 @@ function Counter({ value, direction }) {
                             transition={{ duration: 0.5, ease: EASE_OUT }}
                         >
                             {pad(value)}
-                        </motion.span>
+                        </m.span>
                     </AnimatePresence>
                 </span>
                 <span className={styles.total}>/{pad(COUNT)}</span>
@@ -81,7 +81,7 @@ function PinnedSteps({ theme }) {
                         <Counter value={view.active + 1} direction={view.direction} />
                         <div className={styles.titleBox}>
                             <AnimatePresence mode="popLayout" initial={false} custom={view.direction}>
-                                <motion.h3
+                                <m.h3
                                     key={view.active}
                                     className={styles.title}
                                     custom={view.direction}
@@ -92,11 +92,11 @@ function PinnedSteps({ theme }) {
                                     transition={{ duration: 0.55, ease: EASE_OUT }}
                                 >
                                     {step.title}
-                                </motion.h3>
+                                </m.h3>
                             </AnimatePresence>
                         </div>
                         <AnimatePresence mode="wait" initial={false}>
-                            <motion.p
+                            <m.p
                                 key={view.active}
                                 className={styles.text}
                                 initial={{ opacity: 0, y: 8 }}
@@ -105,7 +105,7 @@ function PinnedSteps({ theme }) {
                                 transition={{ duration: 0.3, ease: EASE_OUT }}
                             >
                                 {step.text}
-                            </motion.p>
+                            </m.p>
                         </AnimatePresence>
                     </div>
 
@@ -132,7 +132,7 @@ function PinnedSteps({ theme }) {
 
                 <div className={`lx-shell ${styles.rail}`}>
                     <span className={styles.railLine} aria-hidden="true">
-                        <motion.span className={styles.railFill} style={{ scaleX: fill }} />
+                        <m.span className={styles.railFill} style={{ scaleX: fill }} />
                     </span>
                     <ol className={styles.railSteps}>
                         {processSteps.map((item, index) => (
@@ -220,7 +220,7 @@ function SteppedSteps({ theme }) {
 
             <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-tab-${view.active}`}>
                 <AnimatePresence mode="wait" initial={false} custom={view.direction}>
-                    <motion.div
+                    <m.div
                         key={view.active}
                         custom={view.direction}
                         variants={slide}
@@ -238,7 +238,7 @@ function SteppedSteps({ theme }) {
                             </div>
                             <img src={screenFor(step, theme)} alt={step.alt} width="2160" height="1350" decoding="async" />
                         </figure>
-                    </motion.div>
+                    </m.div>
                 </AnimatePresence>
             </div>
 
