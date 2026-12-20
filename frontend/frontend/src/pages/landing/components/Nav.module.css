@@ -115,6 +115,25 @@
     }
 }
 
+.lang {
+    font-family: var(--lx-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.lang span {
+    animation: lang-in 0.45s var(--lx-ease-spring);
+}
+
+@keyframes lang-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
 .text {
     padding: 10px 12px;
     border-radius: 999px;

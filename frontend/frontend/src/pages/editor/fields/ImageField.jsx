@@ -4,6 +4,7 @@ import api from '../../../api/client';
 import { getErrorMessage } from '../../../api/errors';
 import { useEditorContext } from '../editorContext';
 import { ImageIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_INPUT_BYTES = 15 * 1024 * 1024;
@@ -30,6 +31,7 @@ async function prepareImage(file) {
 }
 
 export default function ImageField({ label, value, onChange }) {
+    const { t } = useTranslation('editor');
     const url = value ?? '';
     const { ensurePageId } = useEditorContext();
     const fileInputRef = useRef(null);
@@ -38,11 +40,11 @@ export default function ImageField({ label, value, onChange }) {
 
     async function uploadFile(file) {
         if (!ACCEPTED_TYPES.includes(file.type)) {
-            setError('Choose a JPG, PNG or WebP image.');
+            setError(t('image.wrongType'));
             return;
         }
         if (file.size > MAX_INPUT_BYTES) {
-            setError('This image is too big. The limit is 15 MB.');
+            setError(t('image.tooBig'));
             return;
         }
 
@@ -61,7 +63,7 @@ export default function ImageField({ label, value, onChange }) {
             });
             onChange(data.publicUrl);
         } catch (err) {
-            setError(getErrorMessage(err, 'Upload failed. Try again.'));
+            setError(getErrorMessage(err, t('image.failed')));
         } finally {
             setProgress(null);
         }
@@ -87,7 +89,7 @@ return (
     <input
         className="ed-input"
         type="url"
-        placeholder="https://… image link"
+        placeholder={t('image.linkPlaceholder')}
         value={url}
         onChange={(e) => onChange(e.target.value)}
     />
@@ -98,11 +100,11 @@ return (
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
         >
-            {isUploading ? `Uploading… ${progress}%` : 'Upload image'}
+            {isUploading ? t('image.uploading', { progress }) : t('image.upload')}
         </button>
         {url && !isUploading && (
             <button type="button" className="ed-link-button" onClick={() => onChange('')}>
-                Remove
+                {t('image.remove')}
             </button>
         )}
     </div>

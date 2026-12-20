@@ -13,24 +13,22 @@ import FadeImage from '../../assets/components/FadeImage';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import useIndicator from '../landing/lib/useIndicator';
 import { X } from 'lucide-react';
-const CATEGORY_LABELS = {
-    all: 'All',
-    portfolio: 'Portfolio',
-    business: 'Business',
-    food: 'Food & drink',
-    event: 'Events',
-    resume: 'Resume',
-};
+import { useTranslation } from 'react-i18next';
+import useFieldText from '../../i18n/useFieldText';
 
-function categoryLabel(category) {
-    return CATEGORY_LABELS[category] ?? category;
+const CATEGORIES = ['all', 'portfolio', 'business', 'food', 'event', 'resume'];
+
+function useCategoryLabel() {
+    const { t } = useTranslation('gallery');
+    return (category) => (CATEGORIES.includes(category) ? t(`categories.${category}`) : category);
 }
 
 function TemplateThumb({ template }) {
+    const fieldText = useFieldText();
     if (!template.thumbnail_url) {
         return (
             <div className="tg-thumb tg-thumb-empty" aria-hidden="true">
-                <span>{template.name}</span>
+                <span>{fieldText(template.name)}</span>
             </div>
         );
     }
@@ -43,8 +41,9 @@ function TemplateThumb({ template }) {
 }
 
 function GallerySkeleton() {
+    const { t } = useTranslation('gallery');
     return (
-        <LoadingStatus label="Loading templates">
+        <LoadingStatus label={t('loading')}>
             <div className="tg-filters" aria-hidden="true">
                 {[56, 92, 88, 108, 76, 82].map((width, index) => (
                     <Skeleton key={index} width={width} height={38} round index={index} />
@@ -71,6 +70,9 @@ function GallerySkeleton() {
 }
 
 function PreviewModal({ template, onClose, onUse }) {
+    const { t } = useTranslation('gallery');
+    const fieldText = useFieldText();
+    const categoryLabel = useCategoryLabel();
     const Template = template.definition.component;
 
     useEffect(() => {
@@ -94,19 +96,19 @@ function PreviewModal({ template, onClose, onUse }) {
                 className="tg-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-label={template.name}
+                aria-label={fieldText(template.name)}
                 onClick={(e) => e.stopPropagation()}
             >
                 <header className="tg-modal-head">
                     <div>
-                        <h2>{template.name}</h2>
+                        <h2>{fieldText(template.name)}</h2>
                         <span className="tg-category">{categoryLabel(template.category)}</span>
                     </div>
                     <div className="tg-modal-actions">
                         <button type="button" className="tg-btn" onClick={onUse}>
-                            Use template
+                            {t('use')}
                         </button>
-                        <button type="button" className="tg-close" aria-label="Close preview" onClick={onClose}>
+                        <button type="button" className="tg-close" aria-label={t('closePreview')} onClick={onClose}>
                             <X size="1.2em" />
                         </button>
                     </div>
@@ -122,12 +124,15 @@ function PreviewModal({ template, onClose, onUse }) {
     );
 }
 export default function TemplateGallery() {
+    const { t } = useTranslation('gallery');
+    const fieldText = useFieldText();
+    const categoryLabel = useCategoryLabel();
     const [templates, setTemplates] = useState(null);
     const [error, setError] = useState('');
 const [category, setCategory] = useState('all');
 const [previewed, setPreviewed] = useState(null);
-const categories = templates ? ['all', ...new Set(templates.map((t) => t.category))] : [];
-const visible = templates ? templates.filter((t) => t.category === category || category === 'all') : [];
+const categories = templates ? ['all', ...new Set(templates.map((item) => item.category))] : [];
+const visible = templates ? templates.filter((item) => item.category === category || category === 'all') : [];
 
 const navigate = useNavigate();
 const { user } = useAuth();
@@ -146,8 +151,8 @@ useIndicator(filtersRef, templates ? categories.indexOf(category) : -1, '.tg-fil
             .then((response) => {
                 if (ignore) return;
                 const available = response.data
-                    .map((t) => ({ ...t, definition: getTemplate(t.component_key) }))
-                    .filter((t) => t.definition);
+                    .map((item) => ({ ...item, definition: getTemplate(item.component_key) }))
+                    .filter((item) => item.definition);
                 setTemplates(available);
             })
             .catch((err) => { if (!ignore) setError(getErrorMessage(err)); });
@@ -177,15 +182,15 @@ function handleAuthSuccess() {
     return (
         <div className="tg-page lp-shell">
             <header className="tg-head">
-                <h1>Pick a template</h1>
-                <p>Every template can be changed later: texts, photos, colors and fonts.</p>
+                <h1>{t('title')}</h1>
+                <p>{t('lead')}</p>
             </header>
 
             {error && <div className="tg-error">{error}</div>}
             {!error && templates === null && <GallerySkeleton />}
 
            {categories.length > 0 && (
-            <div ref={filtersRef} className="tg-filters" role="group" aria-label="Filter by category">
+            <div ref={filtersRef} className="tg-filters" role="group" aria-label={t('filter')}>
             <span className="tg-filter-pill" aria-hidden="true" />
             {categories.map((c) => (
             <button
@@ -207,11 +212,11 @@ function handleAuthSuccess() {
             
 <button type="button" className="tg-card-preview" onClick={() => setPreviewed(template)}>
                 <TemplateThumb template={template} />
-                <span className="tg-sr-only">Preview {template.name}</span>
+                <span className="tg-sr-only">{t('preview', { name: fieldText(template.name) })}</span>
             </button>
             <div className="tg-card-body">
                 <div>
-                    <h2>{template.name}</h2>
+                    <h2>{fieldText(template.name)}</h2>
                     <span className="tg-category">{categoryLabel(template.category)}</span>
                 </div>
                 <button
@@ -219,7 +224,7 @@ function handleAuthSuccess() {
     className="tg-use"
     onClick={() => chooseTemplate(template.component_key)}
 >
-    Use template
+    {t('use')}
 </button>
             </div>
         </article>

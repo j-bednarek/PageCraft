@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { plans } from '../../data';
 import RevealText from '../../components/RevealText';
 import MagneticButton from '../../components/MagneticButton';
@@ -6,8 +7,10 @@ import { trackPointer } from '../../lib/motion';
 import styles from './PricingSection.module.css';
 
 function PriceCard({ plan, onChoose }) {
+    const { t } = useTranslation('landing');
     const featured = Boolean(plan.featured);
-    const titleId = `plan-${plan.name.toLowerCase()}`;
+    const titleId = `plan-${plan.key}`;
+    const features = t(`pricing.plans.${plan.key}.features`, { returnObjects: true });
 
     return (
         <article
@@ -17,19 +20,19 @@ function PriceCard({ plan, onChoose }) {
             onPointerMove={trackPointer}
         >
             <header className={styles.cardHead}>
-                <h3 id={titleId} className={styles.name}>{plan.name}</h3>
-                {featured && <span className={styles.badge}>Recommended</span>}
+                <h3 id={titleId} className={styles.name}>{t(`plans.names.${plan.key}`, { ns: 'common' })}</h3>
+                {featured && <span className={styles.badge}>{t('pricing.recommended')}</span>}
             </header>
-            <p className={styles.description}>{plan.description}</p>
+            <p className={styles.description}>{t(`pricing.plans.${plan.key}.description`)}</p>
             <p className={styles.price}>
                 <span className={styles.amount}>{plan.price}</span>
                 <span className={styles.unit}>
                     <b>zł</b>
-                    a month
+                    {t('plans.perMonth', { ns: 'common' })}
                 </span>
             </p>
             <ul className={styles.features}>
-                {plan.features.map((feature) => (
+                {features.map((feature) => (
                     <li key={feature}>
                         <Check size={15} strokeWidth={2.4} aria-hidden="true" />
                         {feature}
@@ -40,30 +43,29 @@ function PriceCard({ plan, onChoose }) {
                 variant={featured ? 'primary' : 'ghost'}
                 strength={0.18}
                 className={styles.cta}
-                onClick={() => onChoose(plan.name)}
+                onClick={() => onChoose(plan.key)}
             >
-                {plan.cta}
+                {t(`pricing.plans.${plan.key}.cta`)}
             </MagneticButton>
         </article>
     );
 }
 
 export default function PricingSection({ onChoose }) {
+    const { t } = useTranslation('landing');
     return (
         <section id="pricing" className={styles.section} aria-labelledby="pricing-title">
             <div className="lx-shell">
                 <header className={styles.head}>
-                    <RevealText id="pricing-title" text="Build for free. Pay when you publish." className={`lx-display lx-h2 ${styles.heading}`} />
-                    <p className="lx-lead">
-                        Building and previewing is free. Pick a plan when you want your page online, and cancel any time.
-                    </p>
+                    <RevealText id="pricing-title" text={t('pricing.title')} className={`lx-display lx-h2 ${styles.heading}`} />
+                    <p className="lx-lead">{t('pricing.lead')}</p>
                 </header>
                 <div className={styles.plans}>
                     {plans.map((plan) => (
-                        <PriceCard key={plan.name} plan={plan} onChoose={onChoose} />
+                        <PriceCard key={plan.key} plan={plan} onChoose={onChoose} />
                     ))}
                 </div>
-                <p className={styles.note}>Prices in złoty, billed monthly. Payments are handled by Stripe.</p>
+                <p className={styles.note}>{t('pricing.note')}</p>
             </div>
         </section>
     );

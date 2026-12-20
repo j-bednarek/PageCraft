@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { AnimatePresence, m, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { processSteps } from '../../data';
 import { usePalette } from '../../../../theme/useTheme';
 import RevealText from '../../components/RevealText';
@@ -19,14 +20,32 @@ const roll = {
     exit: (direction) => ({ y: direction > 0 ? '-105%' : '105%' }),
 };
 
-function screenFor(step, theme) {
-    return theme === 'dark' ? step.imageDark : step.image;
+function useSteps() {
+    const { t, i18n } = useTranslation('landing');
+    return processSteps.map((step) => ({
+        ...step,
+        language: i18n.language,
+        title: t(`process.steps.${step.key}.title`),
+        text: t(`process.steps.${step.key}.text`),
+        alt: t(`process.steps.${step.key}.alt`),
+        short: t(`process.steps.${step.key}.short`),
+    }));
+}
+
+function screenFor(step, theme, language) {
+    if (step.fixed) {
+        return `/landing/process/${step.screen}.webp`;
+    }
+    const dark = theme === 'dark' ? '-dark' : '';
+    const local = language === 'pl' ? '-pl' : '';
+    return `/landing/process/${step.screen}${dark}${local}.webp`;
 }
 
 function Counter({ value, direction }) {
+    const { t } = useTranslation('landing');
     return (
         <p className={styles.counter}>
-            <span className="lx-sr">{`Step ${value} of ${COUNT}`}</span>
+            <span className="lx-sr">{t('process.stepOf', { value, count: COUNT })}</span>
             <span className={styles.digits} aria-hidden="true">
                 <span className={styles.digitBox}>
                     <AnimatePresence mode="popLayout" initial={false} custom={direction}>
@@ -50,6 +69,7 @@ function Counter({ value, direction }) {
 }
 
 function PinnedSteps({ theme }) {
+    const steps = useSteps();
     const trackRef = useRef(null);
     const scrollTo = useScrollTo();
     const reduced = useReducedMotion();
@@ -62,7 +82,7 @@ function PinnedSteps({ theme }) {
         setView((current) => (current.active === next ? current : { active: next, direction: next > current.active ? 1 : -1 }));
     });
 
-    const step = processSteps[view.active];
+    const step = steps[view.active];
     const url = useTypedText(step.url, { instant: reduced });
 
     function goTo(index) {
@@ -117,11 +137,11 @@ function PinnedSteps({ theme }) {
                             </span>
                         </div>
                         <div className={styles.screens}>
-                            {processSteps.map((item, index) => {
+                            {steps.map((item, index) => {
                                 const state = index < view.active ? 'past' : index === view.active ? 'current' : 'next';
                                 return (
-                                    <div key={item.title} className={styles.screen} data-state={state} aria-hidden={state !== 'current'}>
-                                        <img src={screenFor(item, theme)} alt={item.alt} width="2160" height="1350" loading="lazy" decoding="async" draggable="false" />
+                                    <div key={item.key} className={styles.screen} data-state={state} aria-hidden={state !== 'current'}>
+                                        <img src={screenFor(item, theme, item.language)} alt={item.alt} width="2160" height="1350" loading="lazy" decoding="async" draggable="false" />
                                     </div>
                                 );
                             })}
@@ -134,8 +154,8 @@ function PinnedSteps({ theme }) {
                         <m.span className={styles.railFill} style={{ scaleX: fill }} />
                     </span>
                     <ol className={styles.railSteps}>
-                        {processSteps.map((item, index) => (
-                            <li key={item.title}>
+                        {steps.map((item, index) => (
+                            <li key={item.key}>
                                 <button
                                     type="button"
                                     className={styles.railStep}
@@ -155,7 +175,6 @@ function PinnedSteps({ theme }) {
     );
 }
 
-const SHORT_LABELS = ['Visit', 'Sign up', 'Template', 'Edit', 'Plan', 'Go live'];
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 const slide = {
@@ -165,10 +184,12 @@ const slide = {
 };
 
 function SteppedSteps({ theme }) {
+    const { t } = useTranslation('landing');
+    const steps = useSteps();
     const [view, setView] = useState({ active: 0, direction: 1 });
     const tabRefs = useRef([]);
     const panelId = useId();
-    const step = processSteps[view.active];
+    const step = steps[view.active];
 
     function go(index) {
         const next = Math.min(COUNT - 1, Math.max(0, index));
@@ -187,12 +208,12 @@ function SteppedSteps({ theme }) {
 
     return (
         <div className={`lx-shell ${styles.stepper}`}>
-            <div className={styles.tiles} role="tablist" aria-label="Steps">
-                {processSteps.map((item, index) => {
+            <div className={styles.tiles} role="tablist" aria-label={t('process.stepsLabel')}>
+                {steps.map((item, index) => {
                     const selected = index === view.active;
                     return (
                         <button
-                            key={item.title}
+                            key={item.key}
                             ref={(node) => {
                                 tabRefs.current[index] = node;
                             }}
@@ -208,7 +229,7 @@ function SteppedSteps({ theme }) {
                             onKeyDown={(event) => onTileKey(event, index)}
                         >
                             <span className={styles.tileNumber}>{pad(index + 1)}</span>
-                            <span className={styles.tileLabel}>{SHORT_LABELS[index]}</span>
+                            <span className={styles.tileLabel}>{item.short}</span>
                         </button>
                     );
                 })}
@@ -232,21 +253,21 @@ function SteppedSteps({ theme }) {
                                 <Lock size={11} strokeWidth={2} aria-hidden="true" />
                                 <span className={styles.url}>{step.url}</span>
                             </div>
-                            <img src={screenFor(step, theme)} alt={step.alt} width="2160" height="1350" decoding="async" />
+                            <img src={screenFor(step, theme, step.language)} alt={step.alt} width="2160" height="1350" decoding="async" />
                         </figure>
                     </m.div>
                 </AnimatePresence>
             </div>
 
             <div className={styles.pager}>
-                <button type="button" className={styles.pagerButton} aria-label="Previous step" disabled={view.active === 0} onClick={() => go(view.active - 1)}>
+                <button type="button" className={styles.pagerButton} aria-label={t('process.previous')} disabled={view.active === 0} onClick={() => go(view.active - 1)}>
                     <ArrowLeft size={18} strokeWidth={1.8} aria-hidden="true" />
                 </button>
                 <span className={styles.pagerCount}>
                     {pad(view.active + 1)}
                     <span>/{pad(COUNT)}</span>
                 </span>
-                <button type="button" className={styles.pagerButton} aria-label="Next step" disabled={view.active === COUNT - 1} onClick={() => go(view.active + 1)}>
+                <button type="button" className={styles.pagerButton} aria-label={t('process.next')} disabled={view.active === COUNT - 1} onClick={() => go(view.active + 1)}>
                     <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
                 </button>
             </div>
@@ -255,14 +276,15 @@ function SteppedSteps({ theme }) {
 }
 
 export default function ProcessSection() {
+    const { t } = useTranslation('landing');
     const wide = useMediaQuery(WIDE);
     const { theme } = usePalette();
 
     return (
         <section id="process" className={styles.section} aria-labelledby="process-title">
             <header className={`lx-shell ${styles.head}`}>
-                <RevealText id="process-title" text="From first visit to a live page." className={`lx-display lx-h2 ${styles.heading}`} />
-                <p className="lx-lead">Six steps, screen by screen. Most of it fits into a single evening.</p>
+                <RevealText id="process-title" text={t('process.title')} className={`lx-display lx-h2 ${styles.heading}`} />
+                <p className="lx-lead">{t('process.lead')}</p>
             </header>
             {wide ? <PinnedSteps theme={theme} /> : <SteppedSteps theme={theme} />}
         </section>

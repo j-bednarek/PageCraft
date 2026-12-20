@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
 import PlanCard from '../landing/components/PlanCard';
@@ -7,19 +8,13 @@ import { plans as landingPlans } from '../landing/data';
 import { formatDate, formatPrice, planLabel } from './format';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 
-const RETURN_NOTICES = {
-    success: 'Payment received. Your plan is active.',
-    cancel: 'Payment was cancelled. Nothing was charged.',
-    portal: 'Billing details updated.',
-};
+const RETURN_NOTICES = ['success', 'cancel', 'portal'];
 
-const planDetails = Object.fromEntries(landingPlans.map((plan) => [plan.name.toLowerCase(), plan]));
-
-function pagesLabel(count) {
-    return `${count} published ${count === 1 ? 'page' : 'pages'}`;
-}
+const planDetails = Object.fromEntries(landingPlans.map((plan) => [plan.key, plan]));
 
 export default function PlanTab({ currentPlan, subscription, usage, extras, onChange }) {
+    const { t } = useTranslation('account');
+    const pagesLabel = (count) => t('plan.pages', { count });
     const [plans, setPlans] = useState(null);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
@@ -50,13 +45,13 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
         api.post('/billing/sync')
             .then(() => {
                 if (ignore) return;
-                setNotice(RETURN_NOTICES[returnedFrom] ?? '');
+                setNotice(RETURN_NOTICES.includes(returnedFrom) ? t(`plan.notices.${returnedFrom}`) : '');
                 setSearchParams({ tab: 'plan' }, { replace: true });
                 onChange();
             })
             .catch((err) => { if (!ignore) setError(getErrorMessage(err)); });
         return () => { ignore = true; };
-    }, [returnedFrom, setSearchParams, onChange]);
+    }, [returnedFrom, setSearchParams, onChange, t]);
 
     useEffect(() => {
         if (error || notice) {
@@ -83,9 +78,11 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
     function confirmLimit(newLimit) {
         const lost = usage.published - newLimit;
         if (lost <= 0) return true;
-        return window.confirm(
-            `From ${formatDate(subscription.current_period_end)} your limit will be ${pagesLabel(newLimit)}. ${lost} of your published pages will then go back to drafts. Continue?`
-        );
+        return window.confirm(t('plan.confirmLimit', {
+            date: formatDate(subscription.current_period_end),
+            pages: pagesLabel(newLimit),
+            lost,
+        }));
     }
 
     const startCheckout = (plan) => run(async () => {
@@ -103,8 +100,8 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
         run(async () => {
             const response = await api.put('/billing/subscription', { plan: planName, extraPages: extra });
             setNotice(response.data.scheduled
-                ? `Change scheduled for ${formatDate(subscription.current_period_end)}. Until then nothing changes.`
-                : 'Your subscription has been updated.');
+                ? t('plan.notices.scheduled', { date: formatDate(subscription.current_period_end) })
+                : t('plan.notices.updated'));
             setExtraDraft(null);
             onChange();
         });
@@ -112,7 +109,7 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
 
     const undoScheduled = () => run(async () => {
         await api.delete('/billing/scheduled-change');
-        setNotice('The scheduled change was cancelled.');
+        setNotice(t('plan.notices.undone'));
         onChange();
     });
 
@@ -135,37 +132,37 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
         <div className="acc-stack">
             <div className="acc-section-head acc-section-head-row">
                 <div>
-                    <h2>Plan &amp; billing</h2>
-                    <p className="acc-subtle">You pay for the number of published pages, not for features.</p>
+                    <h2>{t('plan.title')}</h2>
+                    <p className="acc-subtle">{t('plan.lead')}</p>
                 </div>
                 {subscription && (
                     <button type="button" className="acc-btn acc-btn-secondary" onClick={openPortal} disabled={busy}>
-                        Manage billing
+                        {t('plan.manage')}
                     </button>
                 )}
             </div>
 
             <div className="acc-card acc-current-plan">
                 <div>
-                    <span className="acc-label">Current plan</span>
+                    <span className="acc-label">{t('plan.current')}</span>
                     <div className="acc-current-plan-name">
                         <span className={`acc-plan-dot plan-${currentPlan.name}`}></span>
                         {planLabel(currentPlan.name)}
                     </div>
                     <p className="acc-subtle">
                         {usage.publishedLimit === 0
-                            ? 'Drafts only - publishing needs a paid plan.'
-                            : `Up to ${pagesLabel(usage.publishedLimit)}. You use ${usage.published}.`}
+                            ? t('plan.draftsOnlyNote')
+                            : t('plan.upTo', { count: usage.publishedLimit, used: usage.published })}
                     </p>
                 </div>
                 <div className="acc-current-plan-price">
-                    <strong>{currentPlan.price_cents === 0 ? 'Free' : formatPrice(currentPlan.price_cents)}</strong>
-                    {currentPlan.price_cents > 0 && <span>per month</span>}
+                    <strong>{currentPlan.price_cents === 0 ? t('plan.free') : formatPrice(currentPlan.price_cents)}</strong>
+                    {currentPlan.price_cents > 0 && <span>{t('plan.perMonth')}</span>}
                     {subscription?.current_period_end && (
                         <span className="acc-subtle">
                             {subscription.cancel_at
-                                ? `Ends on ${formatDate(subscription.cancel_at)}`
-                                : `Renews on ${formatDate(subscription.current_period_end)}`}
+                                ? t('plan.endsOn', { date: formatDate(subscription.cancel_at) })
+                                : t('plan.renewsOn', { date: formatDate(subscription.current_period_end) })}
                         </span>
                     )}
                 </div>
@@ -174,37 +171,40 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
             {scheduled && (
                 <div className="acc-message acc-message-info acc-scheduled">
                     <span>
-                        From {formatDate(scheduled.at)}: {planLabel(scheduled.plan_name)}
-                        {scheduled.extra_pages > 0 && ` + ${scheduled.extra_pages} extra`}, up to {pagesLabel(scheduled.limit)}.
-                        Until then nothing changes. To cancel your plan, undo this change first.
+                        {t('plan.scheduled', {
+                            date: formatDate(scheduled.at),
+                            plan: planLabel(scheduled.plan_name),
+                            extra: scheduled.extra_pages > 0 ? t('plan.scheduledExtra', { count: scheduled.extra_pages }) : '',
+                            pages: pagesLabel(scheduled.limit),
+                        })}
                     </span>
                     <button type="button" className="acc-btn acc-btn-secondary" onClick={undoScheduled} disabled={busy}>
-                        Undo
+                        {t('plan.undo')}
                     </button>
                 </div>
             )}
             {isEnding && (
                 <div className="acc-message acc-message-info">
-                    Your plan ends on {formatDate(subscription.cancel_at)}. To change it or your extra pages, resume it in Manage billing first.
+                    {t('plan.ending', { date: formatDate(subscription.cancel_at) })}
                 </div>
             )}
             {subscription?.status === 'past_due' && (
                 <div className="acc-message acc-message-error">
-                    Your last payment failed. Update your payment method in Manage billing to keep your pages online.
+                    {t('plan.pastDue')}
                 </div>
             )}
             <div ref={feedbackRef} className="acc-feedback">
                 {error && (
                     <div className="acc-message acc-message-error">
                         {error}
-                        {invoiceUrl && <> <a href={invoiceUrl} target="_blank" rel="noreferrer">Confirm payment</a></>}
+                        {invoiceUrl && <> <a href={invoiceUrl} target="_blank" rel="noreferrer">{t('plan.confirmPayment')}</a></>}
                     </div>
                 )}
                 {notice && <div className="acc-message acc-message-success">{notice}</div>}
             </div>
 
             {!plans && !error && (
-                <LoadingStatus label="Loading plans" className="lp-plans acc-plans">
+                <LoadingStatus label={t('plan.loading')} className="lp-plans acc-plans">
                     {[0, 1, 2].map((card) => (
                         <Skeleton key={card} height={440} className="acc-sk-plan" index={card} />
                     ))}
@@ -217,20 +217,22 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
                         const details = planDetails[plan.name];
                         const isCurrent = plan.name === currentPlan.name;
                         const isUpgrade = plan.price_cents > currentPlan.price_cents;
-                        let label = isUpgrade ? 'Upgrade' : 'Downgrade';
-                        if (isCurrent) label = 'Current plan';
-                        else if (subscription && plan.price_cents === 0) label = 'Cancel in billing';
-                        else if (isEnding) label = 'Resume in billing';
-                        if (pendingPlan === plan.name) label = 'Opening…';
-                        if (pendingPlan === plan.name && subscription && !isEnding && plan.price_cents > 0) label = isUpgrade ? 'Upgrading…' : 'Saving…';
+                        let label = isUpgrade ? t('plan.buttons.upgrade') : t('plan.buttons.downgrade');
+                        if (isCurrent) label = t('plan.buttons.current');
+                        else if (subscription && plan.price_cents === 0) label = t('plan.buttons.cancel');
+                        else if (isEnding) label = t('plan.buttons.resume');
+                        if (pendingPlan === plan.name) label = t('plan.buttons.opening');
+                        if (pendingPlan === plan.name && subscription && !isEnding && plan.price_cents > 0) label = isUpgrade ? t('plan.buttons.upgrading') : t('plan.buttons.saving');
                         return (
                             <PlanCard
                                 key={plan.id}
                                 index={index}
                                 name={planLabel(plan.name)}
-                                description={details?.description}
+                                description={details ? t(`pricing.plans.${plan.name}.description`, { ns: 'landing' }) : null}
                                 price={formatPrice(plan.price_cents)}
-                                features={details?.features ?? [plan.max_active_pages === 0 ? 'Drafts only' : pagesLabel(plan.max_active_pages)]}
+                                features={details
+                                    ? t(`pricing.plans.${plan.name}.features`, { ns: 'landing', returnObjects: true })
+                                    : [plan.max_active_pages === 0 ? t('plan.draftsOnly') : pagesLabel(plan.max_active_pages)]}
                                 featured={details?.featured}
                                 current={isCurrent}
                             >
@@ -251,18 +253,16 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
             {subscription && (
                 <div className="acc-card acc-extras">
                     <div>
-                        <h3>Extra published pages</h3>
+                        <h3>{t('plan.extras.title')}</h3>
                         <p className="acc-subtle">
-                            {formatPrice(extras.pagePriceCents)} per page / month, on top of your plan. Up to {extras.maxPages}.
+                            {t('plan.extras.price', { price: formatPrice(extras.pagePriceCents), max: extras.maxPages })}
                         </p>
-                        <p className="acc-subtle">
-                            Added pages are charged now for the rest of the month. Removed pages stay until the end of the billing period.
-                        </p>
+                        <p className="acc-subtle">{t('plan.extras.billing')}</p>
                     </div>
-                    <div className="acc-stepper" role="group" aria-label="Extra pages">
-                        <button type="button" className="acc-btn acc-btn-secondary" onClick={() => changeExtra(-1)} disabled={busy || isEnding || extraPages === 0} aria-label="Fewer pages">−</button>
+                    <div className="acc-stepper" role="group" aria-label={t('plan.extras.label')}>
+                        <button type="button" className="acc-btn acc-btn-secondary" onClick={() => changeExtra(-1)} disabled={busy || isEnding || extraPages === 0} aria-label={t('plan.extras.fewer')}>−</button>
                         <strong>{extraPages}</strong>
-                        <button type="button" className="acc-btn acc-btn-secondary" onClick={() => changeExtra(1)} disabled={busy || isEnding || extraPages === extras.maxPages} aria-label="More pages">+</button>
+                        <button type="button" className="acc-btn acc-btn-secondary" onClick={() => changeExtra(1)} disabled={busy || isEnding || extraPages === extras.maxPages} aria-label={t('plan.extras.more')}>+</button>
                     </div>
                     <button
                         type="button"
@@ -270,7 +270,7 @@ export default function PlanTab({ currentPlan, subscription, usage, extras, onCh
                         disabled={busy || extraPages === currentExtra}
                         onClick={() => updateSubscription(currentPlan.name, extraPages, currentPlan.max_active_pages + extraPages)}
                     >
-                        Save
+                        {t('plan.extras.save')}
                     </button>
                 </div>
             )}

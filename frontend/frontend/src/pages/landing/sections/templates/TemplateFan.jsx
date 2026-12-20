@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { m, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { trackPointer } from '../../lib/motion';
 import styles from './TemplateFan.module.css';
 
@@ -71,6 +72,7 @@ function FanCard({ template, index, count, spread, cardWidth, width, selected, o
 }
 
 export default function TemplateFan({ templates, selected, onSelect, sectionRef }) {
+    const { t } = useTranslation('landing');
     const stageRef = useRef(null);
     const cardRefs = useRef([]);
     const [width, setWidth] = useState(300);
@@ -125,7 +127,7 @@ export default function TemplateFan({ templates, selected, onSelect, sectionRef 
                 className={styles.fan}
                 style={{ rotateX: tiltX, rotateY: tiltY }}
                 role="radiogroup"
-                aria-label="Templates"
+                aria-label={t('templates.label')}
                 onKeyDown={onKeyDown}
             >
                 {templates.map((template, index) => (

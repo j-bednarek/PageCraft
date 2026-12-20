@@ -1,4 +1,5 @@
 import { m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { readableOn } from '../../../templates/themeOptions';
 import { fontStack } from '../../../../assets/shared/fonts';
 import styles from './DemoPage.module.css';
@@ -22,17 +23,19 @@ const RADIUS = { sharp: 0, soft: 1, round: 1.6 };
 const SINGLE_WEIGHT = ['Instrument Serif', 'DM Serif Display'];
 
 function Block({ label, className = '', children }) {
+    const { t } = useTranslation('landing');
     return (
-        <m.div data-block data-label={label} className={`${styles.block} ${className}`} variants={BLOCK}>
+        <m.div data-block data-label={t(`blocks.${label}`)} className={`${styles.block} ${className}`} variants={BLOCK}>
             {children}
         </m.div>
     );
 }
 
 function Title({ name, className }) {
+    const { t } = useTranslation('landing');
     return (
         <h3 className={className}>
-            <span key={name} className={styles.flash}>{name || 'Your page'}</span>
+            <span key={name} className={styles.flash}>{name || t('simulator.yourPage')}</span>
         </h3>
     );
 }
@@ -48,13 +51,13 @@ function Photo({ src, load, className }) {
 function Portfolio({ name, content, load }) {
     return (
         <>
-            <Block label="Navigation" className={styles.nav}>
+            <Block label="navigation" className={styles.nav}>
                 <span className={styles.brand}>{name}</span>
                 <span className={styles.links}>
                     {content.links.map((link) => <span key={link}>{link}</span>)}
                 </span>
             </Block>
-            <Block label="Hero" className={styles.folioHero}>
+            <Block label="hero" className={styles.folioHero}>
                 <div>
                     <p className={styles.eyebrow}>{content.eyebrow}</p>
                     <Title name={name} className={styles.folioTitle} />
@@ -66,7 +69,7 @@ function Portfolio({ name, content, load }) {
                 </div>
                 <Photo src={content.portrait} load={load} className={styles.portrait} />
             </Block>
-            <Block label="Projects" className={styles.section}>
+            <Block label="projects" className={styles.section}>
                 <h4 className={styles.heading}>{content.projectsHeading}</h4>
                 <div className={styles.projects}>
                     {content.projects.map((project) => (
@@ -86,19 +89,19 @@ function Bistro({ name, content, load }) {
         <>
             <div className={styles.bistroTop}>
                 <Photo src={content.image} load={load} className={styles.cover} />
-                <Block label="Navigation" className={`${styles.nav} ${styles.navOnPhoto}`}>
+                <Block label="navigation" className={`${styles.nav} ${styles.navOnPhoto}`}>
                     <span className={styles.brand}>{name}</span>
                     <span className={styles.links}>
                         {content.links.map((link) => <span key={link}>{link}</span>)}
                     </span>
                 </Block>
-                <Block label="Hero" className={styles.bistroHero}>
+                <Block label="hero" className={styles.bistroHero}>
                     <p className={styles.badge}>{content.tagline}</p>
                     <Title name={name} className={styles.bistroTitle} />
                     <span className={styles.buttonLight}>{content.button}</span>
                 </Block>
             </div>
-            <Block label="About" className={styles.bistroAbout}>
+            <Block label="about" className={styles.bistroAbout}>
                 <h4 className={styles.heading}>{content.aboutHeading}</h4>
                 <p className={styles.text}>{content.about}</p>
             </Block>
@@ -109,14 +112,14 @@ function Bistro({ name, content, load }) {
 function Business({ name, content, load }) {
     return (
         <>
-            <Block label="Navigation" className={styles.nav}>
+            <Block label="navigation" className={styles.nav}>
                 <span className={styles.brand}>{name}</span>
                 <span className={styles.links}>
                     {content.links.map((link) => <span key={link}>{link}</span>)}
                     <span className={styles.phone}>{content.phone}</span>
                 </span>
             </Block>
-            <Block label="Hero" className={styles.bizHero}>
+            <Block label="hero" className={styles.bizHero}>
                 <div>
                     <p className={styles.pill}>{content.tagline}</p>
                     <Title name={name} className={styles.bizTitle} />
@@ -128,7 +131,7 @@ function Business({ name, content, load }) {
                 </div>
                 <Photo src={content.image} load={load} className={styles.bizImage} />
             </Block>
-            <Block label="Services" className={styles.section}>
+            <Block label="services" className={styles.section}>
                 <h4 className={styles.heading}>{content.servicesHeading}</h4>
                 <div className={styles.services}>
                     {content.services.map(([service, description, price]) => (

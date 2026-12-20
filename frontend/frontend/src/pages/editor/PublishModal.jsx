@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
+import { translateLiteral } from '../../i18n';
 import { SITE_HOST, SITE_URL } from '../../site';
 import { CircleCheck, ExternalLink, LoaderCircle, X } from 'lucide-react';
 
@@ -25,6 +27,7 @@ function slugify(text) {
 }
 
 export default function PublishModal({ pageId, title, publication, onClose, onChange }) {
+    const { t } = useTranslation('editor');
     const [slug, setSlug] = useState(publication.slug ?? slugify(title));
     const [checkResult, setCheckResult] = useState(null);
     const [error, setError] = useState('');
@@ -79,9 +82,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                 wait(MIN_BUSY_MS),
             ]);
             onChange(response.data.page);
-            setNotice(wasLive
-                ? 'Live page updated. Visitors will see the changes within a minute.'
-                : 'Your page is live. Share the link above with your visitors.');
+            setNotice(wasLive ? t('publishModal.updatedNotice') : t('publishModal.liveNotice'));
         } catch (err) {
             setError(getErrorMessage(err));
             setIsPlanLimit(err.response?.data?.code === 'PLAN_LIMIT');
@@ -100,7 +101,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                 wait(MIN_BUSY_MS),
             ]);
             onChange(response.data.page);
-            setNotice('Your page is offline. You can publish it again at any time.');
+            setNotice(t('publishModal.offlineNotice'));
         } catch (err) {
             setError(getErrorMessage(err));
         } finally {
@@ -118,8 +119,8 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                 onClick={(e) => e.stopPropagation()}
             >
                 <header className="ed-modal-head">
-                    <h2 id="publish-title">{publication.status ? 'Your page is live' : 'Publish your page'}</h2>
-                    <button type="button" className="ed-icon-button" aria-label="Close" onClick={onClose}>
+                    <h2 id="publish-title">{publication.status ? t('publishModal.liveTitle') : t('publishModal.title')}</h2>
+                    <button type="button" className="ed-icon-button" aria-label={t('close', { ns: 'common' })} onClick={onClose}>
                         <X size="1.2em" />
                     </button>
                 </header>
@@ -130,7 +131,7 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                     </a>
                 )}
 
-                <label className="ed-label" htmlFor="publish-slug">Page address</label>
+                <label className="ed-label" htmlFor="publish-slug">{t('publishModal.address')}</label>
                 <div className="ed-slug">
                     <span className="ed-slug-host">{SITE_HOST}/</span>
                     <input
@@ -146,10 +147,10 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                     />
                 </div>
                 <p className={check?.available ? 'ed-slug-status ok' : 'ed-slug-status'} aria-live="polite">
-                    {!slug && 'Type an address for your page.'}
-                    {slug && !check && 'Checking…'}
-                    {check?.available && 'This address is available.'}
-                    {check && !check.available && check.message}
+                    {!slug && t('publishModal.empty')}
+                    {slug && !check && t('publishModal.checking')}
+                    {check?.available && t('publishModal.available')}
+                    {check && !check.available && translateLiteral('server', check.message)}
                 </p>
 
                 {notice && (
@@ -162,19 +163,19 @@ export default function PublishModal({ pageId, title, publication, onClose, onCh
                 {error && (
                     <div className="ed-modal-error" role="alert">
                         {error}
-                        {isPlanLimit && <> <Link to="/account?tab=plan">See plans</Link></>}
+                        {isPlanLimit && <> <Link to="/account?tab=plan">{t('publishModal.seePlans')}</Link></>}
                     </div>
                 )}
 
                 <div className="ed-modal-actions">
                     {publication.status && (
                         <button type="button" className="ed-button-secondary" onClick={unpublish} disabled={isBusy}>
-                            Unpublish
+                            {t('publishModal.unpublish')}
                         </button>
                     )}
                     <button type="button" className="ed-button-primary" onClick={publish} disabled={!canPublish} aria-busy={isBusy}>
                         {isBusy && <LoaderCircle size="1.2em" className="ed-spin" />}
-                        {isBusy ? (publication.status ? 'Updating…' : 'Publishing…') : publication.status ? 'Update live page' : 'Publish'}
+                        {isBusy ? (publication.status ? t('publishModal.updating') : t('publishModal.publishing')) : publication.status ? t('update') : t('publish')}
                     </button>
                 </div>
             </div>

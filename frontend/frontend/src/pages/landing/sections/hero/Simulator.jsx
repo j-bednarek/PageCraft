@@ -1,6 +1,8 @@
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, m, stagger, useAnimate } from 'motion/react';
 import { ArrowUpRight, Check, Lock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import useFieldText from '../../../../i18n/useFieldText';
 import { usePalette } from '../../../../theme/useTheme';
 import DemoPage from './DemoPage';
 import { DEMOS, styleIndex } from './demoData';
@@ -12,14 +14,7 @@ import { SITE_DOMAIN, slugProblem, slugify } from '../../lib/slug';
 import { EASE_IN_OUT, EASE_OUT, SPRING_BOUNCY } from '../../lib/motion';
 import styles from './Simulator.module.css';
 
-const STATUS = {
-    draft: 'Draft',
-    publishing: 'Publishing',
-    live: 'Live',
-    dirty: 'Changes not live',
-};
-
-const STEPS = ['Checking the address', 'Building the sections', 'Going live'];
+const STEPS = ['address', 'sections', 'live'];
 const STEP_MS = [0, 480, 980];
 const PUBLISH_MS = 1500;
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -64,6 +59,8 @@ function nextIndex(index, key, count) {
 }
 
 export default function Simulator({ onUseTemplate }) {
+    const { t } = useTranslation('landing');
+    const fieldText = useFieldText();
     const [state, dispatch] = useReducer(reducer, null, createState);
     const [step, setStep] = useState(0);
     const [scope, animate] = useAnimate();
@@ -98,7 +95,9 @@ export default function Simulator({ onUseTemplate }) {
     const draftSlug = slugify(page.name);
     const slug = published ? page.liveSlug : draftSlug;
     const problem = published ? null : slugProblem(draftSlug);
-    const address = `${SITE_DOMAIN}/${slug || 'your-name'}`;
+    const shownSlug = slug || t('simulator.slugPlaceholder');
+    const address = `${SITE_DOMAIN}/${shownSlug}`;
+    const stepText = t(`simulator.steps.${STEPS[step]}`);
 
     useEffect(() => {
         if (!publishing) {
@@ -141,17 +140,17 @@ export default function Simulator({ onUseTemplate }) {
     }
 
     const buttonLabel = publishing
-        ? (published ? 'Updating…' : 'Publishing…')
+        ? (published ? t('simulator.updating') : t('simulator.publishing'))
         : page.phase === 'live'
-            ? 'Published'
+            ? t('simulator.published')
             : page.phase === 'dirty'
-                ? 'Update live page'
-                : 'Publish';
+                ? t('simulator.update')
+                : t('simulator.publish');
 
     const announcement = publishing
-        ? `${STEPS[step]}…`
+        ? `${stepText}…`
         : page.phase === 'live'
-            ? `Published. In this demo the page would be at ${address}.`
+            ? t('simulator.announcePublished', { address })
             : '';
 
     return (
@@ -165,7 +164,7 @@ export default function Simulator({ onUseTemplate }) {
                     transition={{ delay: 0.45, duration: 1.1, ease: EASE_IN_OUT }}
                 >
                     <div className={styles.head}>
-                        <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label="Example page">
+                        <div ref={tabsRef} className={styles.tabs} role="tablist" aria-label={t('simulator.examples')}>
                             <span className={styles.tabPill} aria-hidden="true" />
                             {DEMOS.map((item, index) => {
                                 const selected = index === state.active;
@@ -186,14 +185,14 @@ export default function Simulator({ onUseTemplate }) {
                                         onClick={() => dispatch({ type: 'select', index })}
                                         onKeyDown={(event) => onTabKey(event, index)}
                                     >
-                                        <span className={styles.tabLabel}>{item.label}</span>
+                                        <span className={styles.tabLabel}>{t(`demos.${item.key}`)}</span>
                                     </button>
                                 );
                             })}
                         </div>
                         <span className={styles.status} data-phase={page.phase}>
                             <i aria-hidden="true" />
-                            {STATUS[page.phase]}
+                            {t(`simulator.status.${page.phase}`)}
                         </span>
                     </div>
 
@@ -201,9 +200,9 @@ export default function Simulator({ onUseTemplate }) {
                         <div className={styles.address} data-live={published || undefined}>
                             <Lock size={11} strokeWidth={2} aria-hidden="true" />
                             <span className={styles.domain}>{SITE_DOMAIN}/</span>
-                            <span className={styles.slug}>{slug || 'your-name'}</span>
+                            <span className={styles.slug}>{shownSlug}</span>
                         </div>
-                        <p className="lx-sr">{`Preview of ${page.name || 'your page'}, ${demo.label.toLowerCase()} example in the ${style.name} style.`}</p>
+                        <p className="lx-sr">{t('simulator.previewDescription', { name: page.name || t('simulator.yourPage'), example: t(`demos.${demo.key}`), style: fieldText(style.name) })}</p>
                         <div ref={scope} className={styles.viewport}>
                             {DEMOS.map((item, index) => {
                                 const itemPage = state.pages[index];
@@ -226,7 +225,7 @@ export default function Simulator({ onUseTemplate }) {
 
                     <div className={styles.panel}>
                         <label className={styles.field}>
-                            <span className="lx-label">Page name</span>
+                            <span className="lx-label">{t('simulator.pageName')}</span>
                             <input
                                 className={styles.input}
                                 value={page.name}
@@ -238,7 +237,7 @@ export default function Simulator({ onUseTemplate }) {
                             />
                         </label>
                         <div className={styles.controls}>
-                            <div className={styles.presets} role="radiogroup" aria-label="Style">
+                            <div className={styles.presets} role="radiogroup" aria-label={t('simulator.style')}>
                                 {demo.styles.map((item, index) => {
                                     const checked = index === current;
                                     return (
@@ -250,8 +249,8 @@ export default function Simulator({ onUseTemplate }) {
                                             type="button"
                                             role="radio"
                                             aria-checked={checked}
-                                            aria-label={item.name}
-                                            title={item.name}
+                                            aria-label={fieldText(item.name)}
+                                            title={fieldText(item.name)}
                                             tabIndex={checked ? 0 : -1}
                                             disabled={publishing}
                                             className={styles.swatch}
@@ -261,7 +260,7 @@ export default function Simulator({ onUseTemplate }) {
                                         />
                                     );
                                 })}
-                                <span className={styles.presetName} aria-hidden="true">{style.name}</span>
+                                <span className={styles.presetName} aria-hidden="true">{fieldText(style.name)}</span>
                             </div>
                             <button
                                 type="button"
@@ -278,7 +277,7 @@ export default function Simulator({ onUseTemplate }) {
                         </div>
                         {problem && (
                             <p className={styles.problem}>
-                                {problem === 'reserved' ? 'This address is reserved. Try another name.' : 'The address needs at least 3 letters or digits.'}
+                                {problem === 'reserved' ? t('simulator.reserved') : t('simulator.tooShort')}
                             </p>
                         )}
                     </div>
@@ -297,7 +296,7 @@ export default function Simulator({ onUseTemplate }) {
                             transition={{ duration: 0.2 }}
                         >
                             <span className={styles.stepCount}>{step + 1}/{STEPS.length}</span>
-                            {STEPS[step]}…
+                            {stepText}…
                         </m.p>
                     ) : published ? (
                         <m.div
@@ -309,11 +308,11 @@ export default function Simulator({ onUseTemplate }) {
                             transition={SPRING_BOUNCY}
                         >
                             <span className={styles.ticketText}>
-                                <span className={styles.ticketLead}>Your page is live at</span>
+                                <span className={styles.ticketLead}>{t('simulator.liveAt')}</span>
                                 <span className={styles.ticketUrl}>{address}</span>
                             </span>
                             <button type="button" className={styles.claim} onClick={() => onUseTemplate(demo.editorKey)}>
-                                Build yours
+                                {t('simulator.buildYours')}
                                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
                             </button>
                         </m.div>
@@ -326,8 +325,8 @@ export default function Simulator({ onUseTemplate }) {
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.3, ease: EASE_OUT, delay: state.switched ? 0 : 1.6 }}
                         >
-                            Try it: switch the example, pick a style, rename the page and press Publish.
-                            {finePointer && ' Hover the page to see its sections.'}
+                            {t('simulator.hint')}
+                            {finePointer && ` ${t('simulator.hoverHint')}`}
                         </m.p>
                     )}
                 </AnimatePresence>

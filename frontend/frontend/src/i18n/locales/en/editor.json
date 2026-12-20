@@ -1,0 +1,87 @@
+{
+    "loading": "Loading page",
+    "untitled": "Untitled page",
+    "back": "My pages",
+    "backToPages": "Back to my pages",
+    "goToPages": "Go to my pages",
+    "unavailable": "This template is no longer available.",
+    "pageTitle": "Page title",
+    "badge": {
+        "preview": "Preview",
+        "published": "Published",
+        "draft": "Draft"
+    },
+    "save": {
+        "saved": "Saved",
+        "unsaved": "Unsaved changes",
+        "saving": "Saving…",
+        "error": "Not saved",
+        "preview": "Edit anything to save it as a draft"
+    },
+    "devices": {
+        "label": "Preview size",
+        "desktop": "Desktop",
+        "mobile": "Mobile"
+    },
+    "panes": {
+        "label": "Editor view",
+        "edit": "Edit",
+        "preview": "Preview"
+    },
+    "reset": "Reset",
+    "resetConfirm": "Reset all changes to the template defaults?",
+    "waitForSave": "Wait until your changes are saved",
+    "publish": "Publish",
+    "update": "Update live page",
+    "sidebar": {
+        "title": "Edit page",
+        "lead": "Changes appear in the preview instantly."
+    },
+    "publishModal": {
+        "title": "Publish your page",
+        "liveTitle": "Your page is live",
+        "address": "Page address",
+        "empty": "Type an address for your page.",
+        "checking": "Checking…",
+        "available": "This address is available.",
+        "seePlans": "See plans",
+        "unpublish": "Unpublish",
+        "publishing": "Publishing…",
+        "updating": "Updating…",
+        "liveNotice": "Your page is live. Share the link above with your visitors.",
+        "updatedNotice": "Live page updated. Visitors will see the changes within a minute.",
+        "offlineNotice": "Your page is offline. You can publish it again at any time."
+    },
+    "list": {
+        "empty": "Nothing here yet.",
+        "moveUp": "Move {{item}} {{number}} up",
+        "moveDown": "Move {{item}} {{number}} down",
+        "remove": "Remove {{item}} {{number}}"
+    },
+    "image": {
+        "linkPlaceholder": "https://… image link",
+        "upload": "Upload image",
+        "uploading": "Uploading… {{progress}}%",
+        "remove": "Remove",
+        "wrongType": "Choose a JPG, PNG or WebP image.",
+        "tooBig": "This image is too big. The limit is 15 MB.",
+        "failed": "Upload failed. Try again."
+    },
+    "links": {
+        "empty": "No links yet.",
+        "namePlaceholder": "Name, e.g. GitHub",
+        "name": "Link {{number}} name",
+        "address": "Link {{number}} address",
+        "remove": "Remove link {{number}}",
+        "add": "Add link"
+    },
+    "httpsHint": "Link should start with https://",
+    "themeFont": "Theme font",
+    "styled": {
+        "font": "{{label}} font",
+        "color": "Text color",
+        "colorOf": "{{label}} color",
+        "theme": "Theme",
+        "reset": "Reset"
+    }
+}

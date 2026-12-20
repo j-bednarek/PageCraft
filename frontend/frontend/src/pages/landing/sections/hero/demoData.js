@@ -3,7 +3,6 @@ import { templateImage } from '../../../templates/assets';
 export const DEMOS = [
     {
         key: 'portfolio',
-        label: 'Portfolio',
         editorKey: 'portfolio_minimal',
         name: 'Julia Kowalska',
         lightStyle: 1,
@@ -29,7 +28,6 @@ export const DEMOS = [
     },
     {
         key: 'bistro',
-        label: 'Bistro',
         editorKey: 'bistro',
         name: 'Bistro Pod Lipą',
         darkStyle: 2,
@@ -49,7 +47,6 @@ export const DEMOS = [
     },
     {
         key: 'business',
-        label: 'Local business',
         editorKey: 'local_business',
         name: 'Studio Fryzur Lena',
         darkStyle: 2,

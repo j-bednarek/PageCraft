@@ -1,0 +1,230 @@
+{
+    "hero": {
+        "title": "Twoja strona już dziś.",
+        "lead": "Wybierz szablon dla swojego bistro, salonu, portfolio albo wesela, uzupełnij go i opublikuj pod adresem <url>pg-craft.com/twoja-nazwa</url>. Tworzenie jest darmowe, płacisz dopiero za publikację.",
+        "start": "Zacznij za darmo",
+        "howItWorks": "Zobacz, jak to działa",
+        "noCard": "Na start nie potrzebujesz karty."
+    },
+    "demos": {
+        "portfolio": "Portfolio",
+        "bistro": "Bistro",
+        "business": "Lokalna firma"
+    },
+    "blocks": {
+        "navigation": "Nawigacja",
+        "hero": "Sekcja główna",
+        "projects": "Projekty",
+        "about": "O nas",
+        "services": "Usługi"
+    },
+    "simulator": {
+        "examples": "Przykładowa strona",
+        "status": {
+            "draft": "Szkic",
+            "publishing": "Publikowanie",
+            "live": "Online",
+            "dirty": "Zmiany nieopublikowane"
+        },
+        "steps": {
+            "address": "Sprawdzanie adresu",
+            "sections": "Budowanie sekcji",
+            "live": "Publikacja"
+        },
+        "slugPlaceholder": "twoja-nazwa",
+        "yourPage": "Twoja strona",
+        "previewDescription": "Podgląd strony {{name}}: przykład {{example}} w stylu {{style}}.",
+        "pageName": "Nazwa strony",
+        "style": "Styl",
+        "publish": "Opublikuj",
+        "publishing": "Publikowanie…",
+        "update": "Zaktualizuj stronę",
+        "updating": "Aktualizowanie…",
+        "published": "Opublikowano",
+        "announcePublished": "Opublikowano. W tym demo strona działałaby pod adresem {{address}}.",
+        "reserved": "Ten adres jest zarezerwowany. Wybierz inną nazwę.",
+        "tooShort": "Adres musi mieć co najmniej 3 litery lub cyfry.",
+        "liveAt": "Twoja strona działa pod adresem",
+        "buildYours": "Zbuduj swoją",
+        "hint": "Wypróbuj: zmień przykład, wybierz styl, zmień nazwę strony i kliknij Opublikuj.",
+        "hoverHint": "Najedź na stronę, żeby zobaczyć jej sekcje."
+    },
+    "templates": {
+        "title": "Zacznij od szablonu, który pasuje.",
+        "lead": "Pięć układów dla restauracji, usług lokalnych, portfolio, CV i wydarzeń. Każdy ma cztery style kolorów i czcionek, które zmienisz jednym kliknięciem.",
+        "label": "Szablony",
+        "show": "Pokaż {{name}}",
+        "stylesIncluded": "Dostępne style",
+        "use": "Użyj tego szablonu",
+        "openGallery": "Otwórz galerię",
+        "items": {
+            "bistro": {
+                "name": "Bistro",
+                "category": "Restauracje i kawiarnie",
+                "blurb": "Sezonowe menu z cenami, galeria zdjęć, godziny otwarcia i wskazówki dojazdu."
+            },
+            "local_business": {
+                "name": "Lokalna firma",
+                "category": "Salony i usługi",
+                "blurb": "Usługi z cenami, kilka słów o Tobie, godziny otwarcia i dane kontaktowe."
+            },
+            "portfolio_minimal": {
+                "name": "Portfolio Minimal",
+                "category": "Projektanci i freelancerzy",
+                "blurb": "Krótkie przedstawienie, wybrane projekty ze zdjęciami i sposób na kontakt."
+            },
+            "event_invite": {
+                "name": "Zaproszenie",
+                "category": "Wesela i przyjęcia",
+                "blurb": "Plan dnia, dojazd i potwierdzanie obecności – wszystko pod jednym linkiem dla gości."
+            },
+            "resume_classic": {
+                "name": "CV",
+                "category": "Osoby szukające pracy",
+                "blurb": "Doświadczenie, wykształcenie i umiejętności na jednej stronie, którą wyślesz zamiast PDF-a."
+            }
+        }
+    },
+    "process": {
+        "title": "Od pierwszej wizyty do gotowej strony.",
+        "lead": "Sześć kroków, ekran po ekranie. Większość zmieścisz w jeden wieczór.",
+        "stepOf": "Krok {{value}} z {{count}}",
+        "stepsLabel": "Kroki",
+        "previous": "Poprzedni krok",
+        "next": "Następny krok",
+        "steps": {
+            "visit": {
+                "title": "Wejdź na PageCraft",
+                "short": "Start",
+                "text": "Otwórz pg-craft.com i kliknij Zacznij za darmo. Na start nie potrzebujesz karty.",
+                "alt": "Strona główna PageCraft"
+            },
+            "register": {
+                "title": "Załóż konto",
+                "short": "Konto",
+                "text": "Podaj imię, e-mail i hasło. Logujemy Cię od razu.",
+                "alt": "Formularz rejestracji PageCraft"
+            },
+            "templates": {
+                "title": "Wybierz szablon",
+                "short": "Szablon",
+                "text": "Wybierz jeden z pięciu układów przygotowanych dla różnych branż.",
+                "alt": "Galeria szablonów PageCraft"
+            },
+            "editor": {
+                "title": "Dopasuj go do siebie",
+                "short": "Edycja",
+                "text": "Wpisz swoje teksty, wybierz kolory, czcionki i zdjęcia. Podgląd zmienia się na bieżąco.",
+                "alt": "Edytor PageCraft z podglądem strony Bistro"
+            },
+            "plan": {
+                "title": "Wybierz plan",
+                "short": "Plan",
+                "text": "Wybierz Basic albo Pro na swoim koncie i zapłać kartą. Możesz zrezygnować w każdej chwili.",
+                "alt": "Zakładka Plan i płatności na koncie PageCraft"
+            },
+            "live": {
+                "title": "Opublikuj",
+                "short": "Publikacja",
+                "text": "Wybierz adres i opublikuj stronę. Od razu będzie dostępna w sieci.",
+                "alt": "Opublikowana strona Bistro Pod Lipą"
+            }
+        }
+    },
+    "bento": {
+        "title": "Wszystkie Twoje strony w jednym miejscu.",
+        "lead": "Na jednym koncie masz wszystkie swoje strony: widzisz, które są opublikowane i ile planu już wykorzystujesz.",
+        "account": {
+            "title": "Wszystkie strony na jednej liście",
+            "text": "Które strony są opublikowane, które są szkicami i ile planu wykorzystujesz.",
+            "compactNote": "Każdy plan obejmuje do pięciu szkiców.",
+            "alt": "Zakładka Moje strony na koncie PageCraft z jedną opublikowaną stroną i dwoma szkicami",
+            "parts": "Części strony konta",
+            "spots": {
+                "pages": {
+                    "title": "Zarządzanie stronami",
+                    "text": "Wszystkie strony na jednej liście. Edytujesz, publikujesz i wyłączasz je w tym samym wierszu."
+                },
+                "drafts": {
+                    "title": "Szkice",
+                    "text": "Do pięciu szkiców w każdym planie. Szkic powstaje przy pierwszej zmianie."
+                },
+                "plan": {
+                    "title": "Plan",
+                    "text": "Widzisz, ile płacisz i kiedy plan się odnawia. Przełączasz się między Basic i Pro albo dokupujesz strony."
+                },
+                "settings": {
+                    "title": "Ustawienia",
+                    "text": "Zmieniasz imię, e-mail lub hasło albo usuwasz konto razem ze stronami."
+                }
+            }
+        },
+        "address": {
+            "title": "Wybierz swój adres",
+            "text": "Każda strona działa pod adresem {{domain}}/twoja-nazwa. Wpisz nazwę i sprawdź, czy pasuje.",
+            "label": "Adres strony",
+            "try": "Wypróbuj",
+            "status": {
+                "empty": "Wpisz adres, który chcesz mieć.",
+                "format": "Użyj od 3 do 40 znaków: a–z, 0–9 i myślników, ale nie na początku ani na końcu.",
+                "reserved": "Ten adres jest zarezerwowany dla PageCraft.",
+                "formatOk": "Format jest poprawny. Czy adres jest wolny, sprawdzimy przy publikacji.",
+                "checking": "Sprawdzanie…",
+                "failed": "Nie udało się teraz sprawdzić adresu.",
+                "available": "Wolny. Opublikuj stronę, żeby go zająć.",
+                "taken": "Ktoś już używa tego adresu."
+            }
+        },
+        "preview": {
+            "title": "Każda zmiana widoczna od razu",
+            "text": "Podgląd nadąża za każdym wpisanym znakiem, na komputerze i na telefonie.",
+            "headline": "Nagłówek",
+            "placeholder": "Twój nagłówek",
+            "size": "Rozmiar podglądu",
+            "desktop": "Komputer",
+            "mobile": "Telefon"
+        },
+        "drafts": {
+            "title": "Do pięciu szkiców",
+            "text": "W każdym planie. Szkic powstaje przy pierwszej zmianie, więc przeglądanie szablonów nic nie kosztuje.",
+            "label": "Wykorzystane szkice: {{count}} z {{limit}}",
+            "inUse": "w użyciu",
+            "clear": "Wyczyść",
+            "new": "Nowy szkic",
+            "full": "Wszystkie zajęte"
+        },
+        "effects": {
+            "title": "Narożniki, animacje i efekty",
+            "text": "Zdecyduj, jak ostre są narożniki, jak sekcje pojawiają się na ekranie i jak przyciski reagują na kursor.",
+            "hover": "Najedź na kartę"
+        }
+    },
+    "pricing": {
+        "title": "Twórz za darmo. Płać za publikację.",
+        "lead": "Tworzenie i podgląd są darmowe. Plan wybierasz dopiero wtedy, gdy chcesz opublikować stronę, i możesz z niego zrezygnować w każdej chwili.",
+        "recommended": "Polecany",
+        "note": "Ceny w złotych, płatność co miesiąc. Płatności obsługuje Stripe.",
+        "plans": {
+            "free": {
+                "description": "Wypróbuj edytor i twórz szkice.",
+                "cta": "Zacznij za darmo",
+                "features": ["Do 5 szkiców", "Wszystkie szablony", "Edytor z podglądem na żywo"]
+            },
+            "basic": {
+                "description": "Jedna opublikowana strona dla Twojej firmy.",
+                "cta": "Wybierz Basic",
+                "features": ["1 opublikowana strona", "Twój adres w pg-craft.com", "Do 5 szkiców", "Dodatkowe strony za 7 zł miesięcznie"]
+            },
+            "pro": {
+                "description": "Trzy opublikowane strony dla większej liczby projektów.",
+                "cta": "Wybierz Pro",
+                "features": ["3 opublikowane strony", "Twój adres w pg-craft.com", "Do 5 szkiców", "Dodatkowe strony za 7 zł miesięcznie"]
+            }
+        }
+    },
+    "closing": {
+        "title": "Twoja strona może być online jeszcze dziś.",
+        "lead": "Wybierz szablon teraz i opublikuj go, zanim skończy się wieczór.",
+        "browse": "Przeglądaj szablony"
+    }
+}

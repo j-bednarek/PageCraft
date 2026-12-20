@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Tile, { TileHead } from './Tile';
 import { SPRING_BOUNCY } from '../../lib/motion';
 import styles from './Bento.module.css';
@@ -15,16 +16,17 @@ const THUMBS = [
 ];
 
 export default function DraftsTile() {
+    const { t } = useTranslation('landing');
     const [drafts, setDrafts] = useState(2);
     const full = drafts >= LIMIT;
 
     return (
         <Tile area="drafts" className={styles.drafts} labelledBy="bento-drafts">
-            <TileHead id="bento-drafts" title="Up to five drafts">
-                Available on every plan. A draft starts with your first edit, so browsing templates costs nothing.
+            <TileHead id="bento-drafts" title={t('bento.drafts.title')}>
+                {t('bento.drafts.text')}
             </TileHead>
 
-            <ol className={styles.slots} aria-label={`${drafts} of ${LIMIT} drafts in use`}>
+            <ol className={styles.slots} aria-label={t('bento.drafts.label', { count: drafts, limit: LIMIT })}>
                 {THUMBS.map((thumb, index) => (
                     <li key={thumb} className={styles.slot}>
                         <AnimatePresence>
@@ -48,15 +50,15 @@ export default function DraftsTile() {
 
             <div className={styles.draftBar}>
                 <span className={styles.draftCount}>
-                    <b>{drafts}</b>/{LIMIT} in use
+                    <b>{drafts}</b>/{LIMIT} {t('bento.drafts.inUse')}
                 </span>
                 <div className={styles.draftActions}>
                     {drafts > 0 && (
-                        <button type="button" className={styles.textButton} onClick={() => setDrafts(0)}>Clear</button>
+                        <button type="button" className={styles.textButton} onClick={() => setDrafts(0)}>{t('bento.drafts.clear')}</button>
                     )}
                     <button type="button" className={styles.smallButton} disabled={full} onClick={() => setDrafts((count) => Math.min(LIMIT, count + 1))}>
                         {!full && <Plus size={14} strokeWidth={2.2} aria-hidden="true" />}
-                        {full ? 'All five in use' : 'New draft'}
+                        {full ? t('bento.drafts.full') : t('bento.drafts.new')}
                     </button>
                 </div>
             </div>

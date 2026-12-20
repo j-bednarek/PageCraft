@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import api from '../../../../api/client';
 import { useAuth } from '../../../../context/AuthContext';
 import Tile, { TileHead } from './Tile';
@@ -11,29 +12,28 @@ const SUGGESTIONS = ['studio-fryzur-lena', 'anna-i-michal', 'admin'];
 
 function describe({ slug, problem, signedIn, result }) {
     if (!slug) {
-        return { tone: 'idle', text: 'Type the address you would like.' };
+        return { tone: 'idle', key: 'empty' };
     }
     if (problem === 'format') {
-        return { tone: 'error', text: 'Use 3 to 40 characters: a–z, 0–9 and hyphens, not at the start or end.' };
+        return { tone: 'error', key: 'format' };
     }
     if (problem === 'reserved') {
-        return { tone: 'error', text: 'This one is reserved for PageCraft itself.' };
+        return { tone: 'error', key: 'reserved' };
     }
     if (!signedIn || result?.guest) {
-        return { tone: 'ok', text: 'The format works. We check that it is free when you publish.' };
+        return { tone: 'ok', key: 'formatOk' };
     }
     if (!result) {
-        return { tone: 'busy', text: 'Checking…' };
+        return { tone: 'busy', key: 'checking' };
     }
     if (result.failed) {
-        return { tone: 'error', text: 'Could not check the address right now.' };
+        return { tone: 'error', key: 'failed' };
     }
-    return result.available
-        ? { tone: 'ok', text: 'Available. Publish a page to claim it.' }
-        : { tone: 'error', text: 'Someone already uses this address.' };
+    return result.available ? { tone: 'ok', key: 'available' } : { tone: 'error', key: 'taken' };
 }
 
 export default function AddressTile({ compact = false }) {
+    const { t } = useTranslation('landing');
     const { user } = useAuth();
     const [value, setValue] = useState('bistro-pod-lipa');
     const [result, setResult] = useState(null);
@@ -69,8 +69,8 @@ export default function AddressTile({ compact = false }) {
 
     return (
         <Tile area="address" className={styles.address} labelledBy="bento-address">
-            <TileHead id="bento-address" title="Pick your address">
-                Every page lives at {SITE_DOMAIN}/your-name. Try a name and see if it works.
+            <TileHead id="bento-address" title={t('bento.address.title')}>
+                {t('bento.address.text', { domain: SITE_DOMAIN })}
             </TileHead>
 
             <label className={styles.addressField} data-tone={status.tone}>
@@ -81,7 +81,7 @@ export default function AddressTile({ compact = false }) {
                     maxLength={40}
                     spellCheck={false}
                     autoComplete="off"
-                    aria-label="Page address"
+                    aria-label={t('bento.address.label')}
                     aria-describedby="bento-address-status"
                     onChange={(event) => setValue(tidySlug(event.target.value))}
                 />
@@ -91,20 +91,20 @@ export default function AddressTile({ compact = false }) {
                 <i aria-hidden="true" />
                 <AnimatePresence mode="wait" initial={false}>
                     <m.span
-                        key={status.text}
+                        key={status.key}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.18 }}
                     >
-                        {status.text}
+                        {t(`bento.address.status.${status.key}`)}
                     </m.span>
                 </AnimatePresence>
             </div>
 
             {!compact && (
                 <div className={styles.suggestions}>
-                    <span className="lx-label">Try</span>
+                    <span className="lx-label">{t('bento.address.try')}</span>
                     {SUGGESTIONS.map((suggestion) => (
                         <button key={suggestion} type="button" className={styles.suggestion} onClick={() => setValue(suggestion)}>
                             {suggestion}

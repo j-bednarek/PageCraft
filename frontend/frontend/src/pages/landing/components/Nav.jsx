@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { Menu, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../context/AuthContext';
 import Logo from './Logo';
 import ThemeToggle from '../../../theme/ThemeToggle';
+import LanguageToggle from '../../../i18n/LanguageToggle';
 import MagneticButton from './MagneticButton';
 import useScrollTo from '../lib/useScrollTo';
 import useActiveSection from '../lib/useActiveSection';
@@ -13,16 +15,17 @@ import { EASE_IN_OUT, EASE_OUT } from '../lib/motion';
 import styles from './Nav.module.css';
 
 const SECTIONS = [
-    { id: 'templates', label: 'Templates', page: '/templates' },
-    { id: 'process', label: 'How it works' },
-    { id: 'account', label: 'Your account', page: '/account', private: true },
-    { id: 'pricing', label: 'Pricing' },
+    { id: 'templates', page: '/templates' },
+    { id: 'process' },
+    { id: 'account', page: '/account', private: true },
+    { id: 'pricing' },
 ];
 
 const OBSERVED = ['top', ...SECTIONS.map((section) => section.id)];
 const NONE = [];
 
 export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
+    const { t } = useTranslation();
     const { user, logout } = useAuth();
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -100,11 +103,11 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
     return (
         <header className={styles.wrap} data-scrolled={scrolled || menuOpen || undefined}>
             <div className={styles.bar}>
-                <nav className={`lx-shell ${styles.nav}`} aria-label="Main">
+                <nav className={`lx-shell ${styles.nav}`} aria-label={t('nav.main')}>
                     <a
                         href={onLanding ? '#top' : '/'}
                         className={styles.logo}
-                        aria-label={onLanding ? 'PageCraft, back to the top' : 'PageCraft home'}
+                        aria-label={onLanding ? t('nav.backToTop') : t('nav.home')}
                         onClick={follow(onLanding ? '#top' : '/')}
                     >
                         <Logo />
@@ -120,7 +123,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                                         aria-current={active === section.id ? 'true' : undefined}
                                         onClick={follow(hrefFor(section))}
                                     >
-                                        {section.label}
+                                        {t(`nav.sections.${section.id}`)}
                                     </a>
                                 </li>
                             ))}
@@ -130,15 +133,16 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
 
                     <div className={styles.actions}>
                         <ThemeToggle className={styles.theme} />
+                        <LanguageToggle className={`${styles.theme} ${styles.lang}`} />
                         {user ? (
                             <>
-                                <button type="button" className={styles.text} onClick={handleLogout}>Log out</button>
-                                <MagneticButton to="/account" size="sm" variant="solid" className={styles.cta}>My pages</MagneticButton>
+                                <button type="button" className={styles.text} onClick={handleLogout}>{t('nav.logOut')}</button>
+                                <MagneticButton to="/account" size="sm" variant="solid" className={styles.cta}>{t('nav.myPages')}</MagneticButton>
                             </>
                         ) : (
                             <>
-                                <button type="button" className={styles.text} onClick={onLogin}>Log in</button>
-                                <MagneticButton size="sm" className={styles.cta} onClick={onStart}>Start free</MagneticButton>
+                                <button type="button" className={styles.text} onClick={onLogin}>{t('nav.logIn')}</button>
+                                <MagneticButton size="sm" className={styles.cta} onClick={onStart}>{t('nav.startFree')}</MagneticButton>
                             </>
                         )}
                         <button
@@ -147,7 +151,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                             className={styles.menuButton}
                             aria-expanded={menuOpen}
                             aria-controls="lx-menu"
-                            aria-label={menuOpen ? 'Close the menu' : 'Open the menu'}
+                            aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
                             onClick={() => onMenuChange(!menuOpen)}
                         >
                             {menuOpen ? <X size={19} strokeWidth={1.75} aria-hidden="true" /> : <Menu size={19} strokeWidth={1.75} aria-hidden="true" />}
@@ -179,7 +183,7 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                                         exit={{ y: '110%' }}
                                         transition={{ delay: 0.14 + index * 0.06, duration: 0.6, ease: EASE_OUT }}
                                     >
-                                        {section.label}
+                                        {t(`nav.sections.${section.id}`)}
                                     </m.a>
                                 </li>
                             ))}
@@ -187,13 +191,13 @@ export default function Nav({ onLogin, onStart, menuOpen, onMenuChange }) {
                         <div className={styles.sheetActions}>
                             {user ? (
                                 <>
-                                    <MagneticButton to="/account" variant="solid" size="lg" onClick={() => onMenuChange(false)}>My pages</MagneticButton>
-                                    <button type="button" className={styles.sheetText} onClick={handleLogout}>Log out</button>
+                                    <MagneticButton to="/account" variant="solid" size="lg" onClick={() => onMenuChange(false)}>{t('nav.myPages')}</MagneticButton>
+                                    <button type="button" className={styles.sheetText} onClick={handleLogout}>{t('nav.logOut')}</button>
                                 </>
                             ) : (
                                 <>
-                                    <MagneticButton size="lg" onClick={() => openFromMenu(onStart)}>Start for free</MagneticButton>
-                                    <button type="button" className={styles.sheetText} onClick={() => openFromMenu(onLogin)}>Log in</button>
+                                    <MagneticButton size="lg" onClick={() => openFromMenu(onStart)}>{t('nav.startForFree')}</MagneticButton>
+                                    <button type="button" className={styles.sheetText} onClick={() => openFromMenu(onLogin)}>{t('nav.logIn')}</button>
                                 </>
                             )}
                         </div>

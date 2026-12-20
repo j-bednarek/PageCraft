@@ -1,6 +1,8 @@
+import i18n, { locale } from '../../i18n';
+
 export function formatDate(value) {
     if (!value) return '';
-    return new Date(value).toLocaleDateString('en-GB', {
+    return new Date(value).toLocaleDateString(locale(), {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -16,5 +18,6 @@ export function formatPrice(cents) {
 }
 
 export function planLabel(name = '') {
-    return name.charAt(0).toUpperCase() + name.slice(1);
+    const key = `plans.names.${name}`;
+    return i18n.exists(key) ? i18n.t(key) : name.charAt(0).toUpperCase() + name.slice(1);
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { usePalette } from '../../../../theme/useTheme';
 import RevealText from '../../components/RevealText';
 import useMediaQuery, { COMPACT } from '../../lib/useMediaQuery';
@@ -9,6 +10,7 @@ import EffectsTile from './EffectsTile';
 import styles from './Bento.module.css';
 
 export default function BentoSection() {
+    const { t } = useTranslation('landing');
     const { theme } = usePalette();
     const compact = useMediaQuery(COMPACT);
 
@@ -16,10 +18,8 @@ export default function BentoSection() {
         <section id="account" className={styles.section} aria-labelledby="account-title">
             <div className="lx-shell">
                 <header className={styles.head}>
-                    <RevealText id="account-title" text="Your pages, all in one place." className={`lx-display lx-h2 ${styles.heading}`} />
-                    <p className="lx-lead">
-                        One account holds every page you make, which ones are live and how much of your plan you use.
-                    </p>
+                    <RevealText id="account-title" text={t('bento.title')} className={`lx-display lx-h2 ${styles.heading}`} />
+                    <p className="lx-lead">{t('bento.lead')}</p>
                 </header>
 
                 <div className={styles.grid}>

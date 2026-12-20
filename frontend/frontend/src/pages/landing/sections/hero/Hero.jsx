@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef } from 'react';
 import { m, useScroll, useTransform } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 import { heroImages } from '../../data';
 import HeroLight from './HeroLight';
 import Simulator from './Simulator';
@@ -22,6 +23,7 @@ const enter = (delay) => ({
 });
 
 export default function Hero({ onStart, onUseTemplate }) {
+    const { t } = useTranslation('landing');
     const ref = useRef(null);
     const scrollTo = useScrollTo();
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
@@ -69,19 +71,18 @@ export default function Hero({ onStart, onUseTemplate }) {
                         as="h1"
                         id="hero-title"
                         trigger="mount"
-                        text="Your page, live tonight."
+                        text={t('hero.title')}
                         className={`lx-display ${styles.title}`}
                         delay={0.2}
                         stagger={0.08}
                         duration={1.05}
                     />
                     <m.p className={styles.lead} {...enter(0.7)}>
-                        Pick a template made for your bistro, salon, portfolio or wedding, fill it in and publish it
-                        at <span className={styles.url}>pg-craft.com/your-name</span>. Building is free; you pay only to go live.
+                        <Trans t={t} i18nKey="hero.lead" components={{ url: <span className={styles.url} /> }} />
                     </m.p>
                     <m.div className={styles.actions} {...enter(0.85)}>
                         <MagneticButton size="lg" onClick={onStart} icon={<ArrowUpRight size={19} strokeWidth={2} />}>
-                            Start for free
+                            {t('hero.start')}
                         </MagneticButton>
                         <a
                             href="#process"
@@ -91,10 +92,10 @@ export default function Hero({ onStart, onUseTemplate }) {
                                 scrollTo('#process');
                             }}
                         >
-                            See how it works
+                            {t('hero.howItWorks')}
                         </a>
                     </m.div>
-                    <m.p className={styles.note} {...enter(1)}>No card needed to start.</m.p>
+                    <m.p className={styles.note} {...enter(1)}>{t('hero.noCard')}</m.p>
                 </m.div>
 
                 <div className={styles.stage}>

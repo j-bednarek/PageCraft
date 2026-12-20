@@ -90,8 +90,8 @@ export default function Landing() {
 
     const logIn = useCallback(() => openAuth('login', '/account'), [openAuth]);
 
-    const choosePlan = useCallback((planName) => {
-        const next = planName === 'Free' ? '/templates' : '/account?tab=plan';
+    const choosePlan = useCallback((planKey) => {
+        const next = planKey === 'free' ? '/templates' : '/account?tab=plan';
         if (user) {
             navigate(next);
         } else {

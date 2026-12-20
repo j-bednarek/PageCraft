@@ -7,10 +7,12 @@ import FadeImage from '../../assets/components/FadeImage';
 import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import { SITE_HOST } from '../../site';
 import { File, FileText } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 
 function PagesSkeleton() {
+    const { t } = useTranslation('account');
     return (
-        <LoadingStatus label="Loading pages" className="acc-card acc-list">
+        <LoadingStatus label={t('pages.loading')} className="acc-card acc-list">
             {[0, 1, 2].map((row) => (
                 <div className="acc-list-row" key={row}>
                     <Skeleton width={64} height={44} index={row} />
@@ -31,13 +33,14 @@ function PagesSkeleton() {
 }
 
 function UsageCard({ label, used, limit, hint }) {
+    const { t } = useTranslation('account');
     const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
     const isFull = limit > 0 && used >= limit;
     return (
         <div className="acc-card acc-usage">
             <span className="acc-label">{label}</span>
             <div className="acc-usage-value">
-                <strong>{used}</strong> <span>of {limit}</span>
+                <strong>{used}</strong> <span>{t('pages.of', { limit })}</span>
             </div>
             <div className="acc-progress" aria-hidden="true">
                 <div className={isFull ? 'acc-progress-fill is-full' : 'acc-progress-fill'} style={{ width: `${percent}%` }}></div>
@@ -48,6 +51,7 @@ function UsageCard({ label, used, limit, hint }) {
 }
 
 export default function PagesTab({ usage }) {
+    const { t } = useTranslation('account');
     const [pages, setPages] = useState(null);
     const [error, setError] = useState('');
 
@@ -60,7 +64,7 @@ export default function PagesTab({ usage }) {
     }, []);
 
     async function deletePage(page) {
-        if (!window.confirm(`Delete "${page.title}"? This cannot be undone.`)) {
+        if (!window.confirm(t('pages.confirmDelete', { title: page.title }))) {
             return;
         }
         try {
@@ -79,27 +83,26 @@ export default function PagesTab({ usage }) {
         <div className="acc-stack">
             <div className="acc-section-head acc-section-head-row">
                 <div>
-                    <h2>My pages</h2>
-                    <p className="acc-subtle">Everything you have built, published or not.</p>
+                    <h2>{t('pages.title')}</h2>
+                    <p className="acc-subtle">{t('pages.lead')}</p>
                 </div>
-                <Link to="/templates" className="acc-btn acc-btn-primary">New page</Link>
+                <Link to="/templates" className="acc-btn acc-btn-primary">{t('pages.new')}</Link>
             </div>
 
             <div className="acc-usage-grid">
                 <UsageCard
-                    label="Published pages"
+                    label={t('pages.published')}
                     used={published}
                     limit={usage.publishedLimit}
-                    hint={usage.publishedLimit === 0 ? 'Upgrade your plan to publish a page.' : null}
+                    hint={usage.publishedLimit === 0 ? t('pages.upgradeHint') : null}
                 />
-                <UsageCard label="Drafts" used={drafts} limit={usage.draftLimit} />
+                <UsageCard label={t('pages.drafts')} used={drafts} limit={usage.draftLimit} />
             </div>
 
             {error && <div className="acc-message acc-message-error">{error}</div>}
             {expiring.length > 0 && (
                 <div className="acc-message acc-message-error">
-                    You have more drafts than your plan allows. {expiring.length === 1 ? 'One draft' : `${expiring.length} drafts`} will
-                    be deleted on the date shown. Delete other drafts or <Link to="/account?tab=plan">change your plan</Link> to keep them.
+                    <Trans t={t} i18nKey="pages.expiring" count={expiring.length} components={{ plan: <Link to="/account?tab=plan" /> }} />
                 </div>
             )}
             {!error && pages === null && <PagesSkeleton />}
@@ -109,12 +112,10 @@ export default function PagesTab({ usage }) {
                     <div className="acc-empty-icon">
                         <FileText size="1.2em" />
                     </div>
-                    <h3>You don't have any pages yet</h3>
-                    <p className="acc-subtle">
-                        Pick a template and have your first one-page site ready in a few minutes.
-                    </p>
+                    <h3>{t('pages.emptyTitle')}</h3>
+                    <p className="acc-subtle">{t('pages.emptyText')}</p>
                     <div className="acc-actions">
-                        <Link to="/templates" className="acc-btn acc-btn-primary">Browse templates</Link>
+                        <Link to="/templates" className="acc-btn acc-btn-primary">{t('pages.browse')}</Link>
                     </div>
                 </div>
             )}
@@ -131,25 +132,25 @@ export default function PagesTab({ usage }) {
                             <div className="acc-list-main">
                                 <strong>{page.title}</strong>
                                 <span className="acc-address">
-                                    {page.slug ? `${SITE_HOST}/${page.slug}` : 'No address yet'}
+                                    {page.slug ? `${SITE_HOST}/${page.slug}` : t('pages.noAddress')}
                                 </span>
                             </div>
                             {page.pending_deletion_at ? (
                                 <span className="acc-pill acc-pill-danger">
-                                    Deleted on {formatDate(page.pending_deletion_at)}
+                                    {t('pages.deletedOn', { date: formatDate(page.pending_deletion_at) })}
                                 </span>
                             ) : (
                                 <span className={page.status ? 'acc-pill acc-pill-live' : 'acc-pill'}>
-                                    {page.status ? 'Published' : 'Draft'}
+                                    {page.status ? t('pages.statusPublished') : t('pages.statusDraft')}
                                 </span>
                             )}
                             <span className="acc-list-date">
-                                Updated {formatDate(page.updated_at)}
+                                {t('pages.updated', { date: formatDate(page.updated_at) })}
                             </span>
                             <div className="acc-row-actions">
-                                <Link to={`/editor/${page.id}`} className="acc-btn acc-btn-secondary">Edit</Link>
+                                <Link to={`/editor/${page.id}`} className="acc-btn acc-btn-secondary">{t('pages.edit')}</Link>
                                 <button type="button" className="acc-btn acc-btn-quiet-danger" onClick={() => deletePage(page)}>
-                                    Delete
+                                    {t('pages.delete')}
                                 </button>
                             </div>
                         </div>

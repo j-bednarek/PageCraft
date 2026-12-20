@@ -1,10 +1,7 @@
 export const TEMPLATES = [
     {
         key: 'bistro',
-        name: 'Bistro',
-        category: 'Restaurants and cafés',
         image: '/thumbnails/bistro.webp',
-        blurb: 'A seasonal menu with prices, a photo gallery, opening hours and directions.',
         presets: [
             { name: 'Brick', bg: '#fbf7f2', accent: '#9c3d2e', ink: '#2b211c' },
             { name: 'Olive grove', bg: '#f6f3e8', accent: '#5b6b2f', ink: '#23261b' },
@@ -14,10 +11,7 @@ export const TEMPLATES = [
     },
     {
         key: 'local_business',
-        name: 'Local Business',
-        category: 'Salons and services',
         image: '/thumbnails/local_business.webp',
-        blurb: 'Services with prices, a few words about you, opening hours and contact details.',
         presets: [
             { name: 'Fresh mint', bg: '#ffffff', accent: '#1f6f5c', ink: '#18222d' },
             { name: 'Powder rose', bg: '#fdf7f6', accent: '#b4566f', ink: '#2a1d22' },
@@ -27,10 +21,7 @@ export const TEMPLATES = [
     },
     {
         key: 'portfolio_minimal',
-        name: 'Portfolio Minimal',
-        category: 'Designers and freelancers',
         image: '/thumbnails/portfolio_minimal.webp',
-        blurb: 'A short introduction, selected projects with pictures and a way to get in touch.',
         presets: [
             { name: 'Paper and copper', bg: '#f3f2ee', accent: '#b15f2c', ink: '#16212f' },
             { name: 'Monochrome', bg: '#ffffff', accent: '#2b2b2b', ink: '#111111' },
@@ -40,10 +31,7 @@ export const TEMPLATES = [
     },
     {
         key: 'event_invite',
-        name: 'Event Invite',
-        category: 'Weddings and parties',
         image: '/thumbnails/event_invite.webp',
-        blurb: 'The plan of the day, directions and RSVP details, all behind one link for your guests.',
         presets: [
             { name: 'Forest', bg: '#f7f5f0', accent: '#2f5d50', ink: '#1e2a26' },
             { name: 'Blush', bg: '#fbf4f3', accent: '#a5536d', ink: '#3a2328' },
@@ -53,10 +41,7 @@ export const TEMPLATES = [
     },
     {
         key: 'resume_classic',
-        name: 'Resume',
-        category: 'Job seekers',
         image: '/thumbnails/resume_classic.webp',
-        blurb: 'Experience, education and skills on one page you can send instead of a PDF.',
         presets: [
             { name: 'Classic blue', bg: '#ffffff', accent: '#1f4e79', ink: '#1d2733' },
             { name: 'Bottle green', bg: '#fbfbf8', accent: '#1f5f4a', ink: '#1c2621' },
@@ -65,3 +50,13 @@ export const TEMPLATES = [
         ],
     },
 ];
+
+export function localizeTemplates(t, fieldText) {
+    return TEMPLATES.map((template) => ({
+        ...template,
+        name: t(`templates.items.${template.key}.name`),
+        category: t(`templates.items.${template.key}.category`),
+        blurb: t(`templates.items.${template.key}.blurb`),
+        presets: template.presets.map((preset) => ({ ...preset, label: fieldText(preset.name) })),
+    }));
+}
