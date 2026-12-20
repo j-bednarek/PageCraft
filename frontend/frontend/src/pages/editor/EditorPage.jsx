@@ -8,22 +8,27 @@ import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
 import '../landing/landing.css';
 import './editor.css';
 import { ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { translateLiteral } from '../../i18n';
+
 function EditorMessage({ children }) {
+    const { t } = useTranslation('editor');
     return (
         <div className="ed-message">
             <p>{children}</p>
-            <Link to="/account">Back to my pages</Link>
+            <Link to="/account">{t('backToPages')}</Link>
         </div>
     );
 }
 function EditorSkeleton() {
+    const { t } = useTranslation('editor');
     return (
-        <LoadingStatus label="Loading page" className="ed">
+        <LoadingStatus label={t('loading')} className="ed">
             <header className="ed-topbar">
                 <div className="ed-topbar-left">
                     <Link to="/account" className="ed-back">
                         <ArrowLeft size="1.2em" />
-                        <span>My pages</span>
+                        <span>{t('back')}</span>
                     </Link>
                     <span className="ed-divider" aria-hidden="true"></span>
                     <Skeleton width={170} height={26} />
@@ -61,6 +66,7 @@ function EditorSkeleton() {
 }
 
 export default function EditorPage() {
+    const { t } = useTranslation('editor');
     const { id, templateKey } = useParams();
     const [page, setPage] = useState(null);
     const [error, setError] = useState('');
@@ -76,8 +82,8 @@ export default function EditorPage() {
 
     if (templateKey) {
         const newTemplate = getTemplate(templateKey);
-        if (!newTemplate) return <EditorMessage>This template is no longer available.</EditorMessage>;
-        const draft = { id: null, title: newTemplate.name, status: false, slug: null, content: {} };
+        if (!newTemplate) return <EditorMessage>{t('unavailable')}</EditorMessage>;
+        const draft = { id: null, title: translateLiteral('fields', newTemplate.name), status: false, slug: null, content: {} };
         return <Editor key={`new-${templateKey}`} page={draft} template={newTemplate} />;
     }
 
@@ -85,7 +91,7 @@ export default function EditorPage() {
     if (!page) return <EditorSkeleton />;
 
     const template = getTemplate(page.templates.component_key);
-    if (!template) return <EditorMessage>This template is no longer available.</EditorMessage>;
+    if (!template) return <EditorMessage>{t('unavailable')}</EditorMessage>;
 
     return <Editor key={page.id} page={page} template={template} />;
 }

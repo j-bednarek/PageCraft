@@ -8,6 +8,7 @@ import Logo from './Logo';
 import '../landing.css';
 import './auth.css';
 import { Eye, EyeOff, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const addresses = ['bistro-pod-lipa', 'studio-fryzur-lena', 'jan-kowalski', 'anna-i-michal'];
 const CLOSE_MS = 220;
@@ -24,6 +25,7 @@ function Field({ id, label, inputRef, ...props }) {
 }
 
 function PasswordField({ id, label, ...props }) {
+    const { t } = useTranslation();
     const [visible, setVisible] = useState(false);
     return (
         <div className="lp-auth-field">
@@ -33,7 +35,7 @@ function PasswordField({ id, label, ...props }) {
                 <button
                     type="button"
                     className="lp-auth-eye"
-                    aria-label={visible ? 'Hide password' : 'Show password'}
+                    aria-label={visible ? t('auth.hidePassword') : t('auth.showPassword')}
                     onClick={() => setVisible(!visible)}
                 >
                     {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -44,6 +46,7 @@ function PasswordField({ id, label, ...props }) {
 }
 
 export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
+    const { t } = useTranslation();
     const { login } = useAuth();
     const isLogin = mode === 'login';
     const [form, setForm] = useState({ name: '', surname: '', email: '', password: '', rememberMe: false });
@@ -126,7 +129,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
                 onClose();
             }
         } catch (err) {
-            setError(getErrorMessage(err, isLogin ? 'Login failed. Try again.' : 'Registration failed. Try again.'));
+            setError(getErrorMessage(err, isLogin ? t('auth.loginFailed') : t('auth.registerFailed')));
         } finally {
             setLoading(false);
         }
@@ -147,7 +150,7 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
                     <ShaderGlow className="lp-auth-glow" tokens="auth" origin="corner" />
                     <Logo className="lp-auth-logo" inverted />
                     <div className="lp-auth-statement">
-                        <p className="lp-auth-quote">Your page could be online tonight.</p>
+                        <p className="lp-auth-quote">{t('auth.quote')}</p>
                         <span className="lp-auth-address">
                             <i className="lp-auth-dot" />
                             pg-craft.com/
@@ -157,44 +160,44 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
                 </aside>
 
                 <div className="lp-auth-main">
-                    <button type="button" className="lp-auth-close" aria-label="Close" onClick={requestClose}>
+                    <button type="button" className="lp-auth-close" aria-label={t('close')} onClick={requestClose}>
                         <X size={18} />
                     </button>
                     <div className="lp-auth-switch" data-mode={mode}>
                         <span className="lp-auth-switch-pill" aria-hidden="true" />
-                        <button type="button" aria-pressed={isLogin} onClick={() => switchMode('login')}>Log in</button>
-                        <button type="button" aria-pressed={!isLogin} onClick={() => switchMode('register')}>Create account</button>
+                        <button type="button" aria-pressed={isLogin} onClick={() => switchMode('login')}>{t('auth.logIn')}</button>
+                        <button type="button" aria-pressed={!isLogin} onClick={() => switchMode('register')}>{t('auth.createAccount')}</button>
                     </div>
 
                     <div key={mode} className="lp-auth-body">
-                        <h2 id="auth-title" className="lp-auth-title">{isLogin ? 'Log in to PageCraft' : 'Create your account'}</h2>
+                        <h2 id="auth-title" className="lp-auth-title">{isLogin ? t('auth.loginTitle') : t('auth.registerTitle')}</h2>
                         <p className="lp-auth-subtitle">
-                            {isLogin ? 'Pick up where you left off with your pages.' : 'Free to build. You only pay when you publish.'}
+                            {isLogin ? t('auth.loginSubtitle') : t('auth.registerSubtitle')}
                         </p>
 
                         <form className="lp-auth-form" onSubmit={handleSubmit}>
                             {!isLogin && (
                                 <div className="lp-auth-row">
-                                    <Field id="auth-name" label="Name" inputRef={firstFieldRef} autoComplete="given-name" placeholder="Anna" required maxLength={100} value={form.name} onChange={update('name')} />
-                                    <Field id="auth-surname" label="Surname" autoComplete="family-name" placeholder="Kowalska" required maxLength={100} value={form.surname} onChange={update('surname')} />
+                                    <Field id="auth-name" label={t('auth.name')} inputRef={firstFieldRef} autoComplete="given-name" placeholder={t('auth.namePlaceholder')} required maxLength={100} value={form.name} onChange={update('name')} />
+                                    <Field id="auth-surname" label={t('auth.surname')} autoComplete="family-name" placeholder={t('auth.surnamePlaceholder')} required maxLength={100} value={form.surname} onChange={update('surname')} />
                                 </div>
                             )}
                             <Field
                                 id="auth-email"
-                                label="Email"
+                                label={t('auth.email')}
                                 type="email"
                                 inputRef={isLogin ? firstFieldRef : undefined}
                                 autoComplete="email"
-                                placeholder="you@example.com"
+                                placeholder={t('auth.emailPlaceholder')}
                                 required
                                 value={form.email}
                                 onChange={update('email')}
                             />
                             <PasswordField
                                 id="auth-password"
-                                label="Password"
+                                label={t('auth.password')}
                                 autoComplete={isLogin ? 'current-password' : 'new-password'}
-                                placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
+                                placeholder={isLogin ? t('auth.passwordPlaceholder') : t('auth.newPasswordPlaceholder')}
                                 required
                                 minLength={isLogin ? undefined : 8}
                                 maxLength={72}
@@ -204,20 +207,20 @@ export default function AuthPanel({ mode, onModeChange, onClose, onSuccess }) {
                             {isLogin && (
                                 <label className="lp-auth-check">
                                     <input type="checkbox" checked={form.rememberMe} onChange={update('rememberMe')} />
-                                    Keep me logged in
+                                    {t('auth.remember')}
                                 </label>
                             )}
                             {error && <p className="lp-auth-error" role="alert">{error}</p>}
                             <button type="submit" className="lp-auth-submit" disabled={loading}>
-                                {loading ? (isLogin ? 'Logging in…' : 'Creating account…') : (isLogin ? 'Log in' : 'Create account')}
+                                {loading ? (isLogin ? t('auth.loggingIn') : t('auth.creating')) : (isLogin ? t('auth.logIn') : t('auth.createAccount'))}
                             </button>
-                            {!isLogin && <p className="lp-auth-legal">By creating an account you agree to the Terms and the Privacy Policy.</p>}
+                            {!isLogin && <p className="lp-auth-legal">{t('auth.legal')}</p>}
                         </form>
 
                         <p className="lp-auth-alt">
-                            {isLogin ? 'New to PageCraft?' : 'Already have an account?'}
+                            {isLogin ? t('auth.newHere') : t('auth.haveAccount')}
                             <button type="button" onClick={() => switchMode(isLogin ? 'register' : 'login')}>
-                                {isLogin ? 'Create an account' : 'Log in'}
+                                {isLogin ? t('auth.createOne') : t('auth.logIn')}
                             </button>
                         </p>
                     </div>

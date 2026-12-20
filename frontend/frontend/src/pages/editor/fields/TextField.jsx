@@ -1,4 +1,7 @@
+import { useTranslation } from 'react-i18next';
+
 export default function TextField({ label, value, onChange, type = 'text' }) {
+    const { t } = useTranslation('editor');
     const inputType = type === 'url' || type === 'email' ? type : 'text';
     const text = value ?? '';
     const showUrlHint = type === 'url' && text !== '' && !text.startsWith('https://');
@@ -13,7 +16,7 @@ export default function TextField({ label, value, onChange, type = 'text' }) {
                 placeholder={type === 'url' ? 'https://' : ''}
                 onChange={(e) => onChange(e.target.value)}
             />
-            {showUrlHint && <span className="ed-hint">Link should start with https://</span>}
+            {showUrlHint && <span className="ed-hint">{t('httpsHint')}</span>}
         </label>
     );
 }

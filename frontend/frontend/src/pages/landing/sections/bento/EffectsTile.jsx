@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { m } from 'motion/react';
+import { useTranslation } from 'react-i18next';
+import useFieldText from '../../../../i18n/useFieldText';
 import Tile, { TileHead } from './Tile';
 import Segmented from './Segmented';
 import styles from './Bento.module.css';
@@ -40,6 +42,8 @@ function Sample({ level }) {
 }
 
 export default function EffectsTile() {
+    const { t } = useTranslation('landing');
+    const fieldText = useFieldText();
     const [effects, setEffects] = useState({ radius: 'soft', motion: 'lively', hover: 'lift' });
     const [replay, setReplay] = useState(0);
 
@@ -53,16 +57,16 @@ export default function EffectsTile() {
     return (
         <Tile area="effects" className={styles.effects} labelledBy="bento-effects">
             <div className={styles.effectsCopy}>
-                <TileHead id="bento-effects" title="Corners, motion and hover">
-                    Decide how sharp the corners are, how sections slide in and how buttons react to the mouse.
+                <TileHead id="bento-effects" title={t('bento.effects.title')}>
+                    {t('bento.effects.text')}
                 </TileHead>
                 <div className={styles.effectGroups}>
                     {GROUPS.map((group) => (
                         <div key={group.key} className={styles.effectGroup}>
-                            <span className="lx-label">{group.label}</span>
+                            <span className="lx-label">{fieldText(group.label)}</span>
                             <Segmented
-                                label={group.label}
-                                options={group.options.map(([value, label]) => ({ value, label }))}
+                                label={fieldText(group.label)}
+                                options={group.options.map(([value, label]) => ({ value, label: fieldText(label) }))}
                                 value={effects[group.key]}
                                 onChange={(value) => choose(group.key, value)}
                             />
@@ -73,7 +77,7 @@ export default function EffectsTile() {
 
             <div className={styles.sample} data-radius={effects.radius} data-hover={effects.hover}>
                 <Sample key={`${effects.motion}-${replay}`} level={effects.motion} />
-                <p className="lx-label">Hover the card</p>
+                <p className="lx-label">{t('bento.effects.hover')}</p>
             </div>
         </Tile>
     );

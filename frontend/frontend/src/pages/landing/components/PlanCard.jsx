@@ -1,7 +1,9 @@
 import './pricing.css';
 import { Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function PlanCard({ name, description, price, features = [], featured = false, current = false, index = 0, children }) {
+    const { t } = useTranslation();
     const className = ['lp-plan', featured && 'lp-plan-featured', current && 'is-current'].filter(Boolean).join(' ');
 
     return (
@@ -9,12 +11,12 @@ export default function PlanCard({ name, description, price, features = [], feat
             <div className="lp-plan-content">
                 <div className="lp-plan-top">
                     <h3 className="lp-plan-name">{name}</h3>
-                    {current && <span className="lp-plan-badge">Your plan</span>}
+                    {current && <span className="lp-plan-badge">{t('plans.yourPlan')}</span>}
                 </div>
                 {description && <p className="lp-plan-text">{description}</p>}
                 <p className="lp-plan-price">
                     <strong>{price}</strong>
-                    <span>a month</span>
+                    <span>{t('plans.perMonth')}</span>
                 </p>
                 <ul className="lp-plan-features">
                     {features.map((feature) => (

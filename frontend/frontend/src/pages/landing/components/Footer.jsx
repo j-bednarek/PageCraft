@@ -1,12 +1,14 @@
 import { useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useInView } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../context/AuthContext';
 import { AnimatedLogo } from './Logo';
 import useScrollTo from '../lib/useScrollTo';
 import styles from './Footer.module.css';
 
 export default function Footer({ onLogin, onRegister }) {
+    const { t } = useTranslation();
     const { user } = useAuth();
     const navigate = useNavigate();
     const onLanding = useLocation().pathname === '/';
@@ -33,31 +35,31 @@ export default function Footer({ onLogin, onRegister }) {
             <div className={`lx-shell ${styles.inner}`}>
                 <div ref={logoRef} className={styles.brand}>
                     {logoInView ? <AnimatedLogo className={styles.logo} /> : <span className={styles.logoSpace} aria-hidden="true" />}
-                    <p className={styles.tagline}>One-page websites for small businesses, freelancers and events.</p>
+                    <p className={styles.tagline}>{t('footer.tagline')}</p>
                 </div>
 
-                <nav className={styles.columns} aria-label="Footer">
+                <nav className={styles.columns} aria-label={t('footer.label')}>
                     <div>
-                        <h2 className={styles.columnTitle}>Product</h2>
+                        <h2 className={styles.columnTitle}>{t('footer.product')}</h2>
                         <ul>
-                            <li><a {...sectionLink('process')}>How it works</a></li>
-                            <li><Link to="/templates">Templates</Link></li>
-                            <li><a {...sectionLink('pricing')}>Pricing</a></li>
+                            <li><a {...sectionLink('process')}>{t('nav.sections.process')}</a></li>
+                            <li><Link to="/templates">{t('nav.sections.templates')}</Link></li>
+                            <li><a {...sectionLink('pricing')}>{t('nav.sections.pricing')}</a></li>
                         </ul>
                     </div>
                     <div>
-                        <h2 className={styles.columnTitle}>Account</h2>
+                        <h2 className={styles.columnTitle}>{t('footer.account')}</h2>
                         <ul>
                             {user ? (
                                 <>
-                                    <li><Link to="/account">My pages</Link></li>
-                                    <li><Link to="/account?tab=plan">Plan and billing</Link></li>
-                                    <li><Link to="/account?tab=settings">Settings</Link></li>
+                                    <li><Link to="/account">{t('nav.myPages')}</Link></li>
+                                    <li><Link to="/account?tab=plan">{t('footer.planAndBilling')}</Link></li>
+                                    <li><Link to="/account?tab=settings">{t('footer.settings')}</Link></li>
                                 </>
                             ) : (
                                 <>
-                                    <li><button type="button" onClick={onLogin}>Log in</button></li>
-                                    <li><button type="button" onClick={onRegister}>Create account</button></li>
+                                    <li><button type="button" onClick={onLogin}>{t('nav.logIn')}</button></li>
+                                    <li><button type="button" onClick={onRegister}>{t('footer.createAccount')}</button></li>
                                 </>
                             )}
                         </ul>
@@ -66,8 +68,8 @@ export default function Footer({ onLogin, onRegister }) {
             </div>
 
             <div className={`lx-shell ${styles.bottom}`}>
-                <span>© 2026 PageCraft</span>
-                <span>Made in Łódź</span>
+                <span>{t('footer.copyright')}</span>
+                <span>{t('footer.madeIn')}</span>
             </div>
         </footer>
     );

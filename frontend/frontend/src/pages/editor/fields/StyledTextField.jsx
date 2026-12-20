@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { FONTS } from '../../../assets/shared/fonts';
 
 export default function StyledTextField({ label, value, onChange }) {
+    const { t } = useTranslation('editor');
     const field = value ?? {};
     const hasStyle = field.font || field.color;
 
@@ -17,25 +19,25 @@ export default function StyledTextField({ label, value, onChange }) {
                 <select
                     className="ed-input ed-select ed-select-sm"
                     value={field.font ?? ''}
-                    aria-label={`${label} font`}
+                    aria-label={t('styled.font', { label })}
                     onChange={(e) => onChange({ ...field, font: e.target.value || null })}
                 >
-                    <option value="">Theme font</option>
+                    <option value="">{t('themeFont')}</option>
                     {FONTS.map((font) => (
                         <option key={font.name} value={font.name}>{font.name}</option>
                     ))}
                 </select>
 
-                <label className="ed-color ed-color-sm" title="Text color">
+                <label className="ed-color ed-color-sm" title={t('styled.color')}>
                     <span
                         className={field.color ? 'ed-swatch' : 'ed-swatch ed-swatch-empty'}
                         style={{ background: field.color ?? undefined }}
                     ></span>
-                    <span className="ed-color-value">{field.color ? field.color.toUpperCase() : 'Theme'}</span>
+                    <span className="ed-color-value">{field.color ? field.color.toUpperCase() : t('styled.theme')}</span>
                     <input
                         type="color"
                         value={field.color ?? '#16212f'}
-                        aria-label={`${label} color`}
+                        aria-label={t('styled.colorOf', { label })}
                         onChange={(e) => onChange({ ...field, color: e.target.value })}
                     />
                 </label>
@@ -46,7 +48,7 @@ export default function StyledTextField({ label, value, onChange }) {
                         className="ed-link-button"
                         onClick={() => onChange({ ...field, font: null, color: null })}
                     >
-                        Reset
+                        {t('styled.reset')}
                     </button>
                 )}
             </div>

@@ -2,6 +2,8 @@ import TextField from './TextField';
 import TextareaField from './TextareaField';
 import ImageField from './ImageField';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import useFieldText from '../../../i18n/useFieldText';
 
 const SUBFIELDS = {
     text: TextField,
@@ -16,9 +18,12 @@ function emptyItem(itemFields) {
 }
 
 export default function ListField({ label, value, onChange, field }) {
+    const { t } = useTranslation('editor');
+    const fieldText = useFieldText();
     const items = value ?? [];
     const itemFields = field?.itemFields ?? [];
-    const itemLabel = field?.itemLabel ?? 'Item';
+    const itemName = field?.itemLabel ?? 'Item';
+    const itemLabel = fieldText(itemName);
     const titleKey = itemFields[0]?.key;
 
     const updateItem = (index, key, newValue) => {
@@ -45,7 +50,7 @@ export default function ListField({ label, value, onChange, field }) {
         <div className="ed-field">
             <span className="ed-label">{label}</span>
 
-            {items.length === 0 && <p className="ed-empty">Nothing here yet.</p>}
+            {items.length === 0 && <p className="ed-empty">{t('list.empty')}</p>}
 
             <div className="ed-list">
                 {items.map((item, index) => (
@@ -58,7 +63,7 @@ export default function ListField({ label, value, onChange, field }) {
                                 <button
                                     type="button"
                                     className="ed-icon-button"
-                                    aria-label={`Move ${itemLabel} ${index + 1} up`}
+                                    aria-label={t('list.moveUp', { item: itemLabel, number: index + 1 })}
                                     disabled={index === 0}
                                     onClick={(e) => { e.preventDefault(); moveItem(index, -1); }}
                                 >
@@ -67,7 +72,7 @@ export default function ListField({ label, value, onChange, field }) {
                                 <button
                                     type="button"
                                     className="ed-icon-button"
-                                    aria-label={`Move ${itemLabel} ${index + 1} down`}
+                                    aria-label={t('list.moveDown', { item: itemLabel, number: index + 1 })}
                                     disabled={index === items.length - 1}
                                     onClick={(e) => { e.preventDefault(); moveItem(index, 1); }}
                                 >
@@ -76,7 +81,7 @@ export default function ListField({ label, value, onChange, field }) {
                                 <button
                                     type="button"
                                     className="ed-icon-button"
-                                    aria-label={`Remove ${itemLabel} ${index + 1}`}
+                                    aria-label={t('list.remove', { item: itemLabel, number: index + 1 })}
                                     onClick={(e) => { e.preventDefault(); removeItem(index); }}
                                 >
                                     <X size="1.2em" />
@@ -90,7 +95,7 @@ export default function ListField({ label, value, onChange, field }) {
                                 return (
                                     <SubField
                                         key={sub.key}
-                                        label={sub.label}
+                                        label={fieldText(sub.label)}
                                         type={sub.type}
                                         value={item[sub.key]}
                                         onChange={(newValue) => updateItem(index, sub.key, newValue)}
@@ -103,7 +108,7 @@ export default function ListField({ label, value, onChange, field }) {
             </div>
 
             <button type="button" className="ed-add-button" onClick={addItem}>
-                <Plus size="1.2em" /> Add {itemLabel.toLowerCase()}
+                <Plus size="1.2em" /> {fieldText(`Add ${itemName.toLowerCase()}`)}
             </button>
         </div>
     );

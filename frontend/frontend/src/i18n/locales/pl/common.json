@@ -1,0 +1,88 @@
+{
+    "meta": {
+        "title": "PageCraft – jednostronicowe strony dla małych firm",
+        "description": "PageCraft pozwala małym firmom zbudować i opublikować jednostronicową stronę internetową z gotowego szablonu."
+    },
+    "language": {
+        "switch": "Przełącz na angielski"
+    },
+    "theme": {
+        "toLight": "Włącz jasny motyw",
+        "toDark": "Włącz ciemny motyw",
+        "light": "Jasny motyw",
+        "dark": "Ciemny motyw"
+    },
+    "loadingPage": "Ładowanie strony",
+    "close": "Zamknij",
+    "nav": {
+        "main": "Główna nawigacja",
+        "backToTop": "PageCraft, wróć na górę",
+        "home": "PageCraft – strona główna",
+        "sections": {
+            "templates": "Szablony",
+            "process": "Jak to działa",
+            "account": "Twoje konto",
+            "pricing": "Cennik"
+        },
+        "logIn": "Zaloguj się",
+        "logOut": "Wyloguj się",
+        "myPages": "Moje strony",
+        "startFree": "Zacznij za darmo",
+        "startForFree": "Zacznij za darmo",
+        "openMenu": "Otwórz menu",
+        "closeMenu": "Zamknij menu"
+    },
+    "footer": {
+        "label": "Stopka",
+        "tagline": "Jednostronicowe strony dla małych firm, freelancerów i wydarzeń.",
+        "product": "Produkt",
+        "account": "Konto",
+        "planAndBilling": "Plan i płatności",
+        "settings": "Ustawienia",
+        "createAccount": "Załóż konto",
+        "copyright": "© 2026 PageCraft",
+        "madeIn": "Zrobione w Łodzi"
+    },
+    "auth": {
+        "quote": "Twoja strona może być online jeszcze dziś.",
+        "logIn": "Zaloguj się",
+        "createAccount": "Załóż konto",
+        "loginTitle": "Zaloguj się do PageCraft",
+        "registerTitle": "Załóż konto",
+        "loginSubtitle": "Wróć do pracy nad swoimi stronami.",
+        "registerSubtitle": "Tworzenie jest darmowe. Płacisz dopiero za publikację.",
+        "name": "Imię",
+        "namePlaceholder": "Anna",
+        "surname": "Nazwisko",
+        "surnamePlaceholder": "Kowalska",
+        "email": "E-mail",
+        "emailPlaceholder": "ty@przyklad.pl",
+        "password": "Hasło",
+        "passwordPlaceholder": "Twoje hasło",
+        "newPasswordPlaceholder": "Co najmniej 8 znaków",
+        "showPassword": "Pokaż hasło",
+        "hidePassword": "Ukryj hasło",
+        "remember": "Nie wylogowuj mnie",
+        "loggingIn": "Logowanie…",
+        "creating": "Zakładanie konta…",
+        "loginFailed": "Nie udało się zalogować. Spróbuj ponownie.",
+        "registerFailed": "Nie udało się założyć konta. Spróbuj ponownie.",
+        "legal": "Zakładając konto, akceptujesz Regulamin i Politykę prywatności.",
+        "newHere": "Nie masz jeszcze konta?",
+        "haveAccount": "Masz już konto?",
+        "createOne": "Załóż konto"
+    },
+    "plans": {
+        "yourPlan": "Twój plan",
+        "perMonth": "miesięcznie",
+        "names": {
+            "free": "Darmowy",
+            "basic": "Basic",
+            "pro": "Pro"
+        }
+    },
+    "errors": {
+        "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+        "noResponse": "Serwer nie odpowiada. Sprawdź połączenie z internetem."
+    }
+}

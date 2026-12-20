@@ -1,4 +1,5 @@
 import { fontStack } from '../../../assets/shared/fonts';
+import useFieldText from '../../../i18n/useFieldText';
 
 const COMPARED = ['primaryColor', 'backgroundColor', 'textColor', 'font', 'headingFont', 'radius'];
 
@@ -7,6 +8,7 @@ function matches(theme, preset) {
 }
 
 export default function PresetField({ label, field, value, onChange }) {
+    const fieldText = useFieldText();
     return (
         <div className="ed-field">
             <span className="ed-label">{label}</span>
@@ -27,7 +29,7 @@ export default function PresetField({ label, field, value, onChange }) {
                                 <span className="ed-preset-heading" style={{ fontFamily: fontStack(headingFont) }}>Aa</span>
                                 <span className="ed-preset-bar" style={{ background: primaryColor }} />
                             </span>
-                            <span className="ed-preset-name">{preset.name}</span>
+                            <span className="ed-preset-name">{fieldText(preset.name)}</span>
                             <span className="ed-preset-fonts" style={{ fontFamily: fontStack(font) }}>{headingFont} / {font}</span>
                         </button>
                     );

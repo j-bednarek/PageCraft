@@ -1,29 +1,32 @@
 import { useState } from 'react';
 import { m } from 'motion/react';
 import { Monitor, Smartphone } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Tile, { TileHead } from './Tile';
 import Segmented from './Segmented';
 import { SPRING_SOFT } from '../../lib/motion';
 import styles from './Bento.module.css';
 
 const DEVICES = [
-    { value: 'desktop', label: 'Desktop', icon: <Monitor size={14} strokeWidth={1.8} aria-hidden="true" /> },
-    { value: 'mobile', label: 'Mobile', icon: <Smartphone size={14} strokeWidth={1.8} aria-hidden="true" /> },
+    { value: 'desktop', icon: <Monitor size={14} strokeWidth={1.8} aria-hidden="true" /> },
+    { value: 'mobile', icon: <Smartphone size={14} strokeWidth={1.8} aria-hidden="true" /> },
 ];
 
 export default function PreviewTile({ compact = false }) {
+    const { t } = useTranslation('landing');
     const [headline, setHeadline] = useState('Studio Fryzur Lena');
+    const devices = DEVICES.map((item) => ({ ...item, label: t(`bento.preview.${item.value}`) }));
     const [device, setDevice] = useState('desktop');
 
     return (
         <Tile area="preview" className={styles.preview} labelledBy="bento-preview">
-            <TileHead id="bento-preview" title="See each edit as you type">
-                The preview follows every keystroke, on a desktop screen and on a phone.
+            <TileHead id="bento-preview" title={t('bento.preview.title')}>
+                {t('bento.preview.text')}
             </TileHead>
 
             <div className={styles.previewControls}>
                 <label className={styles.previewField}>
-                    <span className="lx-label">Headline</span>
+                    <span className="lx-label">{t('bento.preview.headline')}</span>
                     <input
                         className={styles.previewInput}
                         value={headline}
@@ -33,7 +36,7 @@ export default function PreviewTile({ compact = false }) {
                     />
                 </label>
                 {!compact && (
-                    <Segmented label="Preview size" options={DEVICES} value={device} onChange={setDevice} />
+                    <Segmented label={t('bento.preview.size')} options={devices} value={device} onChange={setDevice} />
                 )}
             </div>
 
@@ -48,7 +51,7 @@ export default function PreviewTile({ compact = false }) {
                     <div className={styles.devicePage}>
                         <span className={styles.deviceTag}>Fryzjer damski i męski</span>
                         <p className={styles.deviceTitle}>
-                            {headline || 'Your headline'}
+                            {headline || t('bento.preview.placeholder')}
                             <i className={styles.deviceCaret} aria-hidden="true" />
                         </p>
                         <p className={styles.deviceText}>Strzyżenie, koloryzacja i pielęgnacja włosów w spokojnej atmosferze.</p>

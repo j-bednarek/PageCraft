@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
+import useFieldText from '../../../../i18n/useFieldText';
 import TemplateFan from './TemplateFan';
-import { TEMPLATES } from './templateData';
+import { localizeTemplates } from './templateData';
 import RevealText from '../../components/RevealText';
 import MagneticButton from '../../components/MagneticButton';
 import useMediaQuery, { WIDE } from '../../lib/useMediaQuery';
 import { EASE_OUT } from '../../lib/motion';
 import styles from './TemplatesSection.module.css';
 
-function TemplateCarousel({ selected, onSelect }) {
+function TemplateCarousel({ templates, selected, onSelect }) {
+    const { t } = useTranslation('landing');
     const railRef = useRef(null);
     const cardRefs = useRef([]);
     const frame = useRef(0);
@@ -61,8 +64,8 @@ function TemplateCarousel({ selected, onSelect }) {
 
     return (
         <div className={styles.carousel}>
-            <div ref={railRef} className={styles.rail} onScroll={onScroll} aria-label="Templates">
-                {TEMPLATES.map((template, index) => (
+            <div ref={railRef} className={styles.rail} onScroll={onScroll} aria-label={t('templates.label')}>
+                {templates.map((template, index) => (
                     <button
                         key={template.key}
                         ref={(node) => {
@@ -81,12 +84,12 @@ function TemplateCarousel({ selected, onSelect }) {
                 ))}
             </div>
             <div className={styles.dots}>
-                {TEMPLATES.map((template, index) => (
+                {templates.map((template, index) => (
                     <button
                         key={template.key}
                         type="button"
                         className={styles.dot}
-                        aria-label={`Show ${template.name}`}
+                        aria-label={t('templates.show', { name: template.name })}
                         aria-current={index === selected ? 'true' : undefined}
                         onClick={() => centre(index)}
                     />
@@ -97,6 +100,7 @@ function TemplateCarousel({ selected, onSelect }) {
 }
 
 function Details({ template, onUseTemplate }) {
+    const { t } = useTranslation('landing');
     return (
         <div className={styles.details}>
             <AnimatePresence mode="wait" initial={false}>
@@ -114,7 +118,7 @@ function Details({ template, onUseTemplate }) {
                     </div>
                     <p className={styles.blurb}>{template.blurb}</p>
                     <div className={styles.presets}>
-                        <p className="lx-label">Styles included</p>
+                        <p className="lx-label">{t('templates.stylesIncluded')}</p>
                         <ul>
                             {template.presets.map((preset) => (
                                 <li key={preset.name}>
@@ -127,7 +131,7 @@ function Details({ template, onUseTemplate }) {
                                         <i />
                                         <i />
                                     </span>
-                                    {preset.name}
+                                    {preset.label}
                                 </li>
                             ))}
                         </ul>
@@ -135,23 +139,26 @@ function Details({ template, onUseTemplate }) {
                 </m.div>
             </AnimatePresence>
             <div className={styles.actions}>
-                <MagneticButton onClick={() => onUseTemplate(template.key)}>Use this template</MagneticButton>
-                <Link to="/templates" className={styles.gallery}>Open the gallery</Link>
+                <MagneticButton onClick={() => onUseTemplate(template.key)}>{t('templates.use')}</MagneticButton>
+                <Link to="/templates" className={styles.gallery}>{t('templates.openGallery')}</Link>
             </div>
         </div>
     );
 }
 
 export default function TemplatesSection({ onUseTemplate }) {
+    const { t } = useTranslation('landing');
+    const fieldText = useFieldText();
+    const templates = localizeTemplates(t, fieldText);
     const sectionRef = useRef(null);
     const wide = useMediaQuery(WIDE);
     const [selected, setSelected] = useState(2);
-    const template = TEMPLATES[selected];
+    const template = templates[selected];
 
     return (
         <section id="templates" ref={sectionRef} className={styles.section} aria-labelledby="templates-title">
             <div className={styles.ambient} aria-hidden="true">
-                {TEMPLATES.map((item, index) => (
+                {templates.map((item, index) => (
                     <img
                         key={item.key}
                         src={item.image}
@@ -165,17 +172,16 @@ export default function TemplatesSection({ onUseTemplate }) {
 
             <div className="lx-shell">
                 <header className={styles.head}>
-                    <RevealText id="templates-title" text="Start from a template that fits." className={`lx-display lx-h2 ${styles.title}`} />
+                    <RevealText id="templates-title" text={t('templates.title')} className={`lx-display lx-h2 ${styles.title}`} />
                     <p className={`lx-lead ${styles.lead}`}>
-                        Five layouts for restaurants, local services, portfolios, CVs and events. Each one comes with four
-                        colour and font styles you can switch in a click.
+                        {t('templates.lead')}
                     </p>
                 </header>
 
                 <div className={styles.stage}>
                     {wide
-                        ? <TemplateFan templates={TEMPLATES} selected={selected} onSelect={setSelected} sectionRef={sectionRef} />
-                        : <TemplateCarousel selected={selected} onSelect={setSelected} />}
+                        ? <TemplateFan templates={templates} selected={selected} onSelect={setSelected} sectionRef={sectionRef} />
+                        : <TemplateCarousel templates={templates} selected={selected} onSelect={setSelected} />}
                 </div>
 
                 <Details template={template} onUseTemplate={onUseTemplate} />

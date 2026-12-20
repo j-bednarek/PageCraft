@@ -85,14 +85,14 @@ export default {
         { section: 'Theme', path: 'theme.font',            type: 'font',  label: 'Body font' },
 
         { section: 'Hero', path: 'hero.eyebrow',    type: 'text',       label: 'Tagline' },
-        { section: 'Hero', path: 'hero.title',      type: 'styledText', label: 'Name' },
+        { section: 'Hero', path: 'hero.title',      type: 'styledText', label: 'Your name' },
         { section: 'Hero', path: 'hero.intro',      type: 'textarea',   label: 'Intro' },
         { section: 'Hero', path: 'hero.image',      type: 'image',      label: 'Photo' },
         { section: 'Hero', path: 'hero.buttonText', type: 'text',       label: 'Button text' },
         { section: 'Hero', path: 'hero.buttonUrl',  type: 'url',        label: 'Button link' },
 
-        { section: 'About', path: 'about.heading', type: 'styledText', label: 'Heading' },
-        { section: 'About', path: 'about.text',    type: 'textarea',   label: 'Text' },
+        { section: 'About me', path: 'about.heading', type: 'styledText', label: 'Heading' },
+        { section: 'About me', path: 'about.text',    type: 'textarea',   label: 'Text' },
 
         { section: 'Projects', path: 'projects.heading', type: 'text', label: 'Heading' },
         {

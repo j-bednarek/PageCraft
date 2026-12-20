@@ -288,6 +288,14 @@
   background: var(--lp-surface-2);
 }
 
+.ed-lang {
+  font-family: var(--lx-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .ed-button-primary,
 .ed-button-secondary {
   display: inline-flex;

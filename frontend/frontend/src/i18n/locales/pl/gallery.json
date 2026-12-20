@@ -1,0 +1,17 @@
+{
+    "title": "Wybierz szablon",
+    "lead": "Każdy szablon zmienisz później: teksty, zdjęcia, kolory i czcionki.",
+    "loading": "Ładowanie szablonów",
+    "filter": "Filtruj według kategorii",
+    "preview": "Podgląd: {{name}}",
+    "use": "Użyj szablonu",
+    "closePreview": "Zamknij podgląd",
+    "categories": {
+        "all": "Wszystkie",
+        "portfolio": "Portfolio",
+        "business": "Firmy",
+        "food": "Gastronomia",
+        "event": "Wydarzenia",
+        "resume": "CV"
+    }
+}

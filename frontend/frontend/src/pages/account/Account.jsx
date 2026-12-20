@@ -12,19 +12,21 @@ import useIndicator from '../landing/lib/useIndicator';
 import '../landing/landing.css';
 import './account.css';
 import { FileText, Gem, Settings } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const TABS = [
-    { key: 'pages', label: 'My pages', icon: FileText },
-    { key: 'plan', label: 'Plan & billing', icon: Gem },
-    { key: 'settings', label: 'Account settings', icon: Settings },
+    { key: 'pages', icon: FileText },
+    { key: 'plan', icon: Gem },
+    { key: 'settings', icon: Settings },
 ];
 
 function AccountTabs({ activeTab, onSelect }) {
+    const { t } = useTranslation('account');
     const tabsRef = useRef(null);
     useIndicator(tabsRef, TABS.findIndex((tab) => tab.key === activeTab), '.account-tab');
 
     return (
-        <nav ref={tabsRef} className="account-tabs" role="tablist" aria-label="Account sections">
+        <nav ref={tabsRef} className="account-tabs" role="tablist" aria-label={t('tabs.label')}>
             <span className="account-tab-pill" aria-hidden="true" />
             {TABS.map((tab) => (
                 <button
@@ -36,7 +38,7 @@ function AccountTabs({ activeTab, onSelect }) {
                     onClick={() => onSelect(tab.key)}
                 >
                     <tab.icon size="1.2em" />
-                    {tab.label}
+                    {t(`tabs.${tab.key}`)}
                 </button>
             ))}
         </nav>
@@ -44,9 +46,10 @@ function AccountTabs({ activeTab, onSelect }) {
 }
 
 function AccountSkeleton({ activeTab, onSelect }) {
+    const { t } = useTranslation('account');
     return (
         <div className="account-page lp-shell">
-            <LoadingStatus label="Loading your account" className="account-shell">
+            <LoadingStatus label={t('loading')} className="account-shell">
                 <header className="account-header">
                     <div className="acc-sk-head">
                         <Skeleton width="min(320px, 70vw)" height="clamp(3rem, 5.6vw, 4.5rem)" />
@@ -91,10 +94,11 @@ function AccountSkeleton({ activeTab, onSelect }) {
 }
 
 export default function Account() {
+    const { t } = useTranslation('account');
     const { login } = useAuth();
     const [searchParams, setSearchParams] = useSearchParams();
     const requestedTab = searchParams.get('tab');
-    const activeTab = TABS.some((t) => t.key === requestedTab) ? requestedTab : 'pages';
+    const activeTab = TABS.some((tab) => tab.key === requestedTab) ? requestedTab : 'pages';
     const [reloadKey, setReloadKey] = useState(0);
     const [account, setAccount] = useState(null);
     const [error, setError] = useState('');
@@ -140,13 +144,13 @@ export default function Account() {
             <div className="account-shell">
                 <header className="account-header">
                     <div>
-                        <h1>Hi, {user.name}</h1>
+                        <h1>{t('greeting', { name: user.name })}</h1>
                         <p className="acc-meta">
-                            {user.email}, with PageCraft since {formatDate(user.created_at)}
+                            {t('memberSince', { email: user.email, date: formatDate(user.created_at) })}
                         </p>
                     </div>
                     <span className={`acc-plan-badge plan-${plan.name}`}>
-                        {planLabel(plan.name)} plan
+                        {t('planBadge', { plan: planLabel(plan.name) })}
                     </span>
                 </header>
 
