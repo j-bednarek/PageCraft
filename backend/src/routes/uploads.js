@@ -3,7 +3,7 @@ const { prisma } = require('../db');
 const requireAuth = require('../middleware/requireAuth');
 const { uploadLimiter } = require('../middleware/limiters');
 const { parseId } = require('../utils/ids');
-const { ALLOWED_TYPES, pagePrefix, createUploadUrl } = require('../storage');
+const { ALLOWED_CONTENT_TYPES, getPageFolder, createUploadUrl } = require('../storage');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -14,7 +14,7 @@ router.post('/presign', uploadLimiter, async (req, res) => {
     try {
         const { pageId: rawPageId, contentType } = req.body ?? {};
 
-        if (!ALLOWED_TYPES.includes(contentType)) {
+        if (!ALLOWED_CONTENT_TYPES.includes(contentType)) {
             return res.status(400).json({ error: 'Dozwolone są tylko obrazy JPG, PNG i WebP.' });
         }
 
@@ -31,8 +31,8 @@ router.post('/presign', uploadLimiter, async (req, res) => {
             return res.status(404).json(PAGE_NOT_FOUND);
         }
 
-        const upload = await createUploadUrl(pagePrefix(req.session.userId, page.id), contentType);
-        res.json(upload);
+        const uploadUrls = await createUploadUrl(getPageFolder(req.session.userId, page.id), contentType);
+        res.json(uploadUrls);
     } catch (error) {
         console.error('Błąd przygotowania uploadu:', error);
         res.status(500).json({ error: 'Wystąpił błąd serwera.' });

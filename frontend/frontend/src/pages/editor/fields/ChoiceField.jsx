@@ -1,7 +1,4 @@
-import useFieldText from '../../../i18n/useFieldText';
-
 export default function ChoiceField({ label, field, value, onChange }) {
-    const fieldText = useFieldText();
     return (
         <div className="ed-field">
             <span className="ed-label">{label}</span>
@@ -15,11 +12,11 @@ export default function ChoiceField({ label, field, value, onChange }) {
                         className={value === option.value ? 'ed-choice-option is-active' : 'ed-choice-option'}
                         onClick={() => onChange(option.value)}
                     >
-                        {fieldText(option.label)}
+                        {option.label}
                     </button>
                 ))}
             </div>
-            {field.hint && <span className="ed-hint">{fieldText(field.hint)}</span>}
+            {field.hint && <span className="ed-hint">{field.hint}</span>}
         </div>
     );
 }

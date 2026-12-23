@@ -1,20 +1,19 @@
 import PortfolioMinimal from './PortfolioMinimal';
-import cssText from './portfolioMinimal.module.css?inline';
+import templateCss from './portfolioMinimal.module.css?inline';
 import { templateImage } from '../assets';
 
 export default {
     key: 'portfolio_minimal',
     name: 'Portfolio Minimal',
     category: 'portfolio',
-    version: 2,
     component: PortfolioMinimal,
-    css: cssText,
+    css: templateCss,
 
     presets: [
-        { name: 'Paper and copper', theme: { primaryColor: '#b15f2c', backgroundColor: '#f3f2ee', textColor: '#16212f', font: 'Onest', headingFont: 'Instrument Serif', radius: 'soft' } },
-        { name: 'Monochrome', theme: { primaryColor: '#2b2b2b', backgroundColor: '#ffffff', textColor: '#111111', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
-        { name: 'Midnight ink', theme: { primaryColor: '#8fb3ff', backgroundColor: '#0f1420', textColor: '#e6e9f0', font: 'Onest', headingFont: 'Space Grotesk', radius: 'soft' } },
-        { name: 'Sage', theme: { primaryColor: '#4f6f52', backgroundColor: '#f1f2ea', textColor: '#1f2a22', font: 'Manrope', headingFont: 'Cormorant Garamond', radius: 'round' } },
+        { name: 'Papier i miedź', theme: { primaryColor: '#b15f2c', backgroundColor: '#f3f2ee', textColor: '#16212f', font: 'Onest', headingFont: 'Instrument Serif', radius: 'soft' } },
+        { name: 'Monochromatyczny', theme: { primaryColor: '#2b2b2b', backgroundColor: '#ffffff', textColor: '#111111', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
+        { name: 'Nocny atrament', theme: { primaryColor: '#8fb3ff', backgroundColor: '#0f1420', textColor: '#e6e9f0', font: 'Onest', headingFont: 'Space Grotesk', radius: 'soft' } },
+        { name: 'Szałwia', theme: { primaryColor: '#4f6f52', backgroundColor: '#f1f2ea', textColor: '#1f2a22', font: 'Manrope', headingFont: 'Cormorant Garamond', radius: 'round' } },
     ],
 
     defaultContent: {
@@ -78,42 +77,43 @@ export default {
     },
 
     fields: [
-        { section: 'Theme', path: 'theme.primaryColor',    type: 'color', label: 'Accent color' },
-        { section: 'Theme', path: 'theme.backgroundColor', type: 'color', label: 'Background' },
-        { section: 'Theme', path: 'theme.textColor',       type: 'color', label: 'Text color' },
-        { section: 'Theme', path: 'theme.headingFont',     type: 'font',  label: 'Heading font' },
-        { section: 'Theme', path: 'theme.font',            type: 'font',  label: 'Body font' },
+        { section: 'Motyw', path: 'theme.primaryColor',    type: 'color', label: 'Kolor akcentu' },
+        { section: 'Motyw', path: 'theme.backgroundColor', type: 'color', label: 'Tło' },
+        { section: 'Motyw', path: 'theme.textColor',       type: 'color', label: 'Kolor tekstu' },
+        { section: 'Motyw', path: 'theme.headingFont',     type: 'font',  label: 'Czcionka nagłówków' },
+        { section: 'Motyw', path: 'theme.font',            type: 'font',  label: 'Czcionka tekstu' },
 
-        { section: 'Hero', path: 'hero.eyebrow',    type: 'text',       label: 'Tagline' },
-        { section: 'Hero', path: 'hero.title',      type: 'styledText', label: 'Your name' },
-        { section: 'Hero', path: 'hero.intro',      type: 'textarea',   label: 'Intro' },
-        { section: 'Hero', path: 'hero.image',      type: 'image',      label: 'Photo' },
-        { section: 'Hero', path: 'hero.buttonText', type: 'text',       label: 'Button text' },
-        { section: 'Hero', path: 'hero.buttonUrl',  type: 'url',        label: 'Button link' },
+        { section: 'Sekcja główna', path: 'hero.eyebrow',    type: 'text',       label: 'Podtytuł' },
+        { section: 'Sekcja główna', path: 'hero.title',      type: 'styledText', label: 'Imię i nazwisko' },
+        { section: 'Sekcja główna', path: 'hero.intro',      type: 'textarea',   label: 'Wstęp' },
+        { section: 'Sekcja główna', path: 'hero.image',      type: 'image',      label: 'Zdjęcie' },
+        { section: 'Sekcja główna', path: 'hero.buttonText', type: 'text',       label: 'Tekst przycisku' },
+        { section: 'Sekcja główna', path: 'hero.buttonUrl',  type: 'url',        label: 'Link przycisku' },
 
-        { section: 'About me', path: 'about.heading', type: 'styledText', label: 'Heading' },
-        { section: 'About me', path: 'about.text',    type: 'textarea',   label: 'Text' },
+        { section: 'O mnie', path: 'about.heading', type: 'styledText', label: 'Nagłówek' },
+        { section: 'O mnie', path: 'about.text',    type: 'textarea',   label: 'Tekst' },
 
-        { section: 'Projects', path: 'projects.heading', type: 'text', label: 'Heading' },
+        { section: 'Projekty', path: 'projects.heading', type: 'text', label: 'Nagłówek' },
         {
-            section: 'Projects',
+            section: 'Projekty',
             path: 'projects.items',
             type: 'list',
-            label: 'Projects',
-            itemLabel: 'Project',
+            label: 'Projekty',
+            itemLabel: 'Projekt',
+            addLabel: 'Dodaj projekt',
             itemFields: [
-                { key: 'title', label: 'Title', type: 'text' },
-                { key: 'meta', label: 'Type and year', type: 'text' },
-                { key: 'description', label: 'Short description', type: 'textarea' },
-                { key: 'image', label: 'Image', type: 'image' },
+                { key: 'title', label: 'Tytuł', type: 'text' },
+                { key: 'meta', label: 'Rodzaj i rok', type: 'text' },
+                { key: 'description', label: 'Krótki opis', type: 'textarea' },
+                { key: 'image', label: 'Obrazek', type: 'image' },
                 { key: 'url', label: 'Link', type: 'url' },
             ],
         },
 
-        { section: 'Contact', path: 'contact.heading', type: 'text',     label: 'Heading' },
-        { section: 'Contact', path: 'contact.text',    type: 'textarea', label: 'Text' },
-        { section: 'Contact', path: 'contact.email',   type: 'email',    label: 'Email' },
+        { section: 'Kontakt', path: 'contact.heading', type: 'text',     label: 'Nagłówek' },
+        { section: 'Kontakt', path: 'contact.text',    type: 'textarea', label: 'Tekst' },
+        { section: 'Kontakt', path: 'contact.email',   type: 'email',    label: 'E-mail' },
 
-        { section: 'Social media', path: 'socials', type: 'links', label: 'Links' },
+        { section: 'Media społecznościowe', path: 'socials', type: 'links', label: 'Linki' },
     ],
 };

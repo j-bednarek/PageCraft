@@ -2,93 +2,93 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
 
-const SAVE_DELAY = 1000;
+const SAVE_DELAY_MS = 1000;
 
 export default function useAutosave(initialPageId, data, createPage) {
-    const json = JSON.stringify(data);
+    const dataJson = JSON.stringify(data);
     const [pageId, setPageId] = useState(initialPageId);
-    const [savedJson, setSavedJson] = useState(json);
+    const [savedJson, setSavedJson] = useState(dataJson);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState('');
     const pageIdRef = useRef(initialPageId);
-    const latestRef = useRef(json);
-    const creatingRef = useRef(null);
-    const pendingRef = useRef(null);
+    const latestJsonRef = useRef(dataJson);
+    const creatingPageRef = useRef(null);
+    const unsavedJsonRef = useRef(null);
 
-    const isDirty = json !== savedJson;
+    const hasUnsavedChanges = dataJson !== savedJson;
 
     useLayoutEffect(() => {
-        latestRef.current = json;
-    }, [json]);
+        latestJsonRef.current = dataJson;
+    }, [dataJson]);
 
     const ensurePageId = useCallback(() => {
         if (pageIdRef.current) {
             return Promise.resolve(pageIdRef.current);
         }
-        if (!creatingRef.current) {
-            const sent = latestRef.current;
-            creatingRef.current = createPage(JSON.parse(sent))
-                .then((id) => {
-                    pageIdRef.current = id;
-                    setPageId(id);
-                    setSavedJson(sent);
+        if (!creatingPageRef.current) {
+            const sentJson = latestJsonRef.current;
+            creatingPageRef.current = createPage(JSON.parse(sentJson))
+                .then((newPageId) => {
+                    pageIdRef.current = newPageId;
+                    setPageId(newPageId);
+                    setSavedJson(sentJson);
                     setError('');
-                    return id;
+                    return newPageId;
                 })
-                .catch((err) => {
-                    setError(getErrorMessage(err));
-                    throw err;
+                .catch((requestError) => {
+                    setError(getErrorMessage(requestError));
+                    throw requestError;
                 })
                 .finally(() => {
-                    creatingRef.current = null;
+                    creatingPageRef.current = null;
                 });
         }
-        return creatingRef.current;
+        return creatingPageRef.current;
     }, [createPage]);
 
     useEffect(() => {
-        if (!isDirty) {
-            pendingRef.current = null;
+        if (!hasUnsavedChanges) {
+            unsavedJsonRef.current = null;
             return;
         }
-        pendingRef.current = json;
+        unsavedJsonRef.current = dataJson;
 
         const timer = setTimeout(async () => {
             setIsSaving(true);
             try {
                 if (pageIdRef.current) {
-                    await api.patch(`/pages/${pageIdRef.current}`, JSON.parse(json));
-                    setSavedJson(json);
+                    await api.patch(`/pages/${pageIdRef.current}`, JSON.parse(dataJson));
+                    setSavedJson(dataJson);
                 } else {
                     await ensurePageId();
                 }
                 setError('');
-            } catch (err) {
-                setError(getErrorMessage(err));
+            } catch (requestError) {
+                setError(getErrorMessage(requestError));
             } finally {
                 setIsSaving(false);
             }
-        }, SAVE_DELAY);
+        }, SAVE_DELAY_MS);
 
         return () => clearTimeout(timer);
-    }, [json, isDirty, ensurePageId]);
+    }, [dataJson, hasUnsavedChanges, ensurePageId]);
 
     useEffect(() => {
         return () => {
-            const pending = pendingRef.current;
-            if (!pending) {
+            const unsavedJson = unsavedJsonRef.current;
+            if (!unsavedJson) {
                 return;
             }
             if (pageIdRef.current) {
-                api.patch(`/pages/${pageIdRef.current}`, JSON.parse(pending)).catch(() => {});
-            } else if (!creatingRef.current) {
-                createPage(JSON.parse(pending)).catch(() => {});
+                api.patch(`/pages/${pageIdRef.current}`, JSON.parse(unsavedJson)).catch(() => {});
+            } else if (!creatingPageRef.current) {
+                createPage(JSON.parse(unsavedJson)).catch(() => {});
             }
         };
     }, [createPage]);
 
     useEffect(() => {
-        if (!isDirty) return;
+        if (!hasUnsavedChanges) return;
 
         function warnBeforeLeaving(event) {
             event.preventDefault();
@@ -97,14 +97,14 @@ export default function useAutosave(initialPageId, data, createPage) {
 
         window.addEventListener('beforeunload', warnBeforeLeaving);
         return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
-    }, [isDirty]);
+    }, [hasUnsavedChanges]);
 
     let status = 'saved';
     if (error) {
         status = 'error';
     } else if (isSaving) {
         status = 'saving';
-    } else if (isDirty) {
+    } else if (hasUnsavedChanges) {
         status = 'unsaved';
     } else if (!pageId) {
         status = 'preview';

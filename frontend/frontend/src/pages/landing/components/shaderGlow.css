@@ -1,9 +1,0 @@
-.sg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.sg.is-fallback {
-    background: radial-gradient(120% 70% at 50% 100%, var(--lp-pro-glow), var(--lp-pro-deep) 45%, transparent 75%);
-}

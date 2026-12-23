@@ -10,7 +10,7 @@ export default function ColorField({ label, value, onChange }) {
                 <input
                     type="color"
                     value={color}
-                    onChange={(e) => onChange(e.target.value)}
+                    onChange={(event) => onChange(event.target.value)}
                     aria-label={label}
                 />
             </label>

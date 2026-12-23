@@ -1,10 +1,10 @@
-import { useTranslation } from 'react-i18next';
+import { useLang } from '../../../lang/lang';
 import { FONTS } from '../../../assets/shared/fonts';
 
 export default function StyledTextField({ label, value, onChange }) {
-    const { t } = useTranslation('editor');
-    const field = value ?? {};
-    const hasStyle = field.font || field.color;
+    const { t } = useLang();
+    const styledText = value ?? {};
+    const hasCustomStyle = styledText.font || styledText.color;
 
     return (
         <div className="ed-field">
@@ -12,43 +12,43 @@ export default function StyledTextField({ label, value, onChange }) {
             <input
                 className="ed-input"
                 type="text"
-                value={field.text ?? ''}
-                onChange={(e) => onChange({ ...field, text: e.target.value })}
+                value={styledText.text ?? ''}
+                onChange={(event) => onChange({ ...styledText, text: event.target.value })}
             />
             <div className="ed-style-row">
                 <select
                     className="ed-input ed-select ed-select-sm"
-                    value={field.font ?? ''}
-                    aria-label={t('styled.font', { label })}
-                    onChange={(e) => onChange({ ...field, font: e.target.value || null })}
+                    value={styledText.font ?? ''}
+                    aria-label={t('editor.styled.font', { label })}
+                    onChange={(event) => onChange({ ...styledText, font: event.target.value || null })}
                 >
-                    <option value="">{t('themeFont')}</option>
+                    <option value="">{t('editor.themeFont')}</option>
                     {FONTS.map((font) => (
                         <option key={font.name} value={font.name}>{font.name}</option>
                     ))}
                 </select>
 
-                <label className="ed-color ed-color-sm" title={t('styled.color')}>
+                <label className="ed-color ed-color-sm" title={t('editor.styled.color')}>
                     <span
-                        className={field.color ? 'ed-swatch' : 'ed-swatch ed-swatch-empty'}
-                        style={{ background: field.color ?? undefined }}
+                        className={styledText.color ? 'ed-swatch' : 'ed-swatch ed-swatch-empty'}
+                        style={{ background: styledText.color ?? undefined }}
                     ></span>
-                    <span className="ed-color-value">{field.color ? field.color.toUpperCase() : t('styled.theme')}</span>
+                    <span className="ed-color-value">{styledText.color ? styledText.color.toUpperCase() : t('editor.styled.theme')}</span>
                     <input
                         type="color"
-                        value={field.color ?? '#16212f'}
-                        aria-label={t('styled.colorOf', { label })}
-                        onChange={(e) => onChange({ ...field, color: e.target.value })}
+                        value={styledText.color ?? '#16212f'}
+                        aria-label={t('editor.styled.colorOf', { label })}
+                        onChange={(event) => onChange({ ...styledText, color: event.target.value })}
                     />
                 </label>
 
-                {hasStyle && (
+                {hasCustomStyle && (
                     <button
                         type="button"
                         className="ed-link-button"
-                        onClick={() => onChange({ ...field, font: null, color: null })}
+                        onClick={() => onChange({ ...styledText, font: null, color: null })}
                     >
-                        {t('styled.reset')}
+                        {t('editor.styled.reset')}
                     </button>
                 )}
             </div>

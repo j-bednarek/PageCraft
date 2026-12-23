@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import api from '../../api/client';
 import useAutosave from './useAutosave';
 import { EditorContext } from './editorContext';
-import { contentReducer, withDefaults } from './contentState';
+import { contentReducer, mergeWithDefaults } from './contentState';
 import PreviewFrame from './PreviewFrame';
 import PageEdit from './PageEdit';
 import { GOOGLE_FONTS_URL } from '../../assets/shared/fonts';
 import PublishModal from './PublishModal';
-import ThemeToggle from '../../theme/ThemeToggle';
-import LanguageToggle from '../../i18n/LanguageToggle';
-import useIndicator from '../landing/lib/useIndicator';
-import '../landing/landing.css';
+import { useLang } from '../../lang/lang';
+import LangButton from '../../lang/LangButton';
 import './editor.css';
 import { ArrowLeft, Eye, Monitor, SlidersHorizontal, Smartphone } from 'lucide-react';
 
@@ -27,36 +24,32 @@ const PANES = [
 ];
 
 export default function Editor({ page, template }) {
-    const { t } = useTranslation('editor');
+    const { t } = useLang();
     const [device, setDevice] = useState('desktop');
-    const devicesRef = useRef(null);
-    useIndicator(devicesRef, DEVICES.findIndex((d) => d.key === device), '.ed-device');
     const [pane, setPane] = useState('edit');
-    const panesRef = useRef(null);
-    useIndicator(panesRef, PANES.findIndex((p) => p.key === pane), '.ed-pane');
-    const [title, setTitle] = useState(page.title || t('untitled'));
+    const [title, setTitle] = useState(page.title || t('editor.untitled'));
     const [publication, setPublication] = useState({ status: page.status, slug: page.slug });
     const [isPublishOpen, setIsPublishOpen] = useState(false);
     const [content, dispatch] = useReducer(
         contentReducer,
         page.content,
-        (saved) => withDefaults(template.defaultContent, saved)
+        (savedContent) => mergeWithDefaults(template.defaultContent, savedContent)
     );
-    const createPage = useCallback(async (payload) => {
-        const response = await api.post('/pages', { templateKey: template.key, ...payload });
-        const id = response.data.page.id;
-        window.history.replaceState(window.history.state, '', `/editor/${id}`);
-        return id;
+    const createPage = useCallback(async (pageData) => {
+        const response = await api.post('/pages', { templateKey: template.key, ...pageData });
+        const newPageId = response.data.page.id;
+        window.history.replaceState(window.history.state, '', `/editor/${newPageId}`);
+        return newPageId;
     }, [template.key]);
     const { status: saveStatus, pageId, error: saveError, ensurePageId } = useAutosave(
         page.id,
-        { title: title.trim() || t('untitled'), content },
+        { title: title.trim() || t('editor.untitled'), content },
         createPage
     );
-    const editorContext = useMemo(() => ({ ensurePageId }), [ensurePageId]);
+    const editorContextValue = useMemo(() => ({ ensurePageId }), [ensurePageId]);
     const canPublish = saveStatus === 'saved' || saveStatus === 'preview';
 
-    async function openPublish() {
+    async function openPublishModal() {
         try {
             await ensurePageId();
             setIsPublishOpen(true);
@@ -65,7 +58,13 @@ export default function Editor({ page, template }) {
         }
     }
 
-    const Template = template.component;
+    function resetContent() {
+        if (window.confirm(t('editor.resetConfirm'))) {
+            dispatch({ type: 'reset', content: template.defaultContent });
+        }
+    }
+
+    const TemplateComponent = template.component;
 
     useEffect(() => {
         if (document.getElementById('editor-fonts')) return;
@@ -76,14 +75,21 @@ export default function Editor({ page, template }) {
         document.head.appendChild(link);
     }, []);
 
+    let pageBadge = t('editor.badge.draft');
+    if (!pageId) {
+        pageBadge = t('editor.badge.preview');
+    } else if (publication.status) {
+        pageBadge = t('editor.badge.published');
+    }
+
     return (
-        <EditorContext.Provider value={editorContext}>
+        <EditorContext.Provider value={editorContextValue}>
             <div className="ed" data-pane={pane}>
                 <header className="ed-topbar">
                     <div className="ed-topbar-left">
                         <Link to="/account" className="ed-back">
                             <ArrowLeft size="1.2em" />
-                            <span>{t('back')}</span>
+                            <span>{t('editor.back')}</span>
                         </Link>
                         <span className="ed-divider" aria-hidden="true"></span>
                         <div className="ed-doc">
@@ -91,65 +97,55 @@ export default function Editor({ page, template }) {
                                 className="ed-doc-name ed-title-input"
                                 value={title}
                                 maxLength={100}
-                                aria-label={t('pageTitle')}
-                                onChange={(e) => setTitle(e.target.value)}
+                                aria-label={t('editor.pageTitle')}
+                                onChange={(event) => setTitle(event.target.value)}
                             />
-                            <span className="ed-badge">{!pageId ? t('badge.preview') : publication.status ? t('badge.published') : t('badge.draft')}</span>
-                            <span className={`ed-save ed-save-${saveStatus}`}>{t(`save.${saveStatus}`)}</span>
+                            <span className="ed-badge">{pageBadge}</span>
+                            <span className={`ed-save ed-save-${saveStatus}`}>{t(`editor.save.${saveStatus}`)}</span>
                         </div>
                     </div>
 
-                    <div ref={devicesRef} className="ed-devices" role="group" aria-label={t('devices.label')}>
-                        <span className="ed-devices-pill" aria-hidden="true" />
-                        {DEVICES.map((d) => (
+                    <div className="ed-devices" role="group" aria-label={t('editor.devices.label')}>
+                        {DEVICES.map((deviceOption) => (
                             <button
-                                key={d.key}
+                                key={deviceOption.key}
                                 type="button"
-                                className={device === d.key ? 'ed-device active' : 'ed-device'}
-                                aria-pressed={device === d.key}
-                                onClick={() => setDevice(d.key)}
+                                className={device === deviceOption.key ? 'ed-device active' : 'ed-device'}
+                                aria-pressed={device === deviceOption.key}
+                                onClick={() => setDevice(deviceOption.key)}
                             >
-                                <d.icon size="1.2em" />
-                                <span>{t(`devices.${d.key}`)}</span>
+                                <deviceOption.icon size="1.2em" />
+                                <span>{t(`editor.devices.${deviceOption.key}`)}</span>
                             </button>
                         ))}
                     </div>
 
                     <div className="ed-topbar-right">
-                        <ThemeToggle className="ed-theme" />
-                        <LanguageToggle className="ed-theme ed-lang" />
-                        <button
-                            type="button"
-                            className="ed-button-secondary"
-                            onClick={() => {
-                                if (window.confirm(t('resetConfirm'))) {
-                                    dispatch({ type: 'reset', content: template.defaultContent });
-                                }
-                            }}
-                        >
-                            {t('reset')}
+                        <LangButton className="ed-lang" />
+                        <button type="button" className="ed-button-secondary" onClick={resetContent}>
+                            {t('editor.reset')}
                         </button>
                         <button
                             type="button"
                             className="ed-button-primary"
-                            onClick={openPublish}
+                            onClick={openPublishModal}
                             disabled={!canPublish}
-                            title={canPublish ? undefined : t('waitForSave')}
+                            title={canPublish ? undefined : t('editor.waitForSave')}
                         >
-                            {publication.status ? t('update') : t('publish')}
+                            {publication.status ? t('editor.update') : t('editor.publish')}
                         </button>
                     </div>
                 </header>
 
                 <aside className="ed-sidebar">
                     <div className="ed-sidebar-head">
-                        <h1>{t('sidebar.title')}</h1>
-                        <p>{t('sidebar.lead')}</p>
+                        <h1>{t('editor.sidebar.title')}</h1>
+                        <p>{t('editor.sidebar.lead')}</p>
                     </div>
                     {saveError && (
                         <div className="ed-save-alert" role="alert">
                             <p>{saveError}</p>
-                            <Link to="/account">{t('goToPages')}</Link>
+                            <Link to="/account">{t('editor.goToPages')}</Link>
                         </div>
                     )}
                     <PageEdit fields={template.fields} content={content} dispatch={dispatch} />
@@ -158,23 +154,22 @@ export default function Editor({ page, template }) {
                 <main className="ed-canvas">
                     <div className={`ed-frame ed-frame-${device}`}>
                         <PreviewFrame css={template.css}>
-                            <Template content={content} />
+                            <TemplateComponent content={content} />
                         </PreviewFrame>
                     </div>
                 </main>
 
-                <div ref={panesRef} className="ed-panes" role="group" aria-label={t('panes.label')}>
-                    <span className="ed-panes-pill" aria-hidden="true" />
-                    {PANES.map((p) => (
+                <div className="ed-panes" role="group" aria-label={t('editor.panes.label')}>
+                    {PANES.map((paneOption) => (
                         <button
-                            key={p.key}
+                            key={paneOption.key}
                             type="button"
-                            className={pane === p.key ? 'ed-pane active' : 'ed-pane'}
-                            aria-pressed={pane === p.key}
-                            onClick={() => setPane(p.key)}
+                            className={pane === paneOption.key ? 'ed-pane active' : 'ed-pane'}
+                            aria-pressed={pane === paneOption.key}
+                            onClick={() => setPane(paneOption.key)}
                         >
-                            <p.icon size="1.2em" />
-                            {t(`panes.${p.key}`)}
+                            <paneOption.icon size="1.2em" />
+                            {t(`editor.panes.${paneOption.key}`)}
                         </button>
                     ))}
                 </div>

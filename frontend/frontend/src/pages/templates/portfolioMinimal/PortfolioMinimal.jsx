@@ -1,15 +1,7 @@
 import styles from './portfolioMinimal.module.css';
-import { fontStack } from '../../../assets/shared/fonts';
+import { getFontFamily } from '../../../assets/shared/fonts';
 import { themeAttributes } from '../themeOptions';
-
-function initials(name = '') {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0].toUpperCase())
-        .join('');
-}
+import { getInitials } from '../helpers';
 
 export default function PortfolioMinimal({ content }) {
     const { theme, hero, about, projects, contact, socials } = content;
@@ -41,7 +33,7 @@ export default function PortfolioMinimal({ content }) {
                     <h1
                         className={styles.title}
                         style={{
-                            fontFamily: fontStack(hero.title.font),
+                            fontFamily: getFontFamily(hero.title.font),
                             color: hero.title.color ?? undefined,
                         }}
                     >
@@ -65,7 +57,7 @@ export default function PortfolioMinimal({ content }) {
                         <img className={styles.photo} src={hero.image} alt={name} />
                     ) : (
                         <div className={styles.photoPlaceholder} aria-hidden="true">
-                            {initials(name)}
+                            {getInitials(name)}
                         </div>
                     )}
                 </div>
@@ -76,7 +68,7 @@ export default function PortfolioMinimal({ content }) {
                 <h2
                     className={styles.sectionTitle}
                     style={{
-                        fontFamily: fontStack(about.heading.font),
+                        fontFamily: getFontFamily(about.heading.font),
                         color: about.heading.color ?? undefined,
                     }}
                 >
@@ -138,7 +130,7 @@ export default function PortfolioMinimal({ content }) {
 
             <footer className={styles.footer}>
                 <span>© {new Date().getFullYear()} {name}</span>
-                <a href="#top" onClick={(e) => { e.preventDefault(); e.currentTarget.ownerDocument.defaultView.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                <a href="#top" onClick={(event) => { event.preventDefault(); event.currentTarget.ownerDocument.defaultView.scrollTo({ top: 0, behavior: 'smooth' }); }}>
                     Do góry ↑
                 </a>
             </footer>

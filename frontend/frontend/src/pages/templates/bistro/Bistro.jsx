@@ -1,14 +1,10 @@
 import styles from './bistro.module.css';
 import { themeAttributes } from '../themeOptions';
-import { mapsLink } from '../maps';
-
-function telHref(phone = '') {
-    return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
+import { getMapLink, getPhoneLink } from '../helpers';
 
 export default function Bistro({ content }) {
     const { theme, hero, about, menu, gallery, hours, contact, socials } = content;
-    const mapHref = mapsLink(contact.mapUrl, contact.address);
+    const mapLink = getMapLink(contact.mapUrl, contact.address);
 
     return (
         <div
@@ -31,7 +27,7 @@ export default function Bistro({ content }) {
                     {hero.tagline && <p className={styles.tagline}>{hero.tagline}</p>}
                     <h1 className={styles.title}>{hero.name}</h1>
                     {contact.phone && hero.buttonText && (
-                        <a className={styles.button} data-ui="button" href={telHref(contact.phone)}>
+                        <a className={styles.button} data-ui="button" href={getPhoneLink(contact.phone)}>
                             {hero.buttonText}
                         </a>
                     )}
@@ -93,14 +89,14 @@ export default function Bistro({ content }) {
                     <h2 className={styles.cardTitle}>{contact.heading}</h2>
                     {contact.address && <p className={styles.address}>{contact.address}</p>}
                     <p className={styles.contactLine}>
-                        {contact.phone && <a href={telHref(contact.phone)}>{contact.phone}</a>}
+                        {contact.phone && <a href={getPhoneLink(contact.phone)}>{contact.phone}</a>}
                     </p>
                     <p className={styles.contactLine}>
                         {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
                     </p>
                     <div className={styles.links}>
-                        {mapHref && (
-                            <a className={styles.linkButton} data-ui="button" href={mapHref} target="_blank" rel="noreferrer">
+                        {mapLink && (
+                            <a className={styles.linkButton} data-ui="button" href={mapLink} target="_blank" rel="noreferrer">
                                 Jak dojechać
                             </a>
                         )}

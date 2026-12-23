@@ -1,20 +1,19 @@
 import ResumeClassic from './ResumeClassic';
-import cssText from './resumeClassic.module.css?inline';
+import templateCss from './resumeClassic.module.css?inline';
 import { templateImage } from '../assets';
 
 export default {
     key: 'resume_classic',
-    name: 'Resume',
+    name: 'CV',
     category: 'resume',
-    version: 1,
     component: ResumeClassic,
-    css: cssText,
+    css: templateCss,
 
     presets: [
-        { name: 'Classic blue', theme: { primaryColor: '#1f4e79', backgroundColor: '#ffffff', textColor: '#1d2733', font: 'Inter', headingFont: 'Space Grotesk', radius: 'soft' } },
-        { name: 'Bottle green', theme: { primaryColor: '#1f5f4a', backgroundColor: '#fbfbf8', textColor: '#1c2621', font: 'Manrope', headingFont: 'Fraunces', radius: 'soft' } },
-        { name: 'Burgundy', theme: { primaryColor: '#7a2234', backgroundColor: '#ffffff', textColor: '#231a1c', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
-        { name: 'Night mode', theme: { primaryColor: '#7cc4ff', backgroundColor: '#12161c', textColor: '#e8edf2', font: 'Onest', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
+        { name: 'Klasyczny granat', theme: { primaryColor: '#1f4e79', backgroundColor: '#ffffff', textColor: '#1d2733', font: 'Inter', headingFont: 'Space Grotesk', radius: 'soft' } },
+        { name: 'Butelkowa zieleń', theme: { primaryColor: '#1f5f4a', backgroundColor: '#fbfbf8', textColor: '#1c2621', font: 'Manrope', headingFont: 'Fraunces', radius: 'soft' } },
+        { name: 'Burgund', theme: { primaryColor: '#7a2234', backgroundColor: '#ffffff', textColor: '#231a1c', font: 'Inter', headingFont: 'DM Serif Display', radius: 'sharp' } },
+        { name: 'Tryb nocny', theme: { primaryColor: '#7cc4ff', backgroundColor: '#12161c', textColor: '#e8edf2', font: 'Onest', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
     ],
 
     defaultContent: {
@@ -69,63 +68,66 @@ export default {
     },
 
     fields: [
-        { section: 'Theme', path: 'theme.primaryColor', type: 'color', label: 'Accent color' },
-        { section: 'Theme', path: 'theme.backgroundColor', type: 'color', label: 'Background' },
-        { section: 'Theme', path: 'theme.textColor', type: 'color', label: 'Text color' },
-        { section: 'Theme', path: 'theme.headingFont', type: 'font', label: 'Heading font' },
-        { section: 'Theme', path: 'theme.font', type: 'font', label: 'Body font' },
+        { section: 'Motyw', path: 'theme.primaryColor', type: 'color', label: 'Kolor akcentu' },
+        { section: 'Motyw', path: 'theme.backgroundColor', type: 'color', label: 'Tło' },
+        { section: 'Motyw', path: 'theme.textColor', type: 'color', label: 'Kolor tekstu' },
+        { section: 'Motyw', path: 'theme.headingFont', type: 'font', label: 'Czcionka nagłówków' },
+        { section: 'Motyw', path: 'theme.font', type: 'font', label: 'Czcionka tekstu' },
 
-        { section: 'Profile', path: 'profile.name', type: 'text', label: 'Full name' },
-        { section: 'Profile', path: 'profile.role', type: 'text', label: 'Job title' },
-        { section: 'Profile', path: 'profile.summary', type: 'textarea', label: 'About me' },
-        { section: 'Profile', path: 'profile.photo', type: 'image', label: 'Photo' },
+        { section: 'Profil', path: 'profile.name', type: 'text', label: 'Imię i nazwisko' },
+        { section: 'Profil', path: 'profile.role', type: 'text', label: 'Stanowisko' },
+        { section: 'Profil', path: 'profile.summary', type: 'textarea', label: 'O mnie' },
+        { section: 'Profil', path: 'profile.photo', type: 'image', label: 'Zdjęcie' },
 
-        { section: 'Contact', path: 'contact.email', type: 'email', label: 'Email' },
-        { section: 'Contact', path: 'contact.phone', type: 'text', label: 'Phone' },
-        { section: 'Contact', path: 'contact.location', type: 'text', label: 'City' },
-        { section: 'Contact', path: 'contact.website', type: 'url', label: 'Website' },
+        { section: 'Kontakt', path: 'contact.email', type: 'email', label: 'E-mail' },
+        { section: 'Kontakt', path: 'contact.phone', type: 'text', label: 'Telefon' },
+        { section: 'Kontakt', path: 'contact.location', type: 'text', label: 'Miasto' },
+        { section: 'Kontakt', path: 'contact.website', type: 'url', label: 'Strona internetowa' },
 
-        { section: 'Experience', path: 'experience.heading', type: 'text', label: 'Heading' },
+        { section: 'Doświadczenie', path: 'experience.heading', type: 'text', label: 'Nagłówek' },
         {
-            section: 'Experience',
+            section: 'Doświadczenie',
             path: 'experience.items',
             type: 'list',
-            label: 'Jobs',
-            itemLabel: 'Job',
+            label: 'Miejsca pracy',
+            itemLabel: 'Miejsce pracy',
+            addLabel: 'Dodaj miejsce pracy',
             itemFields: [
-                { key: 'role', label: 'Position', type: 'text' },
-                { key: 'company', label: 'Company', type: 'text' },
-                { key: 'period', label: 'Period', type: 'text' },
-                { key: 'description', label: 'What you did', type: 'textarea' },
+                { key: 'role', label: 'Stanowisko', type: 'text' },
+                { key: 'company', label: 'Firma', type: 'text' },
+                { key: 'period', label: 'Okres', type: 'text' },
+                { key: 'description', label: 'Zakres obowiązków', type: 'textarea' },
             ],
         },
 
-        { section: 'Education', path: 'education.heading', type: 'text', label: 'Heading' },
+        { section: 'Wykształcenie', path: 'education.heading', type: 'text', label: 'Nagłówek' },
         {
-            section: 'Education',
+            section: 'Wykształcenie',
             path: 'education.items',
             type: 'list',
-            label: 'Schools',
-            itemLabel: 'School',
+            label: 'Szkoły',
+            itemLabel: 'Szkoła',
+            addLabel: 'Dodaj szkołę',
             itemFields: [
-                { key: 'school', label: 'School', type: 'text' },
-                { key: 'degree', label: 'Field and degree', type: 'text' },
-                { key: 'period', label: 'Period', type: 'text' },
+                { key: 'school', label: 'Szkoła', type: 'text' },
+                { key: 'degree', label: 'Kierunek i stopień', type: 'text' },
+                { key: 'period', label: 'Okres', type: 'text' },
             ],
         },
 
-        { section: 'Skills', path: 'skills.heading', type: 'text', label: 'Heading' },
+        { section: 'Umiejętności', path: 'skills.heading', type: 'text', label: 'Nagłówek' },
         {
-            section: 'Skills',
+            section: 'Umiejętności',
             path: 'skills.items',
             type: 'list',
-            label: 'Skills',
-            itemLabel: 'Skill',
+            label: 'Umiejętności',
+            itemLabel: 'Umiejętność',
+            addLabel: 'Dodaj umiejętność',
             itemFields: [
-                { key: 'name', label: 'Skill', type: 'text' },
+                { key: 'name', label: 'Umiejętność', type: 'text' },
             ],
         },
 
-        { section: 'Links', path: 'links', type: 'links', label: 'Links' },
+        { section: 'Linki', path: 'links', type: 'links', label: 'Linki' },
     ],
 };

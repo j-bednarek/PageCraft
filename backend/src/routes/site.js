@@ -1,6 +1,6 @@
 const express = require('express');
 const { prisma } = require('../db');
-const { SLUG_REGEX } = require('../utils/slugs');
+const { SLUG_PATTERN } = require('../utils/slugs');
 
 const router = express.Router();
 
@@ -24,15 +24,15 @@ const CONTENT_SECURITY_POLICY = [
     "form-action 'none'"
 ].join('; ');
 
-function sendNotFound(res) {
+function sendNotFoundPage(res) {
     res.status(404).type('html').send(NOT_FOUND_HTML);
 }
 
 router.get('/:slug', async (req, res) => {
     try {
         const { slug } = req.params;
-        if (!SLUG_REGEX.test(slug)) {
-            return sendNotFound(res);
+        if (!SLUG_PATTERN.test(slug)) {
+            return sendNotFoundPage(res);
         }
 
         const page = await prisma.pages.findFirst({
@@ -40,7 +40,7 @@ router.get('/:slug', async (req, res) => {
             select: { published_html: true }
         });
         if (!page?.published_html) {
-            return sendNotFound(res);
+            return sendNotFoundPage(res);
         }
 
         res.set({
@@ -56,6 +56,6 @@ router.get('/:slug', async (req, res) => {
     }
 });
 
-router.use((req, res) => sendNotFound(res));
+router.use((req, res) => sendNotFoundPage(res));
 
 module.exports = router;

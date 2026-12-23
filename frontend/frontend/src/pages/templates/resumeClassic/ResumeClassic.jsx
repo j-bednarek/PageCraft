@@ -1,20 +1,8 @@
 import styles from './resumeClassic.module.css';
 import { themeAttributes } from '../themeOptions';
+import { getInitials, getPhoneLink } from '../helpers';
 
-function initials(name = '') {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0].toUpperCase())
-        .join('');
-}
-
-function telHref(phone = '') {
-    return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
-
-function displayUrl(url = '') {
+function getDisplayUrl(url = '') {
     return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
@@ -32,7 +20,7 @@ export default function ResumeClassic({ content }) {
                         {profile.photo ? (
                             <img src={profile.photo} alt={profile.name} />
                         ) : (
-                            <span aria-hidden="true">{initials(profile.name)}</span>
+                            <span aria-hidden="true">{getInitials(profile.name)}</span>
                         )}
                     </div>
                     <div>
@@ -47,12 +35,12 @@ export default function ResumeClassic({ content }) {
                             <h2 className={styles.sideTitle}>Kontakt</h2>
                             <ul className={styles.contact}>
                                 {contact.email && <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>}
-                                {contact.phone && <li><a href={telHref(contact.phone)}>{contact.phone}</a></li>}
+                                {contact.phone && <li><a href={getPhoneLink(contact.phone)}>{contact.phone}</a></li>}
                                 {contact.location && <li>{contact.location}</li>}
                                 {contact.website && (
                                     <li>
                                         <a href={contact.website} target="_blank" rel="noreferrer">
-                                            {displayUrl(contact.website)}
+                                            {getDisplayUrl(contact.website)}
                                         </a>
                                     </li>
                                 )}

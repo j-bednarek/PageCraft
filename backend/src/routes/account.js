@@ -2,17 +2,16 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const { prisma } = require('../db');
 const requireAuth = require('../middleware/requireAuth');
-const { accountLimiter } = require('../middleware/limiters');
-const { removePrefix, userPrefix } = require('../storage');
-const { DRAFT_LIMIT, publicPlan, getCurrentPlan, EXTRA_PAGE_PRICE_CENTS, MAX_EXTRA_PAGES } = require('../utils/plans');
+const { deleteFolder, getUserFolder } = require('../storage');
+const { DRAFT_LIMIT, toPublicPlan, getCurrentPlan } = require('../utils/plans');
 const { cancelSubscriptions } = require('../billing');
 const {
-    EMAIL_REGEX,
+    EMAIL_PATTERN,
     BCRYPT_ROUNDS,
     normalizeEmail,
     startSession,
     destroyUserSessions,
-    accountUser,
+    toAccountUser,
     validateNewPassword,
     verifyCurrentPassword
 } = require('../utils/users');
@@ -30,26 +29,22 @@ router.get('/', async (req, res) => {
             return res.status(401).json({ error: 'Nie zalogowano.' });
         }
 
-            const { plan, limit, subscription } = await getCurrentPlan(userId);
+        const { plan, limit, subscription } = await getCurrentPlan(userId);
 
-        const [published, total] = await Promise.all([
+        const [publishedCount, totalCount] = await Promise.all([
             prisma.pages.count({ where: { user_id: userId, status: true } }),
             prisma.pages.count({ where: { user_id: userId } })
         ]);
 
         res.json({
-            user: accountUser(user),
-            plan: publicPlan(plan),
+            user: toAccountUser(user),
+            plan: toPublicPlan(plan),
             subscription,
-           usage: {
-                published,
+            usage: {
+                published: publishedCount,
                 publishedLimit: limit,
-                drafts: total - published,
+                drafts: totalCount - publishedCount,
                 draftLimit: DRAFT_LIMIT
-            },
-            extras: {
-                pagePriceCents: EXTRA_PAGE_PRICE_CENTS,
-                maxPages: MAX_EXTRA_PAGES
             }
         });
     } catch (error) {
@@ -78,14 +73,14 @@ router.patch('/profile', async (req, res) => {
             data: { name: cleanName, surname: cleanSurname }
         });
 
-        res.json({ message: 'Zapisano zmiany.', user: accountUser(user) });
+        res.json({ message: 'Zapisano zmiany.', user: toAccountUser(user) });
     } catch (error) {
         console.error('Błąd zmiany profilu:', error);
         res.status(500).json({ error: 'Wystąpił błąd serwera.' });
     }
 });
 
-router.patch('/email', accountLimiter, async (req, res) => {
+router.patch('/email', async (req, res) => {
     try {
         const { newEmail, currentPassword } = req.body ?? {};
 
@@ -98,19 +93,19 @@ router.patch('/email', accountLimiter, async (req, res) => {
             return res.status(400).json({ error: 'Podaj poprawny adres email.' });
         }
         const cleanEmail = normalizeEmail(newEmail);
-        if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length > 255) {
+        if (!EMAIL_PATTERN.test(cleanEmail) || cleanEmail.length > 255) {
             return res.status(400).json({ error: 'Podaj poprawny adres email.' });
         }
         if (cleanEmail === user.email) {
             return res.status(400).json({ error: 'To jest Twój obecny adres email.' });
         }
 
-        const updated = await prisma.users.update({
+        const updatedUser = await prisma.users.update({
             where: { id: user.id },
             data: { email: cleanEmail }
         });
 
-        res.json({ message: 'Adres email został zmieniony.', user: accountUser(updated) });
+        res.json({ message: 'Adres email został zmieniony.', user: toAccountUser(updatedUser) });
     } catch (error) {
         if (error.code === 'P2002') {
             return res.status(409).json({ error: 'Ten adres email jest już zajęty.' });
@@ -120,7 +115,7 @@ router.patch('/email', accountLimiter, async (req, res) => {
     }
 });
 
-router.patch('/password', accountLimiter, async (req, res) => {
+router.patch('/password', async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body ?? {};
 
@@ -129,9 +124,9 @@ router.patch('/password', accountLimiter, async (req, res) => {
             return res.status(401).json({ error: 'Nieprawidłowe obecne hasło.' });
         }
 
-        const validationError = validateNewPassword(newPassword);
-        if (validationError) {
-            return res.status(400).json({ error: validationError });
+        const passwordError = validateNewPassword(newPassword);
+        if (passwordError) {
+            return res.status(400).json({ error: passwordError });
         }
         if (await bcrypt.compare(newPassword, user.password_hash)) {
             return res.status(400).json({ error: 'Nowe hasło musi różnić się od obecnego.' });
@@ -154,7 +149,7 @@ router.patch('/password', accountLimiter, async (req, res) => {
     }
 });
 
-router.delete('/', accountLimiter, async (req, res) => {
+router.delete('/', async (req, res) => {
     try {
         const { password } = req.body ?? {};
 
@@ -173,8 +168,8 @@ router.delete('/', accountLimiter, async (req, res) => {
             prisma.subscriptions.deleteMany({ where: { user_id: user.id } }),
             prisma.users.delete({ where: { id: user.id } })
         ]);
-        await removePrefix(userPrefix(user.id))
-    .catch((err) => console.error('Błąd usuwania plików konta:', err));
+        await deleteFolder(getUserFolder(user.id))
+            .catch((error) => console.error('Błąd usuwania plików konta:', error));
         await destroyUserSessions(user.id);
         req.session.destroy(() => {
             res.clearCookie('connect.sid');

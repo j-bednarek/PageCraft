@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { getTemplate } from '../pages/templates/registry';
-import { withDefaults } from '../pages/editor/contentState';
+import { mergeWithDefaults } from '../pages/editor/contentState';
 import { FONTS } from '../assets/shared/fonts';
 
 function escapeHtml(value) {
@@ -12,24 +12,24 @@ function escapeHtml(value) {
         .replaceAll("'", '&#39;');
 }
 
-function collectFonts(value, found) {
+function collectUsedFonts(value, fontNames) {
     if (Array.isArray(value)) {
-        value.forEach((item) => collectFonts(item, found));
+        value.forEach((item) => collectUsedFonts(item, fontNames));
     } else if (value && typeof value === 'object') {
         for (const [key, item] of Object.entries(value)) {
             if ((key === 'font' || key === 'headingFont') && typeof item === 'string') {
-                found.add(item);
+                fontNames.add(item);
             } else {
-                collectFonts(item, found);
+                collectUsedFonts(item, fontNames);
             }
         }
     }
-    return found;
+    return fontNames;
 }
 
-function fontsLink(content) {
-    const used = collectFonts(content, new Set());
-    const families = FONTS.filter((font) => used.has(font.name)).map((font) => `family=${font.query}`);
+function createFontsLinkTag(content) {
+    const usedFonts = collectUsedFonts(content, new Set());
+    const families = FONTS.filter((font) => usedFonts.has(font.name)).map((font) => `family=${font.query}`);
     if (families.length === 0) {
         return '';
     }
@@ -43,23 +43,23 @@ export function renderPage({ templateKey, content, title }) {
         throw new Error(`Unknown template: ${templateKey}`);
     }
 
-    const data = withDefaults(template.defaultContent, content);
-    const Template = template.component;
-    const body = renderToStaticMarkup(<Template content={data} />);
+    const pageContent = mergeWithDefaults(template.defaultContent, content);
+    const TemplateComponent = template.component;
+    const bodyHtml = renderToStaticMarkup(<TemplateComponent content={pageContent} />);
 
-    const seo = data.seo ?? {};
+    const seo = pageContent.seo ?? {};
     const pageTitle = seo.title || title || template.name;
-    const meta = [
+    const metaTags = [
         `<title>${escapeHtml(pageTitle)}</title>`,
         `<meta property="og:title" content="${escapeHtml(pageTitle)}">`,
         '<meta property="og:type" content="website">',
     ];
     if (seo.description) {
-        meta.push(`<meta name="description" content="${escapeHtml(seo.description)}">`);
-        meta.push(`<meta property="og:description" content="${escapeHtml(seo.description)}">`);
+        metaTags.push(`<meta name="description" content="${escapeHtml(seo.description)}">`);
+        metaTags.push(`<meta property="og:description" content="${escapeHtml(seo.description)}">`);
     }
     if (seo.image) {
-        meta.push(`<meta property="og:image" content="${escapeHtml(seo.image)}">`);
+        metaTags.push(`<meta property="og:image" content="${escapeHtml(seo.image)}">`);
     }
 
     return [
@@ -68,11 +68,11 @@ export function renderPage({ templateKey, content, title }) {
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
-        ...meta,
-        fontsLink(data),
+        ...metaTags,
+        createFontsLinkTag(pageContent),
         `<style>body{margin:0}${template.css}</style>`,
         '</head>',
-        `<body>${body}</body>`,
+        `<body>${bodyHtml}</body>`,
         '</html>',
     ].join('\n');
 }

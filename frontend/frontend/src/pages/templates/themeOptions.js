@@ -1,4 +1,4 @@
-import { fontStack } from '../../assets/shared/fonts';
+import { getFontFamily } from '../../assets/shared/fonts';
 
 export const THEME_OPTION_DEFAULTS = {
     radius: 'soft',
@@ -8,36 +8,39 @@ export const THEME_OPTION_DEFAULTS = {
 
 const RADIUS_SCALE = { sharp: 0, soft: 1, round: 1.6 };
 
-function channel(value) {
+function toLinearChannel(value) {
     const part = value / 255;
     return part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4;
 }
 
-function luminance(hex) {
-    const match = /^#?([\da-f]{6})$/i.exec(hex ?? '');
+function getLuminance(hexColor) {
+    const match = /^#?([\da-f]{6})$/i.exec(hexColor ?? '');
     if (!match) {
         return 0;
     }
-    const value = parseInt(match[1], 16);
-    return 0.2126 * channel((value >> 16) & 255) + 0.7152 * channel((value >> 8) & 255) + 0.0722 * channel(value & 255);
+    const colorNumber = parseInt(match[1], 16);
+    const red = (colorNumber >> 16) & 255;
+    const green = (colorNumber >> 8) & 255;
+    const blue = colorNumber & 255;
+    return 0.2126 * toLinearChannel(red) + 0.7152 * toLinearChannel(green) + 0.0722 * toLinearChannel(blue);
 }
 
-export function readableOn(color) {
-    const level = luminance(color);
-    const withWhite = 1.05 / (level + 0.05);
-    const withDark = (level + 0.05) / 0.06;
-    return withWhite >= withDark ? '#ffffff' : '#141414';
+export function getReadableTextColor(backgroundColor) {
+    const luminance = getLuminance(backgroundColor);
+    const contrastWithWhite = 1.05 / (luminance + 0.05);
+    const contrastWithDark = (luminance + 0.05) / 0.06;
+    return contrastWithWhite >= contrastWithDark ? '#ffffff' : '#141414';
 }
 
 export function themeAttributes(theme) {
     return {
         style: {
             '--accent': theme.primaryColor,
-            '--on-accent': readableOn(theme.primaryColor),
+            '--on-accent': getReadableTextColor(theme.primaryColor),
             '--bg': theme.backgroundColor,
             '--ink': theme.textColor,
-            '--font': fontStack(theme.font),
-            '--display': fontStack(theme.headingFont),
+            '--font': getFontFamily(theme.font),
+            '--display': getFontFamily(theme.headingFont),
             '--rs': RADIUS_SCALE[theme.radius] ?? 1,
         },
         'data-motion': theme.motion ?? 'none',
@@ -47,42 +50,42 @@ export function themeAttributes(theme) {
 
 export const EFFECT_FIELDS = [
     {
-        section: 'Effects',
+        section: 'Efekty',
         path: 'theme.radius',
         type: 'choice',
-        label: 'Corners',
+        label: 'Narożniki',
         options: [
-            { value: 'sharp', label: 'Sharp' },
-            { value: 'soft', label: 'Soft' },
-            { value: 'round', label: 'Round' },
+            { value: 'sharp', label: 'Ostre' },
+            { value: 'soft', label: 'Łagodne' },
+            { value: 'round', label: 'Zaokrąglone' },
         ],
     },
     {
-        section: 'Effects',
+        section: 'Efekty',
         path: 'theme.motion',
         type: 'choice',
-        label: 'Animations',
-        hint: 'Sections slide in as visitors scroll the page.',
+        label: 'Animacje',
+        hint: 'Sekcje wsuwają się, gdy odwiedzający przewija stronę.',
         options: [
-            { value: 'none', label: 'None' },
-            { value: 'subtle', label: 'Subtle' },
-            { value: 'lively', label: 'Lively' },
+            { value: 'none', label: 'Brak' },
+            { value: 'subtle', label: 'Subtelne' },
+            { value: 'lively', label: 'Wyraziste' },
         ],
     },
     {
-        section: 'Effects',
+        section: 'Efekty',
         path: 'theme.hover',
         type: 'choice',
-        label: 'Hover effect',
-        hint: 'How buttons and cards react to the mouse.',
+        label: 'Efekt po najechaniu',
+        hint: 'Jak przyciski i karty reagują na kursor.',
         options: [
-            { value: 'none', label: 'None' },
-            { value: 'lift', label: 'Lift' },
-            { value: 'glow', label: 'Glow' },
+            { value: 'none', label: 'Brak' },
+            { value: 'lift', label: 'Uniesienie' },
+            { value: 'glow', label: 'Poświata' },
         ],
     },
 ];
 
 export function presetField(presets) {
-    return { section: 'Theme', path: 'theme', type: 'presets', label: 'Style', presets };
+    return { section: 'Motyw', path: 'theme', type: 'presets', label: 'Styl', presets };
 }

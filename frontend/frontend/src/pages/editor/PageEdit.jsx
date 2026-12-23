@@ -1,24 +1,22 @@
 import fieldTypes from './fields/fieldTypes';
-import { getIn } from './contentState';
+import { getValueByPath } from './contentState';
 import { ChevronDown } from 'lucide-react';
-import useFieldText from '../../i18n/useFieldText';
 
 export default function PageEdit({ fields, content, dispatch }) {
-    const fieldText = useFieldText();
-    const sections = [...new Set(fields.map((f) => f.section))];
+    const sections = [...new Set(fields.map((field) => field.section))];
 
     return (
         <div className="ed-sections">
             {sections.map((section, index) => (
                 <details key={section} className="ed-section" open={index < 2}>
                     <summary className="ed-section-title">
-                        <span>{fieldText(section)}</span>
+                        <span>{section}</span>
                         <ChevronDown size="1.2em" />
                     </summary>
 
                     <div className="ed-section-body">
                         {fields
-                            .filter((f) => f.section === section)
+                            .filter((field) => field.section === section)
                             .map((field) => {
                                 const FieldComponent = fieldTypes[field.type];
                                 if (!FieldComponent) return null;
@@ -26,10 +24,10 @@ export default function PageEdit({ fields, content, dispatch }) {
                                 return (
                                     <FieldComponent
                                         key={field.path}
-                                        label={fieldText(field.label)}
+                                        label={field.label}
                                         type={field.type}
                                         field={field}
-                                        value={getIn(content, field.path)}
+                                        value={getValueByPath(content, field.path)}
                                         onChange={(value) =>
                                             dispatch({ type: 'set', path: field.path, value })
                                         }

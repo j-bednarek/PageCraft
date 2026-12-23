@@ -1,20 +1,19 @@
 import LocalBusiness from './LocalBusiness';
-import cssText from './localBusiness.module.css?inline';
+import templateCss from './localBusiness.module.css?inline';
 import { templateImage } from '../assets';
 
 export default {
     key: 'local_business',
-    name: 'Local Business',
+    name: 'Lokalna firma',
     category: 'business',
-    version: 1,
     component: LocalBusiness,
-    css: cssText,
+    css: templateCss,
 
     presets: [
-        { name: 'Fresh mint', theme: { primaryColor: '#1f6f5c', backgroundColor: '#ffffff', textColor: '#18222d', font: 'Inter', headingFont: 'Outfit', radius: 'soft' } },
-        { name: 'Powder rose', theme: { primaryColor: '#b4566f', backgroundColor: '#fdf7f6', textColor: '#2a1d22', font: 'Manrope', headingFont: 'Fraunces', radius: 'round' } },
-        { name: 'Graphite gold', theme: { primaryColor: '#e2b64a', backgroundColor: '#17191c', textColor: '#eef0f2', font: 'Inter', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
-        { name: 'Harbour', theme: { primaryColor: '#0f6c8c', backgroundColor: '#f4f8f9', textColor: '#14232b', font: 'Onest', headingFont: 'Space Grotesk', radius: 'sharp' } },
+        { name: 'Świeża mięta', theme: { primaryColor: '#1f6f5c', backgroundColor: '#ffffff', textColor: '#18222d', font: 'Inter', headingFont: 'Outfit', radius: 'soft' } },
+        { name: 'Pudrowy róż', theme: { primaryColor: '#b4566f', backgroundColor: '#fdf7f6', textColor: '#2a1d22', font: 'Manrope', headingFont: 'Fraunces', radius: 'round' } },
+        { name: 'Grafit i złoto', theme: { primaryColor: '#e2b64a', backgroundColor: '#17191c', textColor: '#eef0f2', font: 'Inter', headingFont: 'Bricolage Grotesque', radius: 'soft' } },
+        { name: 'Port', theme: { primaryColor: '#0f6c8c', backgroundColor: '#f4f8f9', textColor: '#14232b', font: 'Onest', headingFont: 'Space Grotesk', radius: 'sharp' } },
     ],
 
     defaultContent: {
@@ -67,54 +66,56 @@ export default {
     },
 
     fields: [
-        { section: 'Theme', path: 'theme.primaryColor', type: 'color', label: 'Accent color' },
-        { section: 'Theme', path: 'theme.backgroundColor', type: 'color', label: 'Background' },
-        { section: 'Theme', path: 'theme.textColor', type: 'color', label: 'Text color' },
-        { section: 'Theme', path: 'theme.headingFont', type: 'font', label: 'Heading font' },
-        { section: 'Theme', path: 'theme.font', type: 'font', label: 'Body font' },
+        { section: 'Motyw', path: 'theme.primaryColor', type: 'color', label: 'Kolor akcentu' },
+        { section: 'Motyw', path: 'theme.backgroundColor', type: 'color', label: 'Tło' },
+        { section: 'Motyw', path: 'theme.textColor', type: 'color', label: 'Kolor tekstu' },
+        { section: 'Motyw', path: 'theme.headingFont', type: 'font', label: 'Czcionka nagłówków' },
+        { section: 'Motyw', path: 'theme.font', type: 'font', label: 'Czcionka tekstu' },
 
-        { section: 'Hero', path: 'hero.name', type: 'text', label: 'Business name' },
-        { section: 'Hero', path: 'hero.tagline', type: 'text', label: 'Tagline' },
-        { section: 'Hero', path: 'hero.intro', type: 'textarea', label: 'Intro' },
-        { section: 'Hero', path: 'hero.image', type: 'image', label: 'Photo' },
-        { section: 'Hero', path: 'hero.buttonText', type: 'text', label: 'Call button text' },
+        { section: 'Sekcja główna', path: 'hero.name', type: 'text', label: 'Nazwa firmy' },
+        { section: 'Sekcja główna', path: 'hero.tagline', type: 'text', label: 'Podtytuł' },
+        { section: 'Sekcja główna', path: 'hero.intro', type: 'textarea', label: 'Wstęp' },
+        { section: 'Sekcja główna', path: 'hero.image', type: 'image', label: 'Zdjęcie' },
+        { section: 'Sekcja główna', path: 'hero.buttonText', type: 'text', label: 'Tekst przycisku „Zadzwoń”' },
 
-        { section: 'Services', path: 'services.heading', type: 'text', label: 'Heading' },
+        { section: 'Usługi', path: 'services.heading', type: 'text', label: 'Nagłówek' },
         {
-            section: 'Services',
+            section: 'Usługi',
             path: 'services.items',
             type: 'list',
-            label: 'Services',
-            itemLabel: 'Service',
+            label: 'Usługi',
+            itemLabel: 'Usługa',
+            addLabel: 'Dodaj usługę',
             itemFields: [
-                { key: 'name', label: 'Name', type: 'text' },
-                { key: 'description', label: 'Description', type: 'text' },
-                { key: 'price', label: 'Price', type: 'text' },
+                { key: 'name', label: 'Nazwa', type: 'text' },
+                { key: 'description', label: 'Opis', type: 'text' },
+                { key: 'price', label: 'Cena', type: 'text' },
             ],
         },
 
-        { section: 'About', path: 'about.heading', type: 'text', label: 'Heading' },
-        { section: 'About', path: 'about.text', type: 'textarea', label: 'Text' },
+        { section: 'O nas', path: 'about.heading', type: 'text', label: 'Nagłówek' },
+        { section: 'O nas', path: 'about.text', type: 'textarea', label: 'Tekst' },
 
-        { section: 'Opening hours', path: 'hours.heading', type: 'text', label: 'Heading' },
+        { section: 'Godziny otwarcia', path: 'hours.heading', type: 'text', label: 'Nagłówek' },
         {
-            section: 'Opening hours',
+            section: 'Godziny otwarcia',
             path: 'hours.items',
             type: 'list',
-            label: 'Hours',
-            itemLabel: 'Day',
+            label: 'Godziny',
+            itemLabel: 'Dzień',
+            addLabel: 'Dodaj dzień',
             itemFields: [
-                { key: 'day', label: 'Days', type: 'text' },
-                { key: 'hours', label: 'Hours', type: 'text' },
+                { key: 'day', label: 'Dni', type: 'text' },
+                { key: 'hours', label: 'Godziny', type: 'text' },
             ],
         },
 
-        { section: 'Contact', path: 'contact.heading', type: 'text', label: 'Heading' },
-        { section: 'Contact', path: 'contact.address', type: 'text', label: 'Address' },
-        { section: 'Contact', path: 'contact.phone', type: 'text', label: 'Phone' },
-        { section: 'Contact', path: 'contact.email', type: 'email', label: 'Email' },
-        { section: 'Contact', path: 'contact.mapUrl', type: 'url', label: 'Map link (optional)' },
+        { section: 'Kontakt', path: 'contact.heading', type: 'text', label: 'Nagłówek' },
+        { section: 'Kontakt', path: 'contact.address', type: 'text', label: 'Adres' },
+        { section: 'Kontakt', path: 'contact.phone', type: 'text', label: 'Telefon' },
+        { section: 'Kontakt', path: 'contact.email', type: 'email', label: 'E-mail' },
+        { section: 'Kontakt', path: 'contact.mapUrl', type: 'url', label: 'Link do mapy (opcjonalnie)' },
 
-        { section: 'Social media', path: 'socials', type: 'links', label: 'Links' },
+        { section: 'Media społecznościowe', path: 'socials', type: 'links', label: 'Linki' },
     ],
 };

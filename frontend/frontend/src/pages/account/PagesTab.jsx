@@ -2,161 +2,112 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
-import { formatDate } from './format';
-import FadeImage from '../../assets/components/FadeImage';
-import { LoadingStatus, Skeleton } from '../../assets/components/Skeleton';
+import { useLang } from '../../lang/lang';
 import { SITE_HOST } from '../../site';
-import { File, FileText } from 'lucide-react';
-import { Trans, useTranslation } from 'react-i18next';
-
-function PagesSkeleton() {
-    const { t } = useTranslation('account');
-    return (
-        <LoadingStatus label={t('pages.loading')} className="acc-card acc-list">
-            {[0, 1, 2].map((row) => (
-                <div className="acc-list-row" key={row}>
-                    <Skeleton width={64} height={44} index={row} />
-                    <div className="acc-list-main">
-                        <Skeleton width="min(180px, 40vw)" line index={row} />
-                        <Skeleton width="min(140px, 30vw)" line index={row} />
-                    </div>
-                    <Skeleton width={78} height={24} round index={row} />
-                    <Skeleton width={110} line index={row} className="acc-list-date" />
-                    <div className="acc-row-actions">
-                        <Skeleton width={52} height={36} round index={row} />
-                        <Skeleton width={64} height={36} round index={row} />
-                    </div>
-                </div>
-            ))}
-        </LoadingStatus>
-    );
-}
+import { formatDate } from './format';
 
 function UsageCard({ label, used, limit, hint }) {
-    const { t } = useTranslation('account');
+    const { t } = useLang();
     const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
-    const isFull = limit > 0 && used >= limit;
     return (
-        <div className="acc-card acc-usage">
-            <span className="acc-label">{label}</span>
-            <div className="acc-usage-value">
-                <strong>{used}</strong> <span>{t('pages.of', { limit })}</span>
-            </div>
-            <div className="acc-progress" aria-hidden="true">
-                <div className={isFull ? 'acc-progress-fill is-full' : 'acc-progress-fill'} style={{ width: `${percent}%` }}></div>
-            </div>
-            {hint && <span className="acc-hint">{hint}</span>}
+        <div className="card usage">
+            <span className="muted">{label}</span>
+            <p className="usage-value"><strong>{used}</strong> {t('account.pages.of', { limit })}</p>
+            <div className="progress"><div style={{ width: `${percent}%` }}></div></div>
+            {hint && <p className="muted">{hint}</p>}
         </div>
     );
 }
 
 export default function PagesTab({ usage }) {
-    const { t } = useTranslation('account');
+    const { t } = useLang();
     const [pages, setPages] = useState(null);
     const [error, setError] = useState('');
 
     useEffect(() => {
-        let ignore = false;
+        let isCancelled = false;
         api.get('/pages/my-projects')
-            .then((response) => { if (!ignore) setPages(response.data); })
-            .catch((err) => { if (!ignore) setError(getErrorMessage(err)); });
-        return () => { ignore = true; };
+            .then((response) => { if (!isCancelled) setPages(response.data); })
+            .catch((requestError) => { if (!isCancelled) setError(getErrorMessage(requestError)); });
+        return () => { isCancelled = true; };
     }, []);
 
-    async function deletePage(page) {
-        if (!window.confirm(t('pages.confirmDelete', { title: page.title }))) {
+    async function deletePage(pageToDelete) {
+        if (!window.confirm(t('account.pages.confirmDelete', { title: pageToDelete.title }))) {
             return;
         }
         try {
-            await api.delete(`/pages/${page.id}`);
-            setPages((current) => current.filter((p) => p.id !== page.id));
-        } catch (err) {
-            setError(getErrorMessage(err));
+            await api.delete(`/pages/${pageToDelete.id}`);
+            setPages((currentPages) => currentPages.filter((page) => page.id !== pageToDelete.id));
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
         }
     }
 
-    const published = pages ? pages.filter((p) => p.status).length : usage.published;
-    const drafts = pages ? pages.filter((p) => !p.status).length : usage.drafts;
-    const expiring = pages ? pages.filter((p) => p.pending_deletion_at) : [];
+    const publishedCount = pages ? pages.filter((page) => page.status).length : usage.published;
+    const draftCount = pages ? pages.filter((page) => !page.status).length : usage.drafts;
+    const expiringCount = pages ? pages.filter((page) => page.pending_deletion_at).length : 0;
 
     return (
-        <div className="acc-stack">
-            <div className="acc-section-head acc-section-head-row">
-                <div>
-                    <h2>{t('pages.title')}</h2>
-                    <p className="acc-subtle">{t('pages.lead')}</p>
-                </div>
-                <Link to="/templates" className="acc-btn acc-btn-primary">{t('pages.new')}</Link>
+        <section>
+            <div className="section-head">
+                <h2>{t('account.pages.title')}</h2>
+                <Link to="/templates" className="btn">{t('account.pages.new')}</Link>
             </div>
 
-            <div className="acc-usage-grid">
+            <div className="usage-grid">
                 <UsageCard
-                    label={t('pages.published')}
-                    used={published}
+                    label={t('account.pages.published')}
+                    used={publishedCount}
                     limit={usage.publishedLimit}
-                    hint={usage.publishedLimit === 0 ? t('pages.upgradeHint') : null}
+                    hint={usage.publishedLimit === 0 ? t('account.pages.upgradeHint') : null}
                 />
-                <UsageCard label={t('pages.drafts')} used={drafts} limit={usage.draftLimit} />
+                <UsageCard label={t('account.pages.drafts')} used={draftCount} limit={usage.draftLimit} />
             </div>
 
-            {error && <div className="acc-message acc-message-error">{error}</div>}
-            {expiring.length > 0 && (
-                <div className="acc-message acc-message-error">
-                    <Trans t={t} i18nKey="pages.expiring" count={expiring.length} components={{ plan: <Link to="/account?tab=plan" /> }} />
-                </div>
+            {error && <p className="message message-error">{error}</p>}
+            {expiringCount > 0 && (
+                <p className="message message-error">
+                    {t('account.pages.expiring', { count: expiringCount })} <Link to="/account?tab=plan">{t('account.pages.changePlan')}</Link>
+                </p>
             )}
-            {!error && pages === null && <PagesSkeleton />}
-
+            {!error && pages === null && <p>{t('loading')}</p>}
             {pages && pages.length === 0 && (
-                <div className="acc-card acc-empty">
-                    <div className="acc-empty-icon">
-                        <FileText size="1.2em" />
-                    </div>
-                    <h3>{t('pages.emptyTitle')}</h3>
-                    <p className="acc-subtle">{t('pages.emptyText')}</p>
-                    <div className="acc-actions">
-                        <Link to="/templates" className="acc-btn acc-btn-primary">{t('pages.browse')}</Link>
-                    </div>
+                <div className="card">
+                    <h3>{t('account.pages.emptyTitle')}</h3>
+                    <p className="muted">{t('account.pages.emptyText')}</p>
                 </div>
             )}
 
             {pages && pages.length > 0 && (
-                <div className="acc-card acc-list">
+                <ul className="page-list">
                     {pages.map((page) => (
-                        <div className="acc-list-row" key={page.id}>
-                            <div className="acc-thumb sk-host" aria-hidden="true">
-                                {page.templates?.thumbnail_url
-                                    ? <FadeImage src={page.templates.thumbnail_url} alt="" width="64" height="44" />
-                                    : <File size="1.2em" />}
-                            </div>
-                            <div className="acc-list-main">
+                        <li key={page.id} className="card page-row">
+                            {page.templates?.thumbnail_url && (
+                                <img src={page.templates.thumbnail_url} alt="" width="96" height="60" />
+                            )}
+                            <div className="page-row-main">
                                 <strong>{page.title}</strong>
-                                <span className="acc-address">
-                                    {page.slug ? `${SITE_HOST}/${page.slug}` : t('pages.noAddress')}
-                                </span>
+                                <span className="muted">{page.slug ? `${SITE_HOST}/${page.slug}` : t('account.pages.noAddress')}</span>
                             </div>
                             {page.pending_deletion_at ? (
-                                <span className="acc-pill acc-pill-danger">
-                                    {t('pages.deletedOn', { date: formatDate(page.pending_deletion_at) })}
-                                </span>
+                                <span className="badge badge-danger">{t('account.pages.deletedOn', { date: formatDate(page.pending_deletion_at) })}</span>
                             ) : (
-                                <span className={page.status ? 'acc-pill acc-pill-live' : 'acc-pill'}>
-                                    {page.status ? t('pages.statusPublished') : t('pages.statusDraft')}
+                                <span className={page.status ? 'badge badge-live' : 'badge'}>
+                                    {page.status ? t('account.pages.statusPublished') : t('account.pages.statusDraft')}
                                 </span>
                             )}
-                            <span className="acc-list-date">
-                                {t('pages.updated', { date: formatDate(page.updated_at) })}
-                            </span>
-                            <div className="acc-row-actions">
-                                <Link to={`/editor/${page.id}`} className="acc-btn acc-btn-secondary">{t('pages.edit')}</Link>
-                                <button type="button" className="acc-btn acc-btn-quiet-danger" onClick={() => deletePage(page)}>
-                                    {t('pages.delete')}
+                            <span className="muted">{t('account.pages.updated', { date: formatDate(page.updated_at) })}</span>
+                            <div className="page-row-actions">
+                                <Link to={`/editor/${page.id}`} className="btn btn-outline btn-small">{t('account.pages.edit')}</Link>
+                                <button type="button" className="btn btn-danger btn-small" onClick={() => deletePage(page)}>
+                                    {t('account.pages.delete')}
                                 </button>
                             </div>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
             )}
-        </div>
+        </section>
     );
 }

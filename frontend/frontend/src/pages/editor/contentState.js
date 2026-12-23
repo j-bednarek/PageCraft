@@ -1,23 +1,23 @@
-export function getIn(obj, path) {
-    return path.split('.').reduce((acc, key) => acc?.[key], obj);
+export function getValueByPath(object, path) {
+    return path.split('.').reduce((currentValue, key) => currentValue?.[key], object);
 }
 
-export function setIn(obj, keys, value) {
+export function setValueByPath(object, keys, value) {
     if (keys.length === 0) {
         return value;
     }
 
-    const [key, ...rest] = keys;
+    const [firstKey, ...remainingKeys] = keys;
 
-    const copy = Array.isArray(obj) ? [...obj] : { ...obj };
-    copy[key] = setIn(obj?.[key], rest, value);
+    const copy = Array.isArray(object) ? [...object] : { ...object };
+    copy[firstKey] = setValueByPath(object?.[firstKey], remainingKeys, value);
     return copy;
 }
 
 export function contentReducer(state, action) {
     switch (action.type) {
         case 'set':
-            return setIn(state, action.path.split('.'), action.value);
+            return setValueByPath(state, action.path.split('.'), action.value);
 
         case 'reset':
             return action.content;
@@ -26,20 +26,22 @@ export function contentReducer(state, action) {
             throw new Error(`Unknown action type: ${action.type}`);
     }
 }
+
 function isPlainObject(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
-export function withDefaults(defaults, saved) {
-    if(saved === undefined) {
+
+export function mergeWithDefaults(defaults, saved) {
+    if (saved === undefined) {
         return defaults;
     }
     if (!isPlainObject(defaults) || !isPlainObject(saved)) {
         return saved;
     }
 
-      const result = { ...defaults };
-  for (const key of Object.keys(saved)) {
-      result[key] =  withDefaults(defaults[key], saved[key]);
-  }
-  return result;
+    const result = { ...defaults };
+    for (const key of Object.keys(saved)) {
+        result[key] = mergeWithDefaults(defaults[key], saved[key]);
+    }
+    return result;
 }

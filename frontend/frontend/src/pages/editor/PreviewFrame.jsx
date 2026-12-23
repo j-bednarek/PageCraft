@@ -9,15 +9,15 @@ function handleLinkClick(event) {
     if (!link || event.defaultPrevented) return;
 
     const href = link.getAttribute('href');
-    const doc = link.ownerDocument;
+    const iframeDocument = link.ownerDocument;
 
     if (href.startsWith('#')) {
         event.preventDefault();
-        const target = href.length > 1 ? doc.getElementById(decodeURIComponent(href.slice(1))) : null;
-        if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const targetElement = href.length > 1 ? iframeDocument.getElementById(decodeURIComponent(href.slice(1))) : null;
+        if (targetElement) {
+            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
-            doc.defaultView.scrollTo({ top: 0, behavior: 'smooth' });
+            iframeDocument.defaultView.scrollTo({ top: 0, behavior: 'smooth' });
         }
         return;
     }
@@ -28,48 +28,40 @@ function handleLinkClick(event) {
     }
 }
 
-function forwardEscape(event) {
-    if (event.key === 'Escape') {
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    }
-}
-
 export default function PreviewFrame({ css, children }) {
     const iframeRef = useRef(null);
     const [mountNode, setMountNode] = useState(null);
 
     function handleLoad() {
-        const doc = iframeRef.current?.contentDocument;
-        if (!doc) return;
+        const iframeDocument = iframeRef.current?.contentDocument;
+        if (!iframeDocument) return;
 
-        let style = doc.head.querySelector('#template-css');
-        if (!style) {
-            style = doc.createElement('style');
-            style.id = 'template-css';
-            doc.head.appendChild(style);
+        let styleElement = iframeDocument.head.querySelector('#template-css');
+        if (!styleElement) {
+            styleElement = iframeDocument.createElement('style');
+            styleElement.id = 'template-css';
+            iframeDocument.head.appendChild(styleElement);
         }
-        style.textContent = css ?? '';
+        styleElement.textContent = css ?? '';
 
-        if (!doc.head.querySelector('#template-fonts')) {
-            const fontLink = doc.createElement('link');
+        if (!iframeDocument.head.querySelector('#template-fonts')) {
+            const fontLink = iframeDocument.createElement('link');
             fontLink.id = 'template-fonts';
             fontLink.rel = 'stylesheet';
             fontLink.href = GOOGLE_FONTS_URL;
-            doc.head.appendChild(fontLink);
+            iframeDocument.head.appendChild(fontLink);
         }
 
-        doc.body.style.margin = '0';
-        doc.removeEventListener('click', handleLinkClick, true);
-        doc.addEventListener('click', handleLinkClick, true);
-        doc.removeEventListener('keydown', forwardEscape);
-        doc.addEventListener('keydown', forwardEscape);
-        setMountNode(doc.body);
+        iframeDocument.body.style.margin = '0';
+        iframeDocument.removeEventListener('click', handleLinkClick, true);
+        iframeDocument.addEventListener('click', handleLinkClick, true);
+        setMountNode(iframeDocument.body);
     }
 
     useEffect(() => {
         if (!mountNode) return;
-        const style = mountNode.ownerDocument.head.querySelector('#template-css');
-        if (style) style.textContent = css ?? '';
+        const styleElement = mountNode.ownerDocument.head.querySelector('#template-css');
+        if (styleElement) styleElement.textContent = css ?? '';
     }, [css, mountNode]);
 
     return (

@@ -1,242 +1,193 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Trans, useTranslation } from 'react-i18next';
 import api from '../../api/client';
 import { getErrorMessage } from '../../api/errors';
-import { translateLiteral } from '../../i18n';
 import { useAuth } from '../../context/AuthContext';
-
-function Field({ id, label, ...inputProps }) {
-    return (
-        <div className="acc-field">
-            <label htmlFor={id}>{label}</label>
-            <input id={id} {...inputProps} />
-        </div>
-    );
-}
+import { useLang } from '../../lang/lang';
 
 function FormMessage({ status }) {
     if (!status) return null;
-    return (
-        <div className={`acc-message acc-message-${status.type}`} role={status.type === 'error' ? 'alert' : 'status'}>
-            {status.text}
-        </div>
-    );
+    return <p className={`message message-${status.type}`}>{status.text}</p>;
 }
 
-function useSubmit() {
+function useFormSubmit() {
     const [isLoading, setIsLoading] = useState(false);
     const [status, setStatus] = useState(null);
 
-    const run = async (request, successText) => {
+    async function submit(sendRequest, successText) {
         setStatus(null);
         setIsLoading(true);
         try {
-            const response = await request();
-            setStatus({ type: 'success', text: successText || translateLiteral('server', response.data.message) });
+            const response = await sendRequest();
+            setStatus({ type: 'success', text: successText || response.data.message });
             return response;
-        } catch (err) {
-            setStatus({ type: 'error', text: getErrorMessage(err) });
+        } catch (requestError) {
+            setStatus({ type: 'error', text: getErrorMessage(requestError) });
             return null;
         } finally {
             setIsLoading(false);
         }
-    };
+    }
 
-    return { isLoading, status, setStatus, run };
+    return { isLoading, status, setStatus, submit };
 }
 
 function ProfileForm({ user, onUserUpdated }) {
-    const { t } = useTranslation('account');
+    const { t } = useLang();
     const [name, setName] = useState(user.name);
     const [surname, setSurname] = useState(user.surname);
-    const { isLoading, status, run } = useSubmit();
+    const { isLoading, status, submit } = useFormSubmit();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const response = await run(() => api.patch('/account/profile', { name, surname }), t('settings.profile.saved'));
+    async function handleSubmit(event) {
+        event.preventDefault();
+        const response = await submit(() => api.patch('/account/profile', { name, surname }), t('account.settings.profile.saved'));
         if (response) onUserUpdated(response.data.user);
-    };
+    }
 
     return (
-        <form className="acc-card acc-form" onSubmit={handleSubmit}>
-            <div className="acc-form-head">
-                <h3>{t('settings.profile.title')}</h3>
-                <p className="acc-subtle">{t('settings.profile.lead')}</p>
-            </div>
-            <div className="acc-row">
-                <Field id="acc-name" label={t('settings.profile.name')} value={name} required maxLength={100}
-                    autoComplete="given-name" onChange={(e) => setName(e.target.value)} />
-                <Field id="acc-surname" label={t('settings.profile.surname')} value={surname} required maxLength={100}
-                    autoComplete="family-name" onChange={(e) => setSurname(e.target.value)} />
+        <form className="card form" onSubmit={handleSubmit}>
+            <h3>{t('account.settings.profile.title')}</h3>
+            <div className="form-row">
+                <label>
+                    {t('auth.name')}
+                    <input value={name} required maxLength={100} autoComplete="given-name" onChange={(event) => setName(event.target.value)} />
+                </label>
+                <label>
+                    {t('auth.surname')}
+                    <input value={surname} required maxLength={100} autoComplete="family-name" onChange={(event) => setSurname(event.target.value)} />
+                </label>
             </div>
             <FormMessage status={status} />
-            <div className="acc-form-foot">
-                <button type="submit" className="acc-btn acc-btn-primary" disabled={isLoading}>
-                    {isLoading ? t('settings.saving') : t('settings.profile.submit')}
-                </button>
-            </div>
+            <button type="submit" className="btn" disabled={isLoading}>{t('account.settings.save')}</button>
         </form>
     );
 }
 
 function EmailForm({ user, onUserUpdated }) {
-    const { t } = useTranslation('account');
+    const { t } = useLang();
     const [newEmail, setNewEmail] = useState('');
     const [currentPassword, setCurrentPassword] = useState('');
-    const { isLoading, status, run } = useSubmit();
+    const { isLoading, status, submit } = useFormSubmit();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        const response = await run(() => api.patch('/account/email', { newEmail, currentPassword }), t('settings.email.saved'));
+    async function handleSubmit(event) {
+        event.preventDefault();
+        const response = await submit(() => api.patch('/account/email', { newEmail, currentPassword }), t('account.settings.email.saved'));
         if (response) {
             onUserUpdated(response.data.user);
             setNewEmail('');
             setCurrentPassword('');
         }
-    };
+    }
 
     return (
-        <form className="acc-card acc-form" onSubmit={handleSubmit}>
-            <div className="acc-form-head">
-                <h3>{t('settings.email.title')}</h3>
-                <p className="acc-subtle">
-                    <Trans t={t} i18nKey="settings.email.lead" values={{ email: user.email }} components={{ strong: <strong /> }} />
-                </p>
-            </div>
-            <div className="acc-row">
-                <Field id="acc-new-email" label={t('settings.email.new')} type="email" required value={newEmail}
-                    placeholder={t('auth.emailPlaceholder', { ns: 'common' })} autoComplete="email" onChange={(e) => setNewEmail(e.target.value)} />
-                <Field id="acc-email-password" label={t('settings.currentPassword')} type="password" required value={currentPassword}
-                    autoComplete="current-password" onChange={(e) => setCurrentPassword(e.target.value)} />
+        <form className="card form" onSubmit={handleSubmit}>
+            <h3>{t('account.settings.email.title')}</h3>
+            <p className="muted">{t('account.settings.email.lead')} <strong>{user.email}</strong></p>
+            <div className="form-row">
+                <label>
+                    {t('account.settings.email.new')}
+                    <input type="email" value={newEmail} required autoComplete="email" onChange={(event) => setNewEmail(event.target.value)} />
+                </label>
+                <label>
+                    {t('account.settings.currentPassword')}
+                    <input type="password" value={currentPassword} required autoComplete="current-password" onChange={(event) => setCurrentPassword(event.target.value)} />
+                </label>
             </div>
             <FormMessage status={status} />
-            <div className="acc-form-foot">
-                <button type="submit" className="acc-btn acc-btn-primary" disabled={isLoading}>
-                    {isLoading ? t('settings.saving') : t('settings.email.submit')}
-                </button>
-            </div>
+            <button type="submit" className="btn" disabled={isLoading}>{t('account.settings.email.submit')}</button>
         </form>
     );
 }
 
 function PasswordForm() {
-    const { t } = useTranslation('account');
+    const { t } = useLang();
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-    const { isLoading, status, setStatus, run } = useSubmit();
+    const { isLoading, status, setStatus, submit } = useFormSubmit();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    async function handleSubmit(event) {
+        event.preventDefault();
         if (newPassword !== confirmPassword) {
-            setStatus({ type: 'error', text: t('settings.password.mismatch') });
+            setStatus({ type: 'error', text: t('account.settings.password.mismatch') });
             return;
         }
-        const response = await run(() => api.patch('/account/password', { currentPassword, newPassword }));
+        const response = await submit(() => api.patch('/account/password', { currentPassword, newPassword }));
         if (response) {
             setCurrentPassword('');
             setNewPassword('');
             setConfirmPassword('');
         }
-    };
+    }
 
     return (
-        <form className="acc-card acc-form" onSubmit={handleSubmit}>
-            <div className="acc-form-head">
-                <h3>{t('settings.password.title')}</h3>
-                <p className="acc-subtle">{t('settings.password.lead')}</p>
-            </div>
-            <Field id="acc-current-password" label={t('settings.currentPassword')} type="password" required
-                value={currentPassword} autoComplete="current-password"
-                onChange={(e) => setCurrentPassword(e.target.value)} />
-            <div className="acc-row">
-                <Field id="acc-new-password" label={t('settings.password.new')} type="password" required minLength={8} maxLength={72}
-                    value={newPassword} autoComplete="new-password" placeholder={t('auth.newPasswordPlaceholder', { ns: 'common' })}
-                    onChange={(e) => setNewPassword(e.target.value)} />
-                <Field id="acc-confirm-password" label={t('settings.password.repeat')} type="password" required
-                    value={confirmPassword} autoComplete="new-password"
-                    onChange={(e) => setConfirmPassword(e.target.value)} />
+        <form className="card form" onSubmit={handleSubmit}>
+            <h3>{t('account.settings.password.title')}</h3>
+            <p className="muted">{t('account.settings.password.lead')}</p>
+            <label>
+                {t('account.settings.currentPassword')}
+                <input type="password" value={currentPassword} required autoComplete="current-password" onChange={(event) => setCurrentPassword(event.target.value)} />
+            </label>
+            <div className="form-row">
+                <label>
+                    {t('account.settings.password.new')}
+                    <input type="password" value={newPassword} required minLength={8} autoComplete="new-password" onChange={(event) => setNewPassword(event.target.value)} />
+                </label>
+                <label>
+                    {t('account.settings.password.repeat')}
+                    <input type="password" value={confirmPassword} required autoComplete="new-password" onChange={(event) => setConfirmPassword(event.target.value)} />
+                </label>
             </div>
             <FormMessage status={status} />
-            <div className="acc-form-foot">
-                <button type="submit" className="acc-btn acc-btn-primary" disabled={isLoading}>
-                    {isLoading ? t('settings.saving') : t('settings.password.submit')}
-                </button>
-            </div>
+            <button type="submit" className="btn" disabled={isLoading}>{t('account.settings.password.submit')}</button>
         </form>
     );
 }
 
-function DeleteAccount() {
-    const { t } = useTranslation('account');
+function DeleteAccountForm() {
+    const { t } = useLang();
     const { logout } = useAuth();
     const navigate = useNavigate();
-    const [isOpen, setIsOpen] = useState(false);
     const [password, setPassword] = useState('');
-    const [confirmed, setConfirmed] = useState(false);
-    const { isLoading, status, run } = useSubmit();
+    const [isConfirmed, setIsConfirmed] = useState(false);
+    const { isLoading, status, submit } = useFormSubmit();
 
-    const handleDelete = async (e) => {
-        e.preventDefault();
-        const response = await run(() => api.delete('/account', { data: { password } }));
+    async function handleDelete(event) {
+        event.preventDefault();
+        const response = await submit(() => api.delete('/account', { data: { password } }));
         if (response) {
             await logout();
             navigate('/', { replace: true });
         }
-    };
+    }
 
     return (
-        <div className="acc-card acc-danger">
-            <div className="acc-form-head">
-                <h3>{t('settings.delete.title')}</h3>
-                <p className="acc-subtle">{t('settings.delete.lead')}</p>
-            </div>
-
-            {!isOpen && (
-                <div className="acc-form-foot">
-                    <button type="button" className="acc-btn acc-btn-danger-outline" onClick={() => setIsOpen(true)}>
-                        {t('settings.delete.open')}
-                    </button>
-                </div>
-            )}
-
-            {isOpen && (
-                <form className="acc-form acc-danger-confirm" onSubmit={handleDelete}>
-                    <Field id="acc-delete-password" label={t('settings.delete.password')} type="password" required
-                        value={password} autoComplete="current-password"
-                        onChange={(e) => setPassword(e.target.value)} />
-                    <label className="acc-check">
-                        <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-                        {t('settings.delete.confirm')}
-                    </label>
-                    <FormMessage status={status} />
-                    <div className="acc-form-foot">
-                        <button type="button" className="acc-btn acc-btn-secondary" onClick={() => setIsOpen(false)}>
-                            {t('settings.delete.cancel')}
-                        </button>
-                        <button type="submit" className="acc-btn acc-btn-danger" disabled={!confirmed || isLoading}>
-                            {isLoading ? t('settings.delete.deleting') : t('settings.delete.submit')}
-                        </button>
-                    </div>
-                </form>
-            )}
-        </div>
+        <form className="card form card-danger" onSubmit={handleDelete}>
+            <h3>{t('account.settings.delete.title')}</h3>
+            <p className="muted">{t('account.settings.delete.lead')}</p>
+            <label>
+                {t('account.settings.delete.password')}
+                <input type="password" value={password} required autoComplete="current-password" onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <label className="checkbox">
+                <input type="checkbox" checked={isConfirmed} onChange={(event) => setIsConfirmed(event.target.checked)} />
+                {t('account.settings.delete.confirm')}
+            </label>
+            <FormMessage status={status} />
+            <button type="submit" className="btn btn-danger" disabled={!isConfirmed || isLoading}>{t('account.settings.delete.submit')}</button>
+        </form>
     );
 }
 
 export default function SettingsTab({ user, onUserUpdated }) {
-    const { t } = useTranslation('account');
+    const { t } = useLang();
     return (
-        <div className="acc-stack">
-            <div className="acc-section-head">
-                <h2>{t('settings.title')}</h2>
-                <p className="acc-subtle">{t('settings.lead')}</p>
-            </div>
+        <section className="settings">
+            <h2>{t('account.settings.title')}</h2>
             <ProfileForm user={user} onUserUpdated={onUserUpdated} />
             <EmailForm user={user} onUserUpdated={onUserUpdated} />
             <PasswordForm />
-            <DeleteAccount />
-        </div>
+            <DeleteAccountForm />
+        </section>
     );
 }

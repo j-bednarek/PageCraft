@@ -1,29 +1,28 @@
 const express = require('express');
 const { prisma } = require('../db');
 const requireAuth = require('../middleware/requireAuth');
-const { slugCheckLimiter } = require('../middleware/limiters');
 const { parseId } = require('../utils/ids');
-const { normalizeSlug, slugError } = require('../utils/slugs');
+const { normalizeSlug, getSlugError } = require('../utils/slugs');
 
 const router = express.Router();
 router.use(requireAuth);
 
-router.get('/check', slugCheckLimiter, async (req, res) => {
+router.get('/check', async (req, res) => {
     try {
         const slug = normalizeSlug(req.query.slug);
         const pageId = parseId(req.query.pageId);
 
-        const error = slugError(slug);
-        if (error) {
-            return res.json({ available: false, message: error });
+        const slugError = getSlugError(slug);
+        if (slugError) {
+            return res.json({ available: false, message: slugError });
         }
 
-        const owner = await prisma.pages.findFirst({
+        const pageWithSlug = await prisma.pages.findFirst({
             where: { slug: slug },
             select: { id: true }
         });
 
-        if (owner && owner.id !== pageId) {
+        if (pageWithSlug && pageWithSlug.id !== pageId) {
             return res.json({ available: false, message: 'Ten adres jest już zajęty.' });
         }
 

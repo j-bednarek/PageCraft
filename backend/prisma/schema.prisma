@@ -43,11 +43,9 @@ model subscriptions {
   plan_id                  Int
   status                   String    @db.VarChar(20)
   provider_subscription_id String?   @unique @db.VarChar(255)
-  extra_pages              Int       @default(0)
   current_period_end       DateTime? @db.Timestamp(6)
   cancel_at                DateTime? @db.Timestamp(6)
   scheduled_plan_id        Int?
-  scheduled_extra_pages    Int?
   scheduled_at             DateTime? @db.Timestamp(6)
   created_at               DateTime  @default(now()) @db.Timestamp(6)
   updated_at               DateTime  @default(now()) @updatedAt @db.Timestamp(6)

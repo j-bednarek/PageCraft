@@ -1,37 +1,39 @@
 const { prisma } = require('./db');
-const { removePrefix, pagePrefix } = require('./storage');
+const { deleteFolder, getPageFolder } = require('./storage');
 const { ACTIVE_STATUSES } = require('./utils/plans');
-const { syncCustomer } = require('./billing');
+const { syncStripeCustomer } = require('./billing');
 
 const ONE_HOUR = 60 * 60 * 1000;
 
 async function resyncStaleSubscriptions() {
-    const stale = await prisma.subscriptions.findMany({
+    const staleSubscriptions = await prisma.subscriptions.findMany({
         where: {
             status: { in: ACTIVE_STATUSES },
             current_period_end: { lt: new Date(Date.now() - ONE_HOUR) }
         },
         select: { users: { select: { stripe_customer_id: true } } }
     });
-    const customers = new Set(stale.map((sub) => sub.users.stripe_customer_id).filter(Boolean));
-    for (const customerId of customers) {
-        await syncCustomer(customerId);
+    const customerIds = new Set(
+        staleSubscriptions.map((subscription) => subscription.users.stripe_customer_id).filter(Boolean)
+    );
+    for (const customerId of customerIds) {
+        await syncStripeCustomer(customerId);
     }
 }
 
 async function deleteExpiredPages() {
     const now = new Date();
-    const expired = await prisma.pages.findMany({
+    const expiredPages = await prisma.pages.findMany({
         where: { pending_deletion_at: { lte: now } },
         select: { id: true, user_id: true }
     });
-    for (const page of expired) {
+    for (const page of expiredPages) {
         const { count } = await prisma.pages.deleteMany({
             where: { id: page.id, pending_deletion_at: { lte: now } }
         });
         if (count > 0) {
-            removePrefix(pagePrefix(page.user_id, page.id))
-                .catch((err) => console.error('Błąd usuwania plików strony:', err));
+            deleteFolder(getPageFolder(page.user_id, page.id))
+                .catch((error) => console.error('Błąd usuwania plików strony:', error));
         }
     }
 }
@@ -50,4 +52,4 @@ function startJobs() {
     setInterval(runJobs, ONE_HOUR);
 }
 
-module.exports = { startJobs, runJobs };
+module.exports = { startJobs };

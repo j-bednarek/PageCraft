@@ -2,10 +2,9 @@ import TextField from './TextField';
 import TextareaField from './TextareaField';
 import ImageField from './ImageField';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import useFieldText from '../../../i18n/useFieldText';
+import { useLang } from '../../../lang/lang';
 
-const SUBFIELDS = {
+const ITEM_FIELD_COMPONENTS = {
     text: TextField,
     url: TextField,
     email: TextField,
@@ -13,44 +12,42 @@ const SUBFIELDS = {
     image: ImageField,
 };
 
-function emptyItem(itemFields) {
-    return Object.fromEntries(itemFields.map((f) => [f.key, '']));
+function createEmptyItem(itemFields) {
+    return Object.fromEntries(itemFields.map((itemField) => [itemField.key, '']));
 }
 
 export default function ListField({ label, value, onChange, field }) {
-    const { t } = useTranslation('editor');
-    const fieldText = useFieldText();
+    const { t } = useLang();
     const items = value ?? [];
     const itemFields = field?.itemFields ?? [];
-    const itemName = field?.itemLabel ?? 'Item';
-    const itemLabel = fieldText(itemName);
+    const itemLabel = field?.itemLabel ?? t('editor.list.item');
     const titleKey = itemFields[0]?.key;
 
     const updateItem = (index, key, newValue) => {
-        onChange(items.map((item, i) => (i === index ? { ...item, [key]: newValue } : item)));
+        onChange(items.map((item, itemIndex) => (itemIndex === index ? { ...item, [key]: newValue } : item)));
     };
 
     const removeItem = (index) => {
-        onChange(items.filter((_, i) => i !== index));
+        onChange(items.filter((item, itemIndex) => itemIndex !== index));
     };
 
     const moveItem = (index, direction) => {
-        const target = index + direction;
-        if (target < 0 || target >= items.length) return;
-        const copy = [...items];
-        [copy[index], copy[target]] = [copy[target], copy[index]];
-        onChange(copy);
+        const targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= items.length) return;
+        const reorderedItems = [...items];
+        [reorderedItems[index], reorderedItems[targetIndex]] = [reorderedItems[targetIndex], reorderedItems[index]];
+        onChange(reorderedItems);
     };
 
     const addItem = () => {
-        onChange([...items, emptyItem(itemFields)]);
+        onChange([...items, createEmptyItem(itemFields)]);
     };
 
     return (
         <div className="ed-field">
             <span className="ed-label">{label}</span>
 
-            {items.length === 0 && <p className="ed-empty">{t('list.empty')}</p>}
+            {items.length === 0 && <p className="ed-empty">{t('editor.list.empty')}</p>}
 
             <div className="ed-list">
                 {items.map((item, index) => (
@@ -63,26 +60,26 @@ export default function ListField({ label, value, onChange, field }) {
                                 <button
                                     type="button"
                                     className="ed-icon-button"
-                                    aria-label={t('list.moveUp', { item: itemLabel, number: index + 1 })}
+                                    aria-label={t('editor.list.moveUp', { item: itemLabel, number: index + 1 })}
                                     disabled={index === 0}
-                                    onClick={(e) => { e.preventDefault(); moveItem(index, -1); }}
+                                    onClick={(event) => { event.preventDefault(); moveItem(index, -1); }}
                                 >
                                     <ArrowUp size="1.2em" />
                                 </button>
                                 <button
                                     type="button"
                                     className="ed-icon-button"
-                                    aria-label={t('list.moveDown', { item: itemLabel, number: index + 1 })}
+                                    aria-label={t('editor.list.moveDown', { item: itemLabel, number: index + 1 })}
                                     disabled={index === items.length - 1}
-                                    onClick={(e) => { e.preventDefault(); moveItem(index, 1); }}
+                                    onClick={(event) => { event.preventDefault(); moveItem(index, 1); }}
                                 >
                                     <ArrowDown size="1.2em" />
                                 </button>
                                 <button
                                     type="button"
                                     className="ed-icon-button"
-                                    aria-label={t('list.remove', { item: itemLabel, number: index + 1 })}
-                                    onClick={(e) => { e.preventDefault(); removeItem(index); }}
+                                    aria-label={t('editor.list.remove', { item: itemLabel, number: index + 1 })}
+                                    onClick={(event) => { event.preventDefault(); removeItem(index); }}
                                 >
                                     <X size="1.2em" />
                                 </button>
@@ -90,15 +87,15 @@ export default function ListField({ label, value, onChange, field }) {
                         </summary>
 
                         <div className="ed-list-body">
-                            {itemFields.map((sub) => {
-                                const SubField = SUBFIELDS[sub.type] ?? TextField;
+                            {itemFields.map((itemField) => {
+                                const ItemFieldComponent = ITEM_FIELD_COMPONENTS[itemField.type] ?? TextField;
                                 return (
-                                    <SubField
-                                        key={sub.key}
-                                        label={fieldText(sub.label)}
-                                        type={sub.type}
-                                        value={item[sub.key]}
-                                        onChange={(newValue) => updateItem(index, sub.key, newValue)}
+                                    <ItemFieldComponent
+                                        key={itemField.key}
+                                        label={itemField.label}
+                                        type={itemField.type}
+                                        value={item[itemField.key]}
+                                        onChange={(newValue) => updateItem(index, itemField.key, newValue)}
                                     />
                                 );
                             })}
@@ -108,7 +105,7 @@ export default function ListField({ label, value, onChange, field }) {
             </div>
 
             <button type="button" className="ed-add-button" onClick={addItem}>
-                <Plus size="1.2em" /> {fieldText(`Add ${itemName.toLowerCase()}`)}
+                <Plus size="1.2em" /> {field?.addLabel ?? t('editor.list.add')}
             </button>
         </div>
     );

@@ -1,11 +1,11 @@
 const session = require('express-session');
-const pgSession = require('connect-pg-simple')(session);
+const PostgresSessionStore = require('connect-pg-simple')(session);
 const { pool } = require('../db');
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
 module.exports = session({
-    store: new pgSession({
+    store: new PostgresSessionStore({
         pool: pool,
         tableName: 'session'
     }),

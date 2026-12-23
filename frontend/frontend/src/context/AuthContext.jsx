@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
     const [isAuthLoading, setIsAuthLoading] = useState(true);
 
     useEffect(() => {
-        const checkAuth = async () => {
+        const loadCurrentUser = async () => {
             try {
                 const response = await api.get('/auth/me');
                 setUser(response.data.user);
@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
                 setIsAuthLoading(false);
             }
         };
-        checkAuth();
+        loadCurrentUser();
     }, []);
 
     const login = (userData) => {
@@ -28,8 +28,8 @@ export function AuthProvider({ children }) {
     const logout = async () => {
         try {
             await api.post('/auth/logout');
-        } catch (err) {
-            console.error('Logout failed', err);
+        } catch (error) {
+            console.error('Logout failed', error);
         } finally {
             setUser(null);
         }

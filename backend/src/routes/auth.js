@@ -1,16 +1,16 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const { prisma } = require('../db');
-const { loginIpLimiter, loginEmailLimiter, registerLimiter } = require('../middleware/limiters');
+const { loginLimiter, registerLimiter } = require('../middleware/limiters');
 const {
-    EMAIL_REGEX,
-    PASSWORD_MIN,
+    EMAIL_PATTERN,
     PASSWORD_MAX_BYTES,
     BCRYPT_ROUNDS,
-    DUMMY_HASH,
+    FAKE_PASSWORD_HASH,
     normalizeEmail,
     startSession,
-    publicUser
+    toPublicUser,
+    validateNewPassword
 } = require('../utils/users');
 
 const router = express.Router();
@@ -34,14 +34,12 @@ router.post('/register', registerLimiter, async (req, res) => {
         if (cleanName.length > 100 || cleanSurname.length > 100 || cleanEmail.length > 255) {
             return res.status(400).json({ error: 'Któreś z pól jest za długie.' });
         }
-        if (!EMAIL_REGEX.test(cleanEmail)) {
+        if (!EMAIL_PATTERN.test(cleanEmail)) {
             return res.status(400).json({ error: 'Podaj poprawny adres email.' });
         }
-        if (password.length < PASSWORD_MIN) {
-            return res.status(400).json({ error: `Hasło musi mieć co najmniej ${PASSWORD_MIN} znaków.` });
-        }
-        if (Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES) {
-            return res.status(400).json({ error: 'Hasło jest za długie.' });
+        const passwordError = validateNewPassword(password);
+        if (passwordError) {
+            return res.status(400).json({ error: passwordError });
         }
 
         const existingUser = await prisma.users.findUnique({
@@ -66,7 +64,7 @@ router.post('/register', registerLimiter, async (req, res) => {
 
         res.status(201).json({
             message: 'Konto zostało pomyślnie utworzone!',
-            user: publicUser(newUser)
+            user: toPublicUser(newUser)
         });
 
     } catch (error) {
@@ -78,7 +76,7 @@ router.post('/register', registerLimiter, async (req, res) => {
     }
 });
 
-router.post('/login', loginIpLimiter, loginEmailLimiter, async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
     try {
         const { email, password, rememberMe } = req.body ?? {};
 
@@ -93,7 +91,7 @@ router.post('/login', loginIpLimiter, loginEmailLimiter, async (req, res) => {
             where: { email: normalizeEmail(email) }
         });
 
-        const isPasswordValid = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
+        const isPasswordValid = await bcrypt.compare(password, user ? user.password_hash : FAKE_PASSWORD_HASH);
 
         if (!user || !isPasswordValid) {
             return res.status(401).json({ error: 'Nieprawidłowy email lub hasło.' });
@@ -103,7 +101,7 @@ router.post('/login', loginIpLimiter, loginEmailLimiter, async (req, res) => {
 
         res.json({
             message: 'Zalogowano pomyślnie!',
-            user: publicUser(user)
+            user: toPublicUser(user)
         });
 
     } catch (error) {
@@ -138,8 +136,8 @@ router.get('/me', async (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
-    req.session.destroy((err) => {
-        if (err) return res.status(500).json({ error: 'Błąd podczas wylogowywania' });
+    req.session.destroy((error) => {
+        if (error) return res.status(500).json({ error: 'Błąd podczas wylogowywania' });
         res.clearCookie('connect.sid');
         res.json({ message: 'Wylogowano. Ciasteczko i sesja usunięte.' });
     });

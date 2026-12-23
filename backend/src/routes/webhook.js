@@ -1,7 +1,7 @@
 const { stripe } = require('../stripe');
-const { syncCustomer } = require('../billing');
+const { syncStripeCustomer } = require('../billing');
 
-const SYNC_EVENTS = new Set([
+const EVENTS_TO_SYNC = new Set([
     'checkout.session.completed',
     'customer.subscription.created',
     'customer.subscription.updated',
@@ -16,7 +16,7 @@ const SYNC_EVENTS = new Set([
     'subscription_schedule.completed'
 ]);
 
-async function stripeWebhook(req, res) {
+async function handleStripeWebhook(req, res) {
     let event;
     try {
         event = stripe.webhooks.constructEvent(
@@ -29,9 +29,9 @@ async function stripeWebhook(req, res) {
     }
 
     const customerId = event.data.object.customer;
-    if (SYNC_EVENTS.has(event.type) && typeof customerId === 'string') {
+    if (EVENTS_TO_SYNC.has(event.type) && typeof customerId === 'string') {
         try {
-            await syncCustomer(customerId);
+            await syncStripeCustomer(customerId);
         } catch (error) {
             console.error('Błąd obsługi webhooka Stripe:', error);
             return res.status(500).json({ error: 'Wystąpił błąd serwera.' });
@@ -41,4 +41,4 @@ async function stripeWebhook(req, res) {
     res.json({ received: true });
 }
 
-module.exports = { stripeWebhook };
+module.exports = { handleStripeWebhook };

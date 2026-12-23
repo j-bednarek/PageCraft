@@ -6,7 +6,7 @@ export default function TextareaField({ label, value, onChange }) {
                 className="ed-input ed-textarea"
                 rows={4}
                 value={value ?? ''}
-                onChange={(e) => onChange(e.target.value)}
+                onChange={(event) => onChange(event.target.value)}
             />
         </label>
     );

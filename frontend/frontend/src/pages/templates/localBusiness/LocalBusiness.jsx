@@ -1,23 +1,10 @@
 import styles from './localBusiness.module.css';
 import { themeAttributes } from '../themeOptions';
-import { mapsLink } from '../maps';
-
-function initials(name = '') {
-    return name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0].toUpperCase())
-        .join('');
-}
-
-function telHref(phone = '') {
-    return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
+import { getInitials, getMapLink, getPhoneLink } from '../helpers';
 
 export default function LocalBusiness({ content }) {
     const { theme, hero, services, about, hours, contact, socials } = content;
-    const mapHref = mapsLink(contact.mapUrl, contact.address);
+    const mapLink = getMapLink(contact.mapUrl, contact.address);
 
     return (
         <div
@@ -32,7 +19,7 @@ export default function LocalBusiness({ content }) {
                     <a href="#kontakt">{contact.heading}</a>
                 </nav>
                 {contact.phone && (
-                    <a className={styles.topbarPhone} href={telHref(contact.phone)}>
+                    <a className={styles.topbarPhone} href={getPhoneLink(contact.phone)}>
                         {contact.phone}
                     </a>
                 )}
@@ -45,7 +32,7 @@ export default function LocalBusiness({ content }) {
                     {hero.intro && <p className={styles.intro}>{hero.intro}</p>}
                     <div className={styles.actions}>
                         {contact.phone && hero.buttonText && (
-                            <a className={styles.buttonPrimary} data-ui="button" href={telHref(contact.phone)}>
+                            <a className={styles.buttonPrimary} data-ui="button" href={getPhoneLink(contact.phone)}>
                                 {hero.buttonText}
                             </a>
                         )}
@@ -59,7 +46,7 @@ export default function LocalBusiness({ content }) {
                         <img src={hero.image} alt={hero.name} />
                     ) : (
                         <span className={styles.photoPlaceholder} aria-hidden="true">
-                            {initials(hero.name)}
+                            {getInitials(hero.name)}
                         </span>
                     )}
                 </div>
@@ -111,7 +98,7 @@ export default function LocalBusiness({ content }) {
                         {contact.phone && (
                             <li>
                                 <span className={styles.contactLabel}>Telefon</span>
-                                <a href={telHref(contact.phone)}>{contact.phone}</a>
+                                <a href={getPhoneLink(contact.phone)}>{contact.phone}</a>
                             </li>
                         )}
                         {contact.email && (
@@ -122,8 +109,8 @@ export default function LocalBusiness({ content }) {
                         )}
                     </ul>
                     <div className={styles.actions}>
-                        {mapHref && (
-                            <a className={styles.buttonLight} data-ui="button" href={mapHref} target="_blank" rel="noreferrer">
+                        {mapLink && (
+                            <a className={styles.buttonLight} data-ui="button" href={mapLink} target="_blank" rel="noreferrer">
                                 Pokaż na mapie
                             </a>
                         )}

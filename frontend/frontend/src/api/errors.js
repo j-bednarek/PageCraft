@@ -1,12 +1,11 @@
-import i18n, { translateLiteral } from '../i18n';
+import { t } from '../lang/lang';
 
-export function getErrorMessage(err, fallback = i18n.t('errors.generic')) {
-    if (err.response) {
-        const message = err.response.data?.error;
-        return message ? translateLiteral('server', message) : fallback;
+export function getErrorMessage(error, fallback = t('errors.generic')) {
+    if (error.response) {
+        return error.response.data?.error || fallback;
     }
-    if (err.request) {
-        return i18n.t('errors.noResponse');
+    if (error.request) {
+        return t('errors.noResponse');
     }
     return fallback;
 }

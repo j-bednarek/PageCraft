@@ -8,8 +8,8 @@ export default function ProtectedRoute({ children }) {
     if (isAuthLoading) return null;
 
     if (!user) {
-        const next = encodeURIComponent(location.pathname + location.search);
-        return <Navigate to={`/?auth=login&next=${next}`} replace />;
+        const returnPath = encodeURIComponent(location.pathname + location.search);
+        return <Navigate to={`/login?next=${returnPath}`} replace />;
     }
 
     return children;

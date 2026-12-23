@@ -1,15 +1,11 @@
 import styles from './eventInvite.module.css';
 import { themeAttributes } from '../themeOptions';
-import { mapsLink } from '../maps';
-
-function telHref(phone = '') {
-    return `tel:${phone.replace(/[^\d+]/g, '')}`;
-}
+import { getMapLink, getPhoneLink } from '../helpers';
 
 export default function EventInvite({ content }) {
     const { theme, hero, intro, schedule, location, rsvp } = content;
     const mailSubject = encodeURIComponent(`Potwierdzenie obecności: ${hero.title}`);
-    const mapHref = mapsLink(location.mapUrl, location.address);
+    const mapLink = getMapLink(location.mapUrl, location.address);
 
     return (
         <div
@@ -62,8 +58,8 @@ export default function EventInvite({ content }) {
                     <p className={styles.venue}>{location.name}</p>
                     {location.address && <p className={styles.address}>{location.address}</p>}
                     {location.note && <p className={styles.note}>{location.note}</p>}
-                    {mapHref && (
-                        <a className={styles.buttonGhost} data-ui="button" href={mapHref} target="_blank" rel="noreferrer">
+                    {mapLink && (
+                        <a className={styles.buttonGhost} data-ui="button" href={mapLink} target="_blank" rel="noreferrer">
                             Otwórz mapę
                         </a>
                     )}
@@ -80,7 +76,7 @@ export default function EventInvite({ content }) {
                         </a>
                     )}
                     {rsvp.phone && (
-                        <a className={styles.phone} href={telHref(rsvp.phone)}>
+                        <a className={styles.phone} href={getPhoneLink(rsvp.phone)}>
                             {rsvp.phone}
                         </a>
                     )}

@@ -1,34 +1,82 @@
-import { Suspense, useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { LazyMotion, MotionConfig } from 'motion/react';
-import Nav from '../../pages/landing/components/Nav';
-import Footer from '../../pages/landing/components/Footer';
-import AuthPanel from '../../pages/landing/components/AuthPanel';
-import PageLoader from './PageLoader';
-import '../../pages/landing/styles/base.css';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useLang } from '../../lang/lang';
+import LangButton from '../../lang/LangButton';
 
-const loadMotionFeatures = () => import('../../pages/landing/lib/motionFeatures').then((module) => module.default);
+function Logo() {
+    return (
+        <Link to="/" className="logo">
+            <img src="/logo.svg" alt="" />
+            PageCraft
+        </Link>
+    );
+}
 
-export default function AppLayout() {
-    const [authMode, setAuthMode] = useState(null);
-    const [menuOpen, setMenuOpen] = useState(false);
-    const openLogin = () => setAuthMode('login');
-    const openRegister = () => setAuthMode('register');
+function Navbar() {
+    const { user, logout } = useAuth();
+    const { t } = useLang();
+    const navigate = useNavigate();
+
+    async function handleLogout() {
+        await logout();
+        navigate('/');
+    }
 
     return (
-        <MotionConfig reducedMotion="user">
-            <LazyMotion features={loadMotionFeatures} strict>
-                <div className="lx lx-chrome">
-                    <Nav onLogin={openLogin} onStart={openRegister} menuOpen={menuOpen} onMenuChange={setMenuOpen} />
+        <header className="navbar">
+            <Logo />
+            <nav className="navbar-links">
+                <NavLink to="/templates">{t('nav.templates')}</NavLink>
+                {user ? (
+                    <>
+                        <NavLink to="/account">{t('nav.myPages')}</NavLink>
+                        <button type="button" className="link-button" onClick={handleLogout}>{t('nav.logOut')}</button>
+                    </>
+                ) : (
+                    <>
+                        <NavLink to="/login">{t('nav.logIn')}</NavLink>
+                        <Link to="/register" className="btn btn-small">{t('nav.register')}</Link>
+                    </>
+                )}
+                <LangButton />
+            </nav>
+        </header>
+    );
+}
+
+function Footer() {
+    const { user } = useAuth();
+    const { t } = useLang();
+
+    return (
+        <footer>
+            <div className="footer">
+                <div className="footer-left">
+                    <Logo />
+                    <p>{t('footer.text')}</p>
                 </div>
-                <Suspense fallback={<PageLoader />}>
-                    <Outlet />
-                </Suspense>
-                <div className="lx lx-chrome">
-                    <Footer onLogin={openLogin} onRegister={openRegister} />
+                <div className="footer-links">
+                    <Link to="/templates">{t('nav.templates')}</Link>
+                    <Link to="/#pricing">{t('footer.pricing')}</Link>
+                    <Link to={user ? '/account' : '/login'}>{user ? t('nav.myPages') : t('nav.logIn')}</Link>
                 </div>
-                {authMode && <AuthPanel mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode(null)} />}
-            </LazyMotion>
-        </MotionConfig>
+            </div>
+            <div className="bottom">
+                <span>© {new Date().getFullYear()} PageCraft</span>
+                <span>{t('footer.made')}</span>
+            </div>
+        </footer>
+    );
+}
+
+export default function AppLayout() {
+    return (
+        <div className="layout">
+            <Navbar />
+            <main className="main">
+                <Outlet />
+            </main>
+            <Footer />
+        </div>
     );
 }

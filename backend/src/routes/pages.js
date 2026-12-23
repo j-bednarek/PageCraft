@@ -1,21 +1,21 @@
 const express = require('express');
+const { Prisma } = require('@prisma/client');
 const { prisma } = require('../db');
 const requireAuth = require('../middleware/requireAuth');
-
 const { enforcePlanLimits } = require('../utils/limits');
 const { parseId } = require('../utils/ids');
-const router = express.Router();
-const { removePrefix, pagePrefix } = require('../storage');
-const TITLE_MAX = 100;
-const CONTENT_MAX_BYTES = 100 * 1024;
-const { Prisma } = require('@prisma/client');
-const { createPageLimiter, publishLimiter } = require('../middleware/limiters');
+const { deleteFolder, getPageFolder } = require('../storage');
 const { DRAFT_LIMIT, getCurrentPlan } = require('../utils/plans');
-const { normalizeSlug, slugError } = require('../utils/slugs');
+const { normalizeSlug, getSlugError } = require('../utils/slugs');
 const { renderPublishedPage } = require('../render');
+
+const router = express.Router();
+
+const TITLE_MAX_LENGTH = 100;
+const CONTENT_MAX_BYTES = 100 * 1024;
 const PAGE_NOT_FOUND = { error: 'Nie znaleziono strony.' };
 
-const EDITOR_FIELDS = {
+const EDITOR_PAGE_FIELDS = {
     id: true,
     title: true,
     slug: true,
@@ -26,23 +26,23 @@ const EDITOR_FIELDS = {
     templates: { select: { component_key: true, name: true } }
 };
 
-const PUBLISHED_FIELDS = { id: true, slug: true, status: true, published_at: true };
+const PUBLISH_STATUS_FIELDS = { id: true, slug: true, status: true, published_at: true };
 
 function isPlainObject(value) {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function titleError(title) {
+function getTitleError(title) {
     if (typeof title !== 'string' || !title.trim()) {
         return 'Podaj tytuł strony.';
     }
-    if (title.trim().length > TITLE_MAX) {
-        return `Tytuł może mieć najwyżej ${TITLE_MAX} znaków.`;
+    if (title.trim().length > TITLE_MAX_LENGTH) {
+        return `Tytuł może mieć najwyżej ${TITLE_MAX_LENGTH} znaków.`;
     }
     return null;
 }
 
-function contentError(content) {
+function getContentError(content) {
     if (!isPlainObject(content)) {
         return 'Nieprawidłowa treść strony.';
     }
@@ -78,7 +78,7 @@ router.get('/my-projects', async (req, res) => {
     }
 });
 
-router.post('/', createPageLimiter, async (req, res) => {
+router.post('/', async (req, res) => {
     try {
         const { templateKey, title, content = {} } = req.body ?? {};
 
@@ -94,15 +94,15 @@ router.post('/', createPageLimiter, async (req, res) => {
         }
 
         const pageTitle = title === undefined ? template.name : title;
-        const validationError = titleError(pageTitle) || contentError(content);
+        const validationError = getTitleError(pageTitle) || getContentError(content);
         if (validationError) {
             return res.status(400).json({ error: validationError });
         }
 
-        const drafts = await prisma.pages.count({
+        const draftCount = await prisma.pages.count({
             where: { user_id: req.session.userId, status: false }
         });
-        if (drafts >= DRAFT_LIMIT) {
+        if (draftCount >= DRAFT_LIMIT) {
             return res.status(403).json({
                 error: `Możesz mieć najwyżej ${DRAFT_LIMIT} szkiców. Usuń któryś, aby utworzyć nowy.`
             });
@@ -115,7 +115,7 @@ router.post('/', createPageLimiter, async (req, res) => {
                 title: pageTitle.trim(),
                 content: content
             },
-            select: EDITOR_FIELDS
+            select: EDITOR_PAGE_FIELDS
         });
 
         res.status(201).json({ page });
@@ -134,7 +134,7 @@ router.get('/:id', async (req, res) => {
 
         const page = await prisma.pages.findFirst({
             where: { id: id, user_id: req.session.userId },
-            select: EDITOR_FIELDS
+            select: EDITOR_PAGE_FIELDS
         });
         if (!page) {
             return res.status(404).json(PAGE_NOT_FOUND);
@@ -159,21 +159,21 @@ router.patch('/:id', async (req, res) => {
             return res.status(400).json({ error: 'Brak zmian do zapisania.' });
         }
 
-        const data = {};
+        const changes = {};
         if (title !== undefined) {
-            const error = titleError(title);
-            if (error) return res.status(400).json({ error });
-            data.title = title.trim();
+            const titleError = getTitleError(title);
+            if (titleError) return res.status(400).json({ error: titleError });
+            changes.title = title.trim();
         }
         if (content !== undefined) {
-            const error = contentError(content);
-            if (error) return res.status(400).json({ error });
-            data.content = content;
+            const contentError = getContentError(content);
+            if (contentError) return res.status(400).json({ error: contentError });
+            changes.content = content;
         }
 
         const page = await prisma.pages.update({
             where: { id: id, user_id: req.session.userId },
-            data: data,
+            data: changes,
             select: { id: true, title: true, updated_at: true }
         });
 
@@ -197,9 +197,9 @@ router.delete('/:id', async (req, res) => {
         await prisma.pages.delete({
             where: { id: id, user_id: req.session.userId }
         });
-        removePrefix(pagePrefix(req.session.userId, id))
-    .catch((err) => console.error('Błąd usuwania plików strony:', err));
-    await enforcePlanLimits(req.session.userId);
+        deleteFolder(getPageFolder(req.session.userId, id))
+            .catch((error) => console.error('Błąd usuwania plików strony:', error));
+        await enforcePlanLimits(req.session.userId);
         res.json({ message: 'Strona została usunięta.' });
     } catch (error) {
         if (error.code === 'P2025') {
@@ -209,7 +209,8 @@ router.delete('/:id', async (req, res) => {
         res.status(500).json({ error: 'Wystąpił błąd serwera.' });
     }
 });
-router.post('/:id/publish', publishLimiter, async (req, res) => {
+
+router.post('/:id/publish', async (req, res) => {
     try {
         const id = parseId(req.params.id);
         if (!id) {
@@ -217,14 +218,14 @@ router.post('/:id/publish', publishLimiter, async (req, res) => {
         }
 
         const slug = normalizeSlug(req.body?.slug);
-        const error = slugError(slug);
-        if (error) {
-            return res.status(400).json({ error });
+        const slugError = getSlugError(slug);
+        if (slugError) {
+            return res.status(400).json({ error: slugError });
         }
 
         const userId = req.session.userId;
-        const result = await prisma.$transaction(async (tx) => {
-            const page = await tx.pages.findFirst({
+        const publishResult = await prisma.$transaction(async (transaction) => {
+            const page = await transaction.pages.findFirst({
                 where: { id: id, user_id: userId },
                 select: { status: true, title: true, content: true, templates: { select: { component_key: true } } }
             });
@@ -233,8 +234,8 @@ router.post('/:id/publish', publishLimiter, async (req, res) => {
             }
 
             if (!page.status) {
-                const { limit } = await getCurrentPlan(userId, tx);
-                const publishedCount = await tx.pages.count({ where: { user_id: userId, status: true } });
+                const { limit } = await getCurrentPlan(userId, transaction);
+                const publishedCount = await transaction.pages.count({ where: { user_id: userId, status: true } });
                 if (publishedCount >= limit) {
                     return {
                         status: 403,
@@ -249,7 +250,7 @@ router.post('/:id/publish', publishLimiter, async (req, res) => {
                 title: page.title
             });
 
-            const updated = await tx.pages.update({
+            const publishedPage = await transaction.pages.update({
                 where: { id: id },
                 data: {
                     slug: slug,
@@ -258,12 +259,12 @@ router.post('/:id/publish', publishLimiter, async (req, res) => {
                     published_html: html,
                     published_at: new Date()
                 },
-                select: PUBLISHED_FIELDS
+                select: PUBLISH_STATUS_FIELDS
             });
-            return { status: 200, body: { page: updated } };
+            return { status: 200, body: { page: publishedPage } };
         }, { isolationLevel: 'Serializable' });
 
-        res.status(result.status).json(result.body);
+        res.status(publishResult.status).json(publishResult.body);
     } catch (error) {
         if (error.code === 'P2002') {
             return res.status(409).json({ error: 'Ten adres jest już zajęty.' });
@@ -275,16 +276,17 @@ router.post('/:id/publish', publishLimiter, async (req, res) => {
         res.status(500).json({ error: 'Wystąpił błąd serwera.' });
     }
 });
+
 router.post('/:id/unpublish', async (req, res) => {
     try {
         const id = parseId(req.params.id);
         if (!id) {
             return res.status(404).json(PAGE_NOT_FOUND);
         }
-        const drafts = await prisma.pages.count({
+        const draftCount = await prisma.pages.count({
             where: { user_id: req.session.userId, status: false }
         });
-        if (drafts >= DRAFT_LIMIT) {
+        if (draftCount >= DRAFT_LIMIT) {
             return res.status(403).json({
                 error: `Masz już ${DRAFT_LIMIT} szkiców. Usuń któryś, zanim wyłączysz tę stronę.`
             });
@@ -292,7 +294,7 @@ router.post('/:id/unpublish', async (req, res) => {
         const page = await prisma.pages.update({
             where: { id: id, user_id: req.session.userId },
             data: { status: false, published_content: Prisma.DbNull, published_html: null, published_at: null },
-            select: PUBLISHED_FIELDS
+            select: PUBLISH_STATUS_FIELDS
         });
 
         res.json({ page });
@@ -304,4 +306,5 @@ router.post('/:id/unpublish', async (req, res) => {
         res.status(500).json({ error: 'Wystąpił błąd serwera.' });
     }
 });
+
 module.exports = router;

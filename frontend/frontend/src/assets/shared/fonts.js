@@ -18,7 +18,7 @@ export const GOOGLE_FONTS_URL =
     FONTS.map((font) => `family=${font.query}`).join('&') +
     '&display=swap';
 
-export function fontStack(name) {
-    const font = FONTS.find((f) => f.name === name);
+export function getFontFamily(fontName) {
+    const font = FONTS.find((oneFont) => oneFont.name === fontName);
     return font ? font.stack : undefined;
 }
